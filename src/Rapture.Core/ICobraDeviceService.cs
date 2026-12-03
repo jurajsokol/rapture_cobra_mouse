@@ -7,4 +7,6 @@ public interface ICobraDeviceService
         CancellationToken cancellationToken = default);
     Task ApplyColorAsync(CobraDeviceInfo device, RgbColor color,
         CancellationToken cancellationToken = default);
+    Task ApplyLightingAsync(CobraDeviceInfo device, CobraLightingSettings settings,
+        CancellationToken cancellationToken = default);
 }

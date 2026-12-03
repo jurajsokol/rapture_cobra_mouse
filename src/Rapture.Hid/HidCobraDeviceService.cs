@@ -47,6 +47,10 @@ public sealed class HidCobraDeviceService : ICobraDeviceService
         CancellationToken cancellationToken = default) =>
         lighting.ApplyAsync(device, color, cancellationToken);
 
+    public Task ApplyLightingAsync(CobraDeviceInfo device, CobraLightingSettings settings,
+        CancellationToken cancellationToken = default) =>
+        lighting.ApplyLightingAsync(device, settings, cancellationToken);
+
     public IAsyncEnumerable<CobraBatteryStatus> WatchBatteryAsync(CobraDeviceInfo device,
         CancellationToken cancellationToken = default) => battery.WatchAsync(device, cancellationToken);
 

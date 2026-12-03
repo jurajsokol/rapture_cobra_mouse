@@ -12,17 +12,29 @@ dotnet run --project src/Rapture.Desktop
 ```
 
 The app discovers supported USB configuration collections on opening. Select the
-FA60 entry, choose a color with the picker or preset buttons, and click
-**Apply color**. Device discovery and color selection send no settings. Apply
-sends the captured profile 1 / Breathing sequence: a four-byte preliminary
-feature report, 400 ms delay, a 13-byte RGB report, then the vendor's 400 ms
+FA60 entry, choose a lighting mode, and click **Apply lighting**. Modes are Off,
+Static, Breathing, Neon, Cycle breathing, Wave, and Marquee mixed color.
+Static and Breathing use the color picker or preset buttons. Static also offers
+eight brightness levels (1–8). The other animated effects choose their own colors.
+The vendor builder fixes animated brightness at 8, so the brightness slider is
+enabled only for Static; its selection is retained when switching modes.
+Breathing, Neon, Cycle breathing, Wave, and Marquee mixed color offer an
+**Animation speed** slider with eight steps (1 slow, 8 fast). Speed is disabled
+for Off and Static and retained when switching modes. Edits take effect on Apply.
+
+Device discovery and editing settings send no settings. Apply
+sends the profile 1 sequence: a four-byte preliminary
+feature report, 400 ms delay, a 13-byte lighting report, then the vendor's 400 ms
 post-send delay. Updates are serialized to keep report pairs together.
 
 Close the proprietary configuration app while testing so it does not overwrite
 settings at the same time. The selection starts at orange as a sample; it does
-not reflect a read of the mouse's existing settings. Applying a color selects
-profile 1 parameters and Breathing mode from the captured template. The UI
-shows that scope before applying.
+not reflect a read of the mouse's existing settings. The initial mode is Breathing
+with brightness 8 and speed 2. Applying selects profile 1 and the chosen mode,
+brightness, and speed. Direction and remaining parameters retain their captured
+values. Mode IDs, brightness, and speed behavior are recovered from the installed vendor resources and packet
+builder; only the original Breathing color payloads have been captured on USB.
+Independent hardware validation of the new modes, brightness, and speed is pending.
 
 The FA61 connection can be discovered but Apply is disabled for it until its
 lighting traffic is validated. The first implementation also requires the
@@ -91,7 +103,7 @@ lighting, and the rule itself have not yet been tested on Linux hardware.
 
 | Project | Responsibility |
 | --- | --- |
-| `Rapture.Core` | RGB and battery protocol, passive input listener, device/service contracts, serialized lighting sequence |
+| `Rapture.Core` | Lighting modes/settings, RGB and battery protocol, passive input listener, device/service contracts, serialized lighting sequence |
 | `Rapture.Hid` | HidSharp discovery, matching configuration/monitor collections, feature writes and input reads |
 | `Rapture.Desktop` | Avalonia UI and view model with toolkit-generated commands and observable state |
 | `Rapture.Cli` | Read-only discovery and battery snapshot, offline preview, and explicit apply command |
@@ -100,7 +112,7 @@ lighting, and the rule itself have not yet been tested on Linux hardware.
 Each C# class, interface, and record has its own file, including commands and
 test doubles. Project conventions are recorded in `AGENTS.md`.
 
-`MainWindowViewModel` generates `SelectedDevice`, `SelectedColor`, `IsBusy`,
+`MainWindowViewModel` generates `SelectedDevice`, `SelectedColor`, `SelectedLightingMode`, `Brightness`, `Speed`, `IsBusy`,
 `Status`, `HasError`, and battery state using `[ObservableProperty]`. Calculated display values
 stay read-only, with `[NotifyPropertyChangedFor]` on their source properties.
 The device collection keeps its stable get-only `ObservableCollection`
@@ -115,10 +127,13 @@ classes and manual notification setters were removed.
 ## Validation completed
 
 - The full solution builds on Windows with .NET 11.
-- Fifty-four tests pass, covering the captured lighting and battery payloads,
+- Automated tests cover the captured lighting and battery payloads,
   report sequencing, invalid battery data, timeout/cancellation/disconnect cleanup,
   matching monitor collections to the correct mouse, selection changes, listener
-  restart, and toolkit-generated view-model state.
+  restart, and toolkit-generated view-model state. Lighting tests additionally
+  check all seven mode IDs, eight Static brightness levels, forced animated
+  brightness, inverted speed encoding across all five animated modes, invalid
+  settings, and mode/brightness/speed selection through Apply.
 - CLI preview prints the exact captured orange command bytes.
 - Read-only CLI discovery on Windows finds `1d57:fa60`, version
   `0x1101`, maximum feature length 134, on `MI_02/Col04`.
@@ -139,6 +154,7 @@ Do not treat passing encoder tests as hardware validation.
 
 Confirm the first color update, compare an optional replay capture with the
 vendor sequence, and check persistence. Then validate FA61 traffic and collect
-controlled captures for effects, DPI, polling rate, button assignments, and
-macros before exposing those controls. Existing static analysis is a starting
-point for those captures.
+controlled captures for the newly implemented modes, Static brightness, and
+animated speed endpoints.
+DPI, polling rate, button assignments, and macros still need protocol work
+before exposing those controls. Existing static analysis is a starting point.

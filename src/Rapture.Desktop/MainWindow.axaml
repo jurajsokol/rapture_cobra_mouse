@@ -41,7 +41,7 @@
                     <TextBlock Text="RAPTURE" Foreground="#7DE4B8" FontSize="12"
                                FontWeight="Bold" LetterSpacing="3" />
                     <TextBlock Text="Cobra Stealth" FontSize="30" FontWeight="SemiBold" />
-                    <TextBlock Classes="secondary" Text="Make it your color." />
+                    <TextBlock Classes="secondary" Text="Make it your light." />
                 </StackPanel>
                 <Border Grid.Column="1" Background="#1B2F2A" CornerRadius="14"
                         Padding="13,6" VerticalAlignment="Top">
@@ -75,10 +75,13 @@
                 <Border Classes="card">
                     <StackPanel Spacing="14">
                         <TextBlock Text="Lighting color" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock Text="Choose a color for Static or Breathing mode."
+                                   Classes="secondary" FontSize="12" TextWrapping="Wrap" />
                         <ColorView Color="{Binding SelectedColor, Mode=TwoWay}" IsAlphaEnabled="False"
                                    IsColorPaletteVisible="False" IsAccentColorsVisible="False"
-                                   HorizontalAlignment="Stretch" />
-                        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+                                   HorizontalAlignment="Stretch" IsEnabled="{Binding CanChooseColor}" />
+                        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center"
+                                    IsEnabled="{Binding CanChooseColor}">
                             <Button Classes="swatch" Background="#FFB400" ToolTip.Tip="Orange"
                                     AutomationProperties.Name="Choose orange"
                                     Command="{Binding ChoosePresetCommand}" CommandParameter="#FFB400" />
@@ -98,18 +101,51 @@
                 <Border Grid.Column="1" Classes="card">
                     <StackPanel Spacing="18">
                         <TextBlock Text="Your selection" FontSize="19" FontWeight="SemiBold" />
-                        <Border Height="110" CornerRadius="10" Background="{Binding PreviewBrush}" />
-                        <TextBlock Text="{Binding HexColor}" FontSize="28" FontWeight="SemiBold" />
+                        <TextBlock Text="Mode" Classes="secondary" />
+                        <ComboBox ItemsSource="{Binding LightingModes}"
+                                  SelectedItem="{Binding SelectedLightingMode, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" IsEnabled="{Binding !IsBusy}"
+                                  AutomationProperties.Name="Lighting mode">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LightingModeOption">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <StackPanel Spacing="8" IsVisible="{Binding SelectedLightingMode.SupportsColor}">
+                            <Border Height="60" CornerRadius="10" Background="{Binding PreviewBrush}" />
+                            <TextBlock Text="{Binding HexColor}" FontSize="28" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Brightness" Classes="secondary" />
+                            <Slider Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding Brightness, Mode=TwoWay}"
+                                    IsEnabled="{Binding CanAdjustBrightness}"
+                                    AutomationProperties.Name="Lighting brightness" />
+                            <TextBlock Text="{Binding BrightnessDescription}" Classes="secondary"
+                                       FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Animation speed" Classes="secondary" />
+                            <Slider Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding Speed, Mode=TwoWay}"
+                                    IsEnabled="{Binding CanAdjustSpeed}"
+                                    AutomationProperties.Name="Lighting animation speed" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding SpeedDescription}" Classes="secondary"
+                                           FontSize="12" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="1" Text="1 slow · 8 fast" Classes="secondary"
+                                           FontSize="12" IsVisible="{Binding SelectedLightingMode.SupportsSpeed}" />
+                            </Grid>
+                        </StackPanel>
                         <Border Height="1" Background="#293449" />
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Text="Profile" Classes="secondary" />
                             <TextBlock Grid.Column="1" Text="1" />
-                            <TextBlock Grid.Row="1" Text="Effect" Classes="secondary" />
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="Breathing" />
                         </Grid>
-                        <TextBlock Text="Applies your color to profile 1 in Breathing mode."
+                        <TextBlock Text="{Binding LightingDescription}"
                                    Classes="secondary" TextWrapping="Wrap" FontSize="12" />
-                        <Button Content="Apply color" Command="{Binding ApplyCommand}"
+                        <Button Content="Apply lighting" Command="{Binding ApplyCommand}"
                                 Classes="accent" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center" Height="44" />
                         <TextBlock Text="The selection starts with a sample color. Current mouse settings are not read automatically."

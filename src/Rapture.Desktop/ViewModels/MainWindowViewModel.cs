@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
@@ -22,6 +23,69 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     public ObservableCollection<CobraDeviceInfo> Devices { get; } = [];
+
+    public IReadOnlyList<LightingModeOption> LightingModes { get; } = Array.AsReadOnly<LightingModeOption>(
+    [
+        new(CobraLightingMode.Off, "Off"),
+        new(CobraLightingMode.Static, "Static"),
+        new(CobraLightingMode.Breathing, "Breathing"),
+        new(CobraLightingMode.Neon, "Neon"),
+        new(CobraLightingMode.CycleBreathing, "Cycle breathing"),
+        new(CobraLightingMode.Wave, "Wave"),
+        new(CobraLightingMode.MarqueeMixedColor, "Marquee mixed color")
+    ]);
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
+    [NotifyPropertyChangedFor(nameof(CanApply))]
+    [NotifyPropertyChangedFor(nameof(CanChooseColor))]
+    [NotifyPropertyChangedFor(nameof(CanAdjustBrightness))]
+    [NotifyPropertyChangedFor(nameof(CanAdjustSpeed))]
+    [NotifyPropertyChangedFor(nameof(LightingDescription))]
+    [NotifyPropertyChangedFor(nameof(BrightnessDescription))]
+    [NotifyPropertyChangedFor(nameof(SpeedDescription))]
+    private LightingModeOption? selectedLightingMode = new(CobraLightingMode.Breathing, "Breathing");
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SpeedDescription))]
+    private int speed = CobraLightingSettings.DefaultSpeed;
+
+    partial void OnSpeedChanged(int value)
+    {
+        Speed = Math.Clamp(value, CobraLightingSettings.MinimumSpeed, CobraLightingSettings.MaximumSpeed);
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BrightnessDescription))]
+    private int brightness = CobraLightingSettings.MaximumBrightness;
+
+    partial void OnBrightnessChanged(int value)
+    {
+        Brightness = Math.Clamp(value, CobraLightingSettings.MinimumBrightness,
+            CobraLightingSettings.MaximumBrightness);
+    }
+
+    public bool CanChooseColor => !IsBusy && SelectedLightingMode?.SupportsColor == true;
+    public bool CanAdjustBrightness => !IsBusy && SelectedLightingMode?.SupportsBrightness == true;
+    public bool CanAdjustSpeed => !IsBusy && SelectedLightingMode?.SupportsSpeed == true;
+    public string SpeedDescription => SelectedLightingMode?.SupportsSpeed == true
+        ? $"{Speed} / {CobraLightingSettings.MaximumSpeed}"
+        : "No animation in this mode";
+    public string BrightnessDescription => SelectedLightingMode?.Mode switch
+    {
+        CobraLightingMode.Static => $"{Brightness} / {CobraLightingSettings.MaximumBrightness}",
+        CobraLightingMode.Off => "Off",
+        null => "Select a mode",
+        _ => "Fixed at maximum for this effect"
+    };
+    public string LightingDescription => SelectedLightingMode?.Mode switch
+    {
+        CobraLightingMode.Off => "Turns off the lighting on profile 1.",
+        CobraLightingMode.Static => "Applies your color and brightness to profile 1.",
+        CobraLightingMode.Breathing => "Breathes your selected color on profile 1.",
+        null => "Choose a lighting mode.",
+        _ => "Applies this multicolor effect to profile 1. The effect chooses its own colors."
+    };
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
@@ -110,13 +174,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public string HexColor => $"#{SelectedColor.R:X2}{SelectedColor.G:X2}{SelectedColor.B:X2}";
     public IBrush PreviewBrush => new SolidColorBrush(SelectedColor);
-    public bool CanApply => !IsBusy && SelectedDevice?.SupportsCapturedLighting == true;
+    public bool CanApply => !IsBusy && SelectedDevice?.SupportsCapturedLighting == true &&
+        SelectedLightingMode is not null;
     public string DeviceDescription => SelectedDevice?.SupportDescription ?? "No mouse selected";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
+    [NotifyPropertyChangedFor(nameof(CanChooseColor))]
+    [NotifyPropertyChangedFor(nameof(CanAdjustBrightness))]
+    [NotifyPropertyChangedFor(nameof(CanAdjustSpeed))]
     private bool isBusy;
 
     [ObservableProperty]
@@ -167,11 +235,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             }
             else if (!Devices.Any(d => d.SupportsCapturedLighting))
             {
-                Status = "Mouse detected. Color control currently uses the FA60 connection from the recorded capture.";
+                Status = "Mouse detected. Lighting control currently uses the FA60 connection from the recorded capture.";
             }
             else
             {
-                Status = "Mouse detected. Choose a color, then select Apply color.";
+                Status = "Mouse detected. Choose lighting settings, then select Apply lighting.";
             }
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
@@ -189,23 +257,34 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanApply))]
     private async Task ApplyAsync()
     {
-        if (!CanApply || SelectedDevice is not { } device)
+        if (!CanApply || SelectedDevice is not { } device || SelectedLightingMode is not { } mode)
         { 
             return;
         }
         RgbColor color = new RgbColor(SelectedColor.R, SelectedColor.G, SelectedColor.B);
+        CobraLightingSettings settings = new(mode.Mode, color, Brightness, Speed);
+        string selection = mode.Mode switch
+        {
+            CobraLightingMode.Static => $"{mode.Name}, {color}, brightness {settings.Brightness}/8",
+            CobraLightingMode.Breathing => $"{mode.Name}, {color}, speed {settings.Speed}/8",
+            _ => mode.Name
+        };
+        if (mode.SupportsSpeed && mode.Mode != CobraLightingMode.Breathing)
+        {
+            selection += $", speed {settings.Speed}/8";
+        }
         IsBusy = true;
         HasError = false;
-        Status = $"Applying {color}…";
+        Status = $"Applying {selection}…";
         try
         {
-            await devices.ApplyColorAsync(device, color, lifetime.Token);
-            Status = $"Sent {color} to profile 1 in Breathing mode. Check the color on your mouse.";
+            await devices.ApplyLightingAsync(device, settings, lifetime.Token);
+            Status = $"Sent {selection} to profile 1. Check the lighting on your mouse.";
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception exception)
         { 
-            ShowError("Could not apply color", exception); 
+            ShowError("Could not apply lighting", exception);
         }
         finally { IsBusy = false; }
     }

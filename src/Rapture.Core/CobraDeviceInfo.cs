@@ -7,7 +7,7 @@ public sealed record CobraDeviceInfo(
     public bool SupportsCapturedLighting => ProductId == 0xfa60 && MaxFeatureReportLength == 134;
     public string DisplayName => $"COBRA STEALTH · {VendorId:X4}:{ProductId:X4}";
     public string SupportDescription => SupportsCapturedLighting
-        ? "Color control available"
+        ? "Lighting control available"
         : "Detected · this connection still needs a lighting capture";
 }
 

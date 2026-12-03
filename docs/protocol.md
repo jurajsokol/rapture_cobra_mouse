@@ -114,6 +114,31 @@ From `0x00411d00`:
 | 10 | low byte of field `+0xa1c` | Direction selection from UI; physical meaning untested |
 | 11–12 | zero from initialization | Reserved / unknown |
 
+The installed `res/wirelesslightpage.xml` combo order and `res/lan.xml` labels
+map the zero-based selectors as follows: Off = 0, Static = 1, Breathing = 2,
+Neon = 3, Cycle breathing = 4, Wave = 7, Marquee mixed color = 8. Entries 5
+and 6 are hidden Static(DPI) and Breathing(DPI) modes, so the visible list must
+not be encoded as consecutive indices. The mode-selection handler at
+`0x0040bdb0` stores the combo index directly in the per-profile mode field.
+
+The same XML sets the brightness slider range to 1–8. Its value-change handler
+at `0x0040bed0` stores the value directly; the lighting builder uses it for
+Static and forces 8 for the animated modes above. Off retains the stored
+brightness byte but disables the effect through selector 0. The mode UI handler
+at `0x0040c610` enables color controls for Static and Breathing and brightness
+for Static. The independent app implements these seven visible modes and
+Static brightness using this static evidence. New mode and brightness behavior
+still require independent hardware checks; existing USB captures cover only
+Breathing with brightness byte 8.
+
+The XML's `wireless_breathing_slider` also ranges from 1–8, defaulting to 2.
+The same value-change handler stores it in the speed field; the builder
+encodes byte 4 as `9 - speed`, so slider values 1–8 become bytes 8–1.
+The independent app exposes this animation speed for Breathing, Neon, Cycle
+breathing, Wave, and Marquee mixed color. The default 2 preserves captured
+byte 7. Off and Static disable the speed control. Speed endpoints still need
+independent hardware checks.
+
 The profile record stride is `0x8068` bytes in the application object. These
 object offsets are evidence for further tracing; they are not device addresses.
 
@@ -144,8 +169,10 @@ vendor decoding, read-only transport, evidence limits and manual checks.
    receiver using a controlled disconnect/reconnect. Physical IDs and expected
    collections already match the application. Initialization call sites have
    also been checked against `local-analysis/device-initialization.asm`.
-2. Link lighting object fields to the XML/UI handlers to name the remaining
-   bytes, effect IDs, color order, and speed/brightness ranges.
+2. Lighting mode IDs and the brightness range are now linked to XML/UI handlers
+   and implemented. Capture each visible effect and Static brightness endpoints
+   to validate behavior. Capture animation speed endpoints too; direction and
+   remaining parameters retain captured values.
 3. Inspect the apply-settings path for report ordering and commit operations.
 4. First lighting capture is analyzed: see
    [the report](capture-mouse-2026-12-03.md). Validate an encoder offline against
