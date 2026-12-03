@@ -51,7 +51,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             profileSelections[previous.Number] = new CobraLightingSettings(mode.Mode,
                 new RgbColor(SelectedColor.R, SelectedColor.G, SelectedColor.B), Brightness, Speed,
-                previous.Number);
+                previous.Number, SelectedLightingDirection?.Value ?? CobraLightingSettings.DefaultDirection);
         }
     }
 
@@ -70,6 +70,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         SelectedColor = Color.FromRgb(settings.Color.Red, settings.Color.Green, settings.Color.Blue);
         Brightness = settings.Brightness;
         Speed = settings.Speed;
+        SelectedLightingDirection = LightingDirections.Single(direction => direction.Value == settings.Direction);
     }
 
     public IReadOnlyList<PollingRateOption> PollingRates { get; } =
@@ -136,12 +137,25 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         new(CobraLightingMode.MarqueeMixedColor, "Marquee mixed color")
     ]);
 
+    public IReadOnlyList<LightingDirectionOption> LightingDirections { get; } =
+        Array.AsReadOnly<LightingDirectionOption>(
+        [
+            new(0, "Direction 0"),
+            new(1, "Direction 1")
+        ]);
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
+    [NotifyPropertyChangedFor(nameof(CanApply))]
+    private LightingDirectionOption? selectedLightingDirection = new(CobraLightingSettings.DefaultDirection, "Direction 1");
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(CanChooseColor))]
     [NotifyPropertyChangedFor(nameof(CanAdjustBrightness))]
     [NotifyPropertyChangedFor(nameof(CanAdjustSpeed))]
+    [NotifyPropertyChangedFor(nameof(CanAdjustDirection))]
     [NotifyPropertyChangedFor(nameof(LightingDescription))]
     [NotifyPropertyChangedFor(nameof(BrightnessDescription))]
     [NotifyPropertyChangedFor(nameof(SpeedDescription))]
@@ -169,6 +183,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public bool CanChooseColor => !IsBusy && SelectedLightingMode?.SupportsColor == true;
     public bool CanAdjustBrightness => !IsBusy && SelectedLightingMode?.SupportsBrightness == true;
     public bool CanAdjustSpeed => !IsBusy && SelectedLightingMode?.SupportsSpeed == true;
+    public bool CanAdjustDirection => !IsBusy && SelectedLightingMode is not null;
     public string SpeedDescription => SelectedLightingMode?.SupportsSpeed == true
         ? $"{Speed} / {CobraLightingSettings.MaximumSpeed}"
         : "No animation in this mode";
@@ -279,7 +294,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public string HexColor => $"#{SelectedColor.R:X2}{SelectedColor.G:X2}{SelectedColor.B:X2}";
     public IBrush PreviewBrush => new SolidColorBrush(SelectedColor);
     public bool CanApply => !IsBusy && SelectedDevice?.SupportsCapturedLighting == true &&
-        SelectedLightingMode is not null && SelectedProfile is not null;
+        SelectedLightingMode is not null && SelectedProfile is not null && SelectedLightingDirection is not null;
     public string DeviceDescription => SelectedDevice?.SupportDescription ?? "No mouse selected";
 
     [ObservableProperty]
@@ -290,6 +305,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(CanChooseColor))]
     [NotifyPropertyChangedFor(nameof(CanAdjustBrightness))]
     [NotifyPropertyChangedFor(nameof(CanAdjustSpeed))]
+    [NotifyPropertyChangedFor(nameof(CanAdjustDirection))]
     [NotifyPropertyChangedFor(nameof(CanEditPerformance))]
     private bool isBusy;
 
@@ -423,12 +439,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private async Task ApplyAsync()
     {
         if (!CanApply || SelectedDevice is not { } device || SelectedLightingMode is not { } mode ||
-            SelectedProfile is not { } profile)
+            SelectedProfile is not { } profile || SelectedLightingDirection is not { } direction)
         { 
             return;
         }
         RgbColor color = new RgbColor(SelectedColor.R, SelectedColor.G, SelectedColor.B);
-        CobraLightingSettings settings = new(mode.Mode, color, Brightness, Speed, profile.Number);
+        CobraLightingSettings settings = new(mode.Mode, color, Brightness, Speed, profile.Number, direction.Value);
         string selection = mode.Mode switch
         {
             CobraLightingMode.Static => $"{mode.Name}, {color}, brightness {settings.Brightness}/8",
@@ -439,6 +455,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             selection += $", speed {settings.Speed}/8";
         }
+        selection += $", direction {settings.Direction}";
         IsBusy = true;
         HasError = false;
         Status = $"Applying {selection} to profile {settings.Profile}…";

@@ -111,7 +111,7 @@ From `0x00411d00`:
 | 5 | 8 for selector values 2, 3, 4, 7, 8; otherwise field `+0xa00` | Brightness slider value for applicable modes; forced 8 in captured mode |
 | 6–8 | bytes from `+0xa20`, `+0xa21`, `+0xa22` | RGB order, supported by capture and RGB edit handlers |
 | 9 | low byte of field `+0xa08` | Unknown parameter |
-| 10 | low byte of field `+0xa1c` | Direction selection from UI; physical meaning untested |
+| 10 | low byte of field `+0xa1c` | Vendor choices encode 0/1; only 1 captured; user confirms control in Wave/Marquee; physical mapping unknown |
 | 11–12 | zero from initialization | Reserved / unknown |
 
 The installed `res/wirelesslightpage.xml` combo order and `res/lan.xml` labels
@@ -138,6 +138,18 @@ The independent app exposes this animation speed for Breathing, Neon, Cycle
 breathing, Wave, and Marquee mixed color. The default 2 preserves captured
 byte 7. Off and Static disable the speed control. Speed endpoints still need
 independent hardware checks.
+
+The [direction investigation](lighting-direction.md) traces
+`wireless_direction_1` to byte 10 value 0 and `wireless_direction_2` to value 1.
+Both controls are absent from the installed layout. The builder carries the
+field in every mode; no effect-specific direction gating was found in the
+lighting mode handler. On 2026-12-03 the user confirmed that direction control
+works in Wave and Marquee on their RPTGM003d mouse. This is manual hardware
+validation without a new USB capture; the physical 0/1 mapping and responses in
+other modes remain unknown. The independent app exposes
+Direction 0 and Direction 1 in every mode, defaults to captured direction 1,
+and retains the selection per profile for the session. See the investigation
+for the manual report, candidate payloads and a follow-up controlled check.
 
 The profile record stride is `0x8068` bytes in the application object. These
 object offsets are evidence for further tracing; they are not device addresses.
@@ -176,6 +188,16 @@ colors. The app uses that template with stage 3 as the starting stage.
 | 8–15, 16–23 | Eight sensitivity codes per axis from the table at `0x00416cb0`. The index is DPI / 100 − 1 through 5000 DPI and DPI / 200 − 1 above it |
 | 24–49 | One-based starting stage, eight RGB indicator colors, and trailing `03` |
 
+The independent app currently sends starting stage 3 and fixed indicator colors:
+red, green, blue, magenta and cyan for the five enabled stages. DPI indicator
+colors are separate from the RGB fields in the lighting report and are not
+editable in the current UI. On 2026-12-03 the user confirmed that the wheel
+illumination changes according to the selected DPI stage, after observing that
+general lighting changes left it blue. This manually confirms the wheel's role
+as a DPI-stage indicator. The app's blue stage-3 template is consistent with the
+initial observation. Custom indicator-color writes and the complete physical
+stage/color mapping still need separate validation.
+
 When both performance settings change, the app sends one preparation report,
 then DPI, then polling rate, with the vendor's 400 ms delays. This is based on
 the vendor application and has yet to be verified on a physical mouse.
@@ -199,8 +221,9 @@ vendor decoding, read-only transport, evidence limits and manual checks.
    also been checked against `local-analysis/device-initialization.asm`.
 2. Lighting mode IDs and the brightness range are now linked to XML/UI handlers
    and implemented. Capture each visible effect and Static brightness endpoints
-   to validate behavior. Capture animation speed endpoints too; direction and
-   remaining parameters retain captured values.
+   to validate behavior. Direction is manually confirmed in Wave and Marquee;
+   capture a detailed 1 → 0 → 1 trial to map physical direction. Capture animation
+   speed endpoints too; remaining unknown parameters retain captured values.
 3. Inspect the apply-settings path for report ordering and commit operations.
 4. First lighting capture is analyzed: see
    [the report](capture-mouse-2026-12-03.md). Validate an encoder offline against

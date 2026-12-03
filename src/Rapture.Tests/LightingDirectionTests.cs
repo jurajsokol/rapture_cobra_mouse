@@ -1,0 +1,92 @@
+using NUnit.Framework;
+using Rapture.Core;
+using Rapture.Desktop.ViewModels;
+
+namespace Rapture.Tests;
+
+public class LightingDirectionTests
+{
+    [TestCase(CobraLightingMode.Wave, 0, "050D01070708FFB40001000000")]
+    [TestCase(CobraLightingMode.Wave, 1, "050D01070708FFB40001010000")]
+    [TestCase(CobraLightingMode.MarqueeMixedColor, 0, "050D01080708FFB40001000000")]
+    [TestCase(CobraLightingMode.MarqueeMixedColor, 1, "050D01080708FFB40001010000")]
+    public async Task DirectionUsesVendorEncodingAndPreservesReportSequence(
+        CobraLightingMode mode, int direction, string expected)
+    {
+        List<string> actions = [];
+        CobraLightingController controller = new(_ => new RecordingConnection(actions), (duration, _) =>
+        {
+            actions.Add($"delay:{duration.TotalMilliseconds}");
+            return Task.CompletedTask;
+        });
+        await controller.ApplyLightingAsync(new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134),
+            new CobraLightingSettings(mode, new RgbColor(255, 180, 0), direction: direction));
+
+        Assert.That(actions, Is.EqualTo(new[] { "0C040105", "delay:400", expected, "delay:400", "dispose" }));
+    }
+
+    [Test]
+    public void DirectionChangesOnlyByteTenInEveryMode()
+    {
+        foreach (CobraLightingMode mode in Enum.GetValues<CobraLightingMode>())
+        {
+            byte[] baseline = CobraLightingProtocol.CreateLightingReport(
+                new CobraLightingSettings(mode, new RgbColor(10, 20, 30), 3, 5, 4));
+            byte[] reversed = CobraLightingProtocol.CreateLightingReport(
+                new CobraLightingSettings(mode, new RgbColor(10, 20, 30), 3, 5, 4, direction: 0));
+            Assert.That(baseline[10], Is.EqualTo(1), "Default must retain the captured value.");
+            Assert.That(reversed[10], Is.EqualTo(0));
+            reversed[10] = baseline[10];
+            Assert.That(reversed, Is.EqualTo(baseline), $"Other fields must be retained for {mode}.");
+        }
+    }
+
+    [TestCase(-1)]
+    [TestCase(2)]
+    [TestCase(256)]
+    public void UnsupportedDirectionIsRejected(int direction)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new CobraLightingSettings(CobraLightingMode.Wave, default, direction: direction));
+    }
+
+    [Test]
+    public async Task DirectionChoicesSendOnlyOnApplyAndRemainAvailableInEveryMode()
+    {
+        List<CobraLightingSettings> sent = [];
+        StubCobraDeviceService service = new()
+        {
+            ApplyLighting = (_, settings, _) =>
+            {
+                sent.Add(settings);
+                return Task.CompletedTask;
+            }
+        };
+        using MainWindowViewModel viewModel = new(service)
+        {
+            SelectedDevice = new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134)
+        };
+        Assert.That(viewModel.SelectedLightingDirection?.Value, Is.EqualTo(1));
+        Assert.That(viewModel.LightingDirections.Select(direction => direction.Name),
+            Is.EqualTo(new[] { "Direction 0", "Direction 1" }));
+        foreach (LightingModeOption mode in viewModel.LightingModes)
+        {
+            viewModel.SelectedLightingMode = mode;
+            Assert.That(viewModel.CanAdjustDirection, Is.True);
+            foreach (LightingDirectionOption direction in viewModel.LightingDirections)
+            {
+                int before = sent.Count;
+                viewModel.SelectedLightingDirection = direction;
+                Assert.That(sent.Count, Is.EqualTo(before));
+                await viewModel.ApplyCommand.ExecuteAsync(null);
+                Assert.That(sent[^1].Direction, Is.EqualTo(direction.Value));
+                Assert.That(viewModel.Status, Does.Contain($"direction {direction.Value}"));
+            }
+        }
+
+        viewModel.SelectedLightingDirection = null;
+        Assert.That(viewModel.ApplyCommand.CanExecute(null), Is.False);
+        viewModel.SelectedLightingDirection = viewModel.LightingDirections[0];
+        Assert.That(viewModel.ApplyCommand.CanExecute(null), Is.True);
+    }
+}

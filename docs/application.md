@@ -23,7 +23,14 @@ Breathing, Neon, Cycle breathing, Wave, and Marquee mixed color offer an
 **Animation speed** slider with eight steps (1 slow, 8 fast). Speed is disabled
 for Off and Static and retained when switching modes. Edits take effect on Apply.
 
-Each profile retains its own mode, color, brightness, and speed selection during
+**Direction** offers **Direction 0** and **Direction 1**, defaulting to 1 from
+the existing capture. Both choices remain available in every lighting mode.
+The user confirmed on 2026-12-03 that direction works in Wave and Marquee mixed
+color. Physical 0/1 mapping and support in other effects remain unverified.
+See the [direction investigation](lighting-direction.md) for the manual report
+and follow-up controlled check.
+
+Each profile retains its own mode, color, brightness, speed, and direction selection during
 the current app session. Switching profiles only loads that selection into the
 editor; it sends no commands. These selections are shared across the device
 selector and are not saved to disk. New sessions start with sample defaults for
@@ -39,11 +46,12 @@ Close the proprietary configuration app while testing so it does not overwrite
 settings at the same time. The selection starts at orange as a sample; it does
 not reflect a read of the mouse's existing settings. The initial mode is Breathing
 with brightness 8 and speed 2. Applying targets the chosen profile with its mode,
-brightness, and speed. Direction and remaining parameters retain their captured
-values. Mode IDs, brightness, and speed behavior are recovered from the installed vendor resources and packet
+brightness, speed, and direction. Remaining unknown parameters retain their captured
+values. Mode IDs, brightness, speed, and direction encoding are recovered from the installed vendor resources and packet
 builder; only the original Breathing color payloads have been captured on USB.
-Independent hardware validation of the new modes, brightness, speed, and profiles
-2–5 is pending. The five-profile range and profile bytes come from static vendor
+Direction control in Wave and Marquee is manually confirmed by the user;
+other modes, brightness/speed endpoints, and profiles 2–5 still require independent
+hardware validation. The five-profile range and profile bytes come from static vendor
 analysis; existing USB captures cover only profile 1. Active-profile behavior and
 persistence after app exit or reconnect still require manual checks.
 
@@ -57,6 +65,9 @@ starts with 800, 1200, 2000, 3200, and 5000 DPI and an empty polling rate
 dropdown. DPI sliders use 100 DPI steps through 5000, then 200 DPI steps
 through 10000. The app cannot read back either setting. DPI writes use the vendor
 profile's indicator color and stage template, including starting stage 3.
+The wheel light indicates the selected DPI stage, manually confirmed by the
+user on 2026-12-03. It is separate from the general lighting effects; custom
+DPI indicator colors are not yet exposed in the app.
 Both commands still need hardware validation.
 
 The FA61 connection can be discovered but Apply is disabled for it until its
@@ -135,7 +146,7 @@ lighting, and the rule itself have not yet been tested on Linux hardware.
 Each C# class, interface, and record has its own file, including commands and
 test doubles. Project conventions are recorded in `AGENTS.md`.
 
-`MainWindowViewModel` generates `SelectedDevice`, `SelectedProfile`, `SelectedColor`, `SelectedLightingMode`, `Brightness`, `Speed`, `IsBusy`,
+`MainWindowViewModel` generates `SelectedDevice`, `SelectedProfile`, `SelectedColor`, `SelectedLightingMode`, `SelectedLightingDirection`, `Brightness`, `Speed`, `IsBusy`,
 `Status`, `HasError`, and battery state using `[ObservableProperty]`. Calculated display values
 stay read-only, with `[NotifyPropertyChangedFor]` on their source properties.
 The device collection keeps its stable get-only `ObservableCollection`
@@ -156,7 +167,8 @@ classes and manual notification setters were removed.
   restart, and toolkit-generated view-model state. Lighting tests additionally
   check all seven mode IDs, eight Static brightness levels, forced animated
   brightness, inverted speed encoding across all five animated modes, invalid
-  settings, and mode/brightness/speed selection through Apply. Profile tests check
+  settings, both direction encodings with preserved report sequencing, and
+  mode/brightness/speed/direction selection through Apply. Profile tests check
   both report bytes for profiles 1–5, invalid profile rejection, separate session
   selections, command availability, and the profile snapshot during an update.
 - CLI preview prints the exact captured orange command bytes.

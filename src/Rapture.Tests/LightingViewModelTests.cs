@@ -114,7 +114,7 @@ public class LightingViewModelTests
     }
 
     [Test]
-    public async Task InFlightAnimationRetainsSelectedSpeedAndDisablesSpeedControl()
+    public async Task InFlightAnimationRetainsSpeedAndDirectionAndDisablesControls()
     {
         TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         CobraLightingSettings? sent = null;
@@ -127,14 +127,20 @@ public class LightingViewModelTests
             }
         };
         using MainWindowViewModel viewModel = new(service) { SelectedDevice = supportedDevice, Speed = 7 };
+        viewModel.SelectedLightingDirection = viewModel.LightingDirections[0];
         Task apply = viewModel.ApplyCommand.ExecuteAsync(null);
         Assert.That(viewModel.CanAdjustSpeed, Is.False);
+        Assert.That(viewModel.CanAdjustDirection, Is.False);
         viewModel.Speed = 1;
+        viewModel.SelectedLightingDirection = viewModel.LightingDirections[1];
         completion.SetResult();
         await apply.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.That(sent?.Speed, Is.EqualTo(7));
+        Assert.That(sent?.Direction, Is.EqualTo(0));
         Assert.That(viewModel.Status, Does.Contain("speed 7/8"));
+        Assert.That(viewModel.Status, Does.Contain("direction 0"));
         Assert.That(viewModel.CanAdjustSpeed, Is.True);
+        Assert.That(viewModel.CanAdjustDirection, Is.True);
     }
 
     [Test]

@@ -149,6 +149,21 @@
                                            FontSize="12" IsVisible="{Binding SelectedLightingMode.SupportsSpeed}" />
                             </Grid>
                         </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Direction" Classes="secondary" />
+                            <ComboBox ItemsSource="{Binding LightingDirections}"
+                                      SelectedItem="{Binding SelectedLightingDirection, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch" IsEnabled="{Binding CanAdjustDirection}"
+                                      AutomationProperties.Name="Lighting direction">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LightingDirectionOption">
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Text="Compare both choices in Wave or Marquee. Their physical directions are not yet verified."
+                                       Classes="secondary" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
                         <Border Height="1" Background="#293449" />
                         <TextBlock Text="{Binding LightingDescription}"
                                    Classes="secondary" TextWrapping="Wrap" FontSize="12" />

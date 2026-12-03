@@ -66,6 +66,7 @@ public class MouseProfileTests
             viewModel.SelectedColor = Color.FromRgb((byte)profile.Number, 20, 30);
             viewModel.Brightness = profile.Number;
             viewModel.Speed = profile.Number + 1;
+            viewModel.SelectedLightingDirection = viewModel.LightingDirections[profile.Number % 2];
         }
         Assert.That(sent, Is.Empty);
 
@@ -75,7 +76,8 @@ public class MouseProfileTests
             Assert.That(viewModel.LightingDescription, Does.Contain($"profile {profile.Number}"));
             await viewModel.ApplyCommand.ExecuteAsync(null);
             Assert.That(sent[^1], Is.EqualTo(new CobraLightingSettings(CobraLightingMode.Static,
-                new RgbColor((byte)profile.Number, 20, 30), profile.Number, profile.Number + 1, profile.Number)));
+                new RgbColor((byte)profile.Number, 20, 30), profile.Number, profile.Number + 1, profile.Number,
+                direction: profile.Number % 2)));
             Assert.That(viewModel.Status, Does.Contain($"profile {profile.Number}"));
         }
     }
