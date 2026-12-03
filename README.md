@@ -48,16 +48,9 @@ Linux permissions, project structure, testing, and current limits.
 - [Battery protocol and manual validation](docs/battery.md)
 - [Analysis workflow and next steps](docs/reverse-engineering.md)
 - [Initial protocol observations](docs/protocol.md)
-- [Ghidra analysis runner](tools/reverse-engineering/Analyze-Cobra.ps1)
-- [Ghidra evidence exporter](tools/reverse-engineering/ExportCobraAnalysis.java)
 - [Read-only Windows HID inspector](tools/reverse-engineering/Inspect-CobraHid.py)
 - [Offline capture analyzer](tools/reverse-engineering/Analyze-CobraCapture.py)
 
-Generated Ghidra projects, decompiled proprietary code, caches, and local machine
-notes belong in `local-analysis/`, which is ignored by Git. The installed vendor
-application is read directly; it is not copied into the source tree or executed by
-the analysis scripts. `.local-analysis/` is also excluded for local diagnostics.
-Raw capture files are ignored throughout the repository.
 
 The protocol notes contain configuration payload examples and binary fingerprints,
 not vendor executables or decompiled implementation files.
