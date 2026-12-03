@@ -60,5 +60,16 @@ the analysis scripts. `.local-analysis/` is also excluded for local diagnostics.
 Raw capture files are ignored throughout the repository.
 
 The protocol notes contain configuration payload examples and binary fingerprints,
-not vendor executables or decompiled implementation files. A project license has
-not yet been selected.
+not vendor executables or decompiled implementation files.
+
+## License
+
+This project is licensed under the GNU General Public License, version 3 only
+(`GPL-3.0-only`). See [LICENSE](LICENSE) for the full terms.
+
+You may use, modify, and redistribute this software under those terms. When you
+distribute the application or a modified version, you must make the corresponding
+source available to recipients as required by the GPL. The software is provided
+without any warranty; see the license for details.
+
+Third-party components remain subject to their respective licenses.
