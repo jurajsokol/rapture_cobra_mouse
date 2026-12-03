@@ -13,8 +13,6 @@ public sealed partial class DpiStageViewModel : ObservableObject
                     (CobraDpiProtocol.MaximumDpi - CobraDpiProtocol.HighRangeThreshold) / 200)
                 .Select(step => (double)step * 200)));
 
-    private int appliedDpi;
-
     public DpiStageViewModel(int number, int dpi)
     {
         Number = number;
@@ -24,11 +22,21 @@ public sealed partial class DpiStageViewModel : ObservableObject
 
     public int Number { get; }
     public string Name => $"DPI stage {Number}";
+    public string ShortName => $"Stage {Number}";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasEdits))]
     private int dpi;
 
-    public bool HasEdits => Dpi != appliedDpi;
+    // Last value sent to the mouse (or the factory value before the first send).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasEdits))]
+    private int appliedDpi;
 
-    public void MarkApplied(int value) => appliedDpi = value;
+    public bool HasEdits => Dpi != AppliedDpi;
+
+    public void MarkApplied(int value) => AppliedDpi = value;
+
+    // Restores the last applied value. Sends nothing.
+    public void Reset() => Dpi = AppliedDpi;
 }

@@ -1,0 +1,92 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!--
+            One option of a segmented control. Segments use ListBox selection (radio semantics,
+            arrow-key navigation and an empty selection when nothing is chosen yet).
+        -->
+        <ControlTheme x:Key="SegmentButton" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Selected}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource Radius.Segment}" />
+            <Setter Property="Padding" Value="{DynamicResource Space.Segment}" />
+            <Setter Property="MinHeight" Value="{DynamicResource Size.SegmentHeight}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Panel>
+                        <Border Name="PART_FocusRing"
+                                Margin="{DynamicResource Space.FocusOffset}"
+                                BorderThickness="{DynamicResource Thickness.Focus}"
+                                BorderBrush="{DynamicResource Brush.Focus.Ring}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                IsVisible="False"
+                                IsHitTestVisible="False" />
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource Brush.Hover.Overlay}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            </Style>
+            <!-- Selected: raised surface plus an accent outline, so state never relies on fill alone. -->
+            <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource Brush.Segment.Selected}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            </Style>
+            <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+            </Style>
+            <Style Selector="^:selected:disabled /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Control}" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ControlTheme>
+
+        <!-- Container of a segmented control: a recessed track around the segments. -->
+        <ControlTheme x:Key="SegmentedControl" TargetType="ListBox">
+            <Setter Property="Background" Value="{DynamicResource Brush.Background}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Control}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource Radius.Segment.Group}" />
+            <Setter Property="Padding" Value="{DynamicResource Space.Segment.Group}" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="ItemContainerTheme" Value="{StaticResource SegmentButton}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="ListBox">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <ItemsPresenter Name="PART_ItemsPresenter"
+                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="{DynamicResource Opacity.Disabled}" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+</Styles>

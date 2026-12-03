@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Dark theme color tokens. Brushes.axaml exposes them as brushes. -->
+    <Color x:Key="Color.Background">#0C0C0E</Color>
+    <Color x:Key="Color.Panel">#141416</Color>
+    <Color x:Key="Color.Control">#1A1A1D</Color>
+    <Color x:Key="Color.Border">#232327</Color>
+    <Color x:Key="Color.Border.Strong">#2E2E33</Color>
+    <!-- Outline of interactive controls; at least 3:1 against Panel and Background. -->
+    <Color x:Key="Color.Border.Control">#6B6B75</Color>
+    <Color x:Key="Color.Segment.Selected">#2A2A2F</Color>
+    <Color x:Key="Color.Segment.Shadow">#00000000</Color>
+    <Color x:Key="Color.Text">#ECECEE</Color>
+    <Color x:Key="Color.Text.Muted">#9A9AA3</Color>
+    <Color x:Key="Color.Text.Disabled">#6E6E77</Color>
+    <Color x:Key="Color.Text.OnAccent">#0C0C0E</Color>
+    <Color x:Key="Color.Accent">#FF8A2B</Color>
+    <Color x:Key="Color.Accent.Hover">#FFB27A</Color>
+    <Color x:Key="Color.Accent.Pressed">#E5711A</Color>
+    <Color x:Key="Color.Accent.Subtle">#4DFF8A2B</Color>
+    <Color x:Key="Color.Accent.Disabled">#4A3A2E</Color>
+    <Color x:Key="Color.Dpi.Selected">#2A1A0D</Color>
+    <Color x:Key="Color.Badge">#5C3313</Color>
+    <Color x:Key="Color.Icon">#C9CFDB</Color>
+    <Color x:Key="Color.Swatch.Ring">#6B6B75</Color>
+    <Color x:Key="Color.Swatch.Gap">#141416</Color>
+    <Color x:Key="Color.Error">#FF8A80</Color>
+    <Color x:Key="Color.Warning">#FFC94D</Color>
+    <Color x:Key="Color.Success">#7EE2A8</Color>
+    <Color x:Key="Color.Focus.Ring">#FF8A2B</Color>
+    <Color x:Key="Color.Hover.Overlay">#14FFFFFF</Color>
+    <x:Double x:Key="Opacity.Preview.Glow">0.45</x:Double>
+
+    <!-- FluentTheme accent overrides so built-in controls use the palette. -->
+    <Color x:Key="SystemAccentColor">#FF8A2B</Color>
+    <Color x:Key="SystemAccentColorLight1">#FFA057</Color>
+    <Color x:Key="SystemAccentColorLight2">#FFB27A</Color>
+    <Color x:Key="SystemAccentColorLight3">#FFC9A3</Color>
+    <Color x:Key="SystemAccentColorDark1">#E5711A</Color>
+    <Color x:Key="SystemAccentColorDark2">#BF5C12</Color>
+    <Color x:Key="SystemAccentColorDark3">#8F440C</Color>
+</ResourceDictionary>

@@ -1,0 +1,175 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Theme brushes. Each brush follows its color token from Colors.Dark.axaml or
+        Colors.Light.axaml through DynamicResource, so changing
+        Application.RequestedThemeVariant updates every brush in place.
+    -->
+    <SolidColorBrush x:Key="Brush.Background" Color="{DynamicResource Color.Background}" />
+    <SolidColorBrush x:Key="Brush.Panel" Color="{DynamicResource Color.Panel}" />
+    <SolidColorBrush x:Key="Brush.Control" Color="{DynamicResource Color.Control}" />
+    <SolidColorBrush x:Key="Brush.Border" Color="{DynamicResource Color.Border}" />
+    <SolidColorBrush x:Key="Brush.Border.Strong" Color="{DynamicResource Color.Border.Strong}" />
+    <SolidColorBrush x:Key="Brush.Border.Control" Color="{DynamicResource Color.Border.Control}" />
+    <SolidColorBrush x:Key="Brush.Segment.Selected" Color="{DynamicResource Color.Segment.Selected}" />
+    <SolidColorBrush x:Key="Brush.Segment.Shadow" Color="{DynamicResource Color.Segment.Shadow}" />
+    <SolidColorBrush x:Key="Brush.Text" Color="{DynamicResource Color.Text}" />
+    <SolidColorBrush x:Key="Brush.Text.Muted" Color="{DynamicResource Color.Text.Muted}" />
+    <SolidColorBrush x:Key="Brush.Text.Disabled" Color="{DynamicResource Color.Text.Disabled}" />
+    <SolidColorBrush x:Key="Brush.Text.OnAccent" Color="{DynamicResource Color.Text.OnAccent}" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="{DynamicResource Color.Accent}" />
+    <SolidColorBrush x:Key="Brush.Accent.Hover" Color="{DynamicResource Color.Accent.Hover}" />
+    <SolidColorBrush x:Key="Brush.Accent.Pressed" Color="{DynamicResource Color.Accent.Pressed}" />
+    <SolidColorBrush x:Key="Brush.Accent.Subtle" Color="{DynamicResource Color.Accent.Subtle}" />
+    <SolidColorBrush x:Key="Brush.Accent.Disabled" Color="{DynamicResource Color.Accent.Disabled}" />
+    <SolidColorBrush x:Key="Brush.Dpi.Selected" Color="{DynamicResource Color.Dpi.Selected}" />
+    <SolidColorBrush x:Key="Brush.Badge" Color="{DynamicResource Color.Badge}" />
+    <SolidColorBrush x:Key="Brush.Icon" Color="{DynamicResource Color.Icon}" />
+    <SolidColorBrush x:Key="Brush.Swatch.Ring" Color="{DynamicResource Color.Swatch.Ring}" />
+    <SolidColorBrush x:Key="Brush.Swatch.Gap" Color="{DynamicResource Color.Swatch.Gap}" />
+    <SolidColorBrush x:Key="Brush.Error" Color="{DynamicResource Color.Error}" />
+    <SolidColorBrush x:Key="Brush.Warning" Color="{DynamicResource Color.Warning}" />
+    <SolidColorBrush x:Key="Brush.Success" Color="{DynamicResource Color.Success}" />
+    <SolidColorBrush x:Key="Brush.Focus.Ring" Color="{DynamicResource Color.Focus.Ring}" />
+    <SolidColorBrush x:Key="Brush.Hover.Overlay" Color="{DynamicResource Color.Hover.Overlay}" />
+    <SolidColorBrush x:Key="Brush.Transparent" Color="Transparent" />
+
+    <!-- Theme-independent mouse preview colors: the mouse body stays black in both themes. -->
+    <Color x:Key="Color.Mouse.Body.Light">#343437</Color>
+    <Color x:Key="Color.Mouse.Body.Mid">#232326</Color>
+    <Color x:Key="Color.Mouse.Body.Dark">#121214</Color>
+    <Color x:Key="Color.Mouse.Edge">#B3000000</Color>
+    <Color x:Key="Color.Mouse.Edge.Clear">#00000000</Color>
+    <Color x:Key="Color.Mouse.Seam">#000000</Color>
+    <Color x:Key="Color.Mouse.Panel">#0D0D0F</Color>
+    <Color x:Key="Color.Mouse.SideButton">#2A2A2F</Color>
+    <Color x:Key="Color.Mouse.SideButton.Stroke">#55555D</Color>
+    <Color x:Key="Color.Mouse.DpiButton">#26262A</Color>
+    <Color x:Key="Color.Mouse.DpiButton.Stroke">#45454B</Color>
+    <Color x:Key="Color.Mouse.DpiButton.Seam">#050506</Color>
+    <Color x:Key="Color.Mouse.Wheel">#3A3A40</Color>
+    <Color x:Key="Color.Mouse.Wheel.Ridge">#73000000</Color>
+    <Color x:Key="Color.Mouse.Unlit">#2C2C31</Color>
+    <Color x:Key="Color.Preview.Multi.1">#FF3B3B</Color>
+    <Color x:Key="Color.Preview.Multi.2">#FFB400</Color>
+    <Color x:Key="Color.Preview.Multi.3">#9BE15D</Color>
+    <Color x:Key="Color.Preview.Multi.4">#22D3EE</Color>
+    <Color x:Key="Color.Preview.Multi.5">#8B5CF6</Color>
+    <Color x:Key="Color.Preview.Multi.6">#FF4FD8</Color>
+    <Color x:Key="Color.Preview.GlowMask.Center">#FFFFFFFF</Color>
+    <Color x:Key="Color.Preview.GlowMask.Edge">#00FFFFFF</Color>
+    <Color x:Key="Color.Knob.Inner">#FFFFFF</Color>
+    <Color x:Key="Color.Knob.Outer">#99000000</Color>
+
+    <SolidColorBrush x:Key="Brush.Mouse.Seam" Color="{StaticResource Color.Mouse.Seam}" />
+    <SolidColorBrush x:Key="Brush.Mouse.Panel" Color="{StaticResource Color.Mouse.Panel}" />
+    <SolidColorBrush x:Key="Brush.Mouse.SideButton" Color="{StaticResource Color.Mouse.SideButton}" />
+    <SolidColorBrush x:Key="Brush.Mouse.SideButton.Stroke" Color="{StaticResource Color.Mouse.SideButton.Stroke}" />
+    <SolidColorBrush x:Key="Brush.Mouse.DpiButton" Color="{StaticResource Color.Mouse.DpiButton}" />
+    <SolidColorBrush x:Key="Brush.Mouse.DpiButton.Stroke" Color="{StaticResource Color.Mouse.DpiButton.Stroke}" />
+    <SolidColorBrush x:Key="Brush.Mouse.DpiButton.Seam" Color="{StaticResource Color.Mouse.DpiButton.Seam}" />
+    <SolidColorBrush x:Key="Brush.Mouse.Wheel" Color="{StaticResource Color.Mouse.Wheel}" />
+    <SolidColorBrush x:Key="Brush.Mouse.Wheel.Ridge" Color="{StaticResource Color.Mouse.Wheel.Ridge}" />
+    <SolidColorBrush x:Key="Brush.Mouse.Unlit" Color="{StaticResource Color.Mouse.Unlit}" />
+    <SolidColorBrush x:Key="Brush.Knob.Inner" Color="{StaticResource Color.Knob.Inner}" />
+    <SolidColorBrush x:Key="Brush.Knob.Outer" Color="{StaticResource Color.Knob.Outer}" />
+
+    <!-- Body shading, converted from the mockup's user-space gradients on a 300 x 460 box. -->
+    <RadialGradientBrush x:Key="Brush.Mouse.Body" Center="44.67%,36.96%" GradientOrigin="44.67%,36.96%"
+                         RadiusX="86.67%" RadiusY="56.52%">
+        <GradientStop Offset="0" Color="{StaticResource Color.Mouse.Body.Light}" />
+        <GradientStop Offset="0.55" Color="{StaticResource Color.Mouse.Body.Mid}" />
+        <GradientStop Offset="1" Color="{StaticResource Color.Mouse.Body.Dark}" />
+    </RadialGradientBrush>
+    <LinearGradientBrush x:Key="Brush.Mouse.Edge" StartPoint="9.67%,0%" EndPoint="79.33%,0%">
+        <GradientStop Offset="0" Color="{StaticResource Color.Mouse.Edge}" />
+        <GradientStop Offset="0.13" Color="{StaticResource Color.Mouse.Edge.Clear}" />
+        <GradientStop Offset="0.87" Color="{StaticResource Color.Mouse.Edge.Clear}" />
+        <GradientStop Offset="1" Color="{StaticResource Color.Mouse.Edge}" />
+    </LinearGradientBrush>
+    <!-- Illustrative treatment for effects that choose their own colors. -->
+    <LinearGradientBrush x:Key="Brush.Preview.Multicolor" StartPoint="0%,50%" EndPoint="100%,50%">
+        <GradientStop Offset="0" Color="{StaticResource Color.Preview.Multi.1}" />
+        <GradientStop Offset="0.2" Color="{StaticResource Color.Preview.Multi.2}" />
+        <GradientStop Offset="0.4" Color="{StaticResource Color.Preview.Multi.3}" />
+        <GradientStop Offset="0.6" Color="{StaticResource Color.Preview.Multi.4}" />
+        <GradientStop Offset="0.8" Color="{StaticResource Color.Preview.Multi.5}" />
+        <GradientStop Offset="1" Color="{StaticResource Color.Preview.Multi.6}" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="Brush.Preview.GlowMask" Center="50%,50%" GradientOrigin="50%,50%"
+                         RadiusX="50%" RadiusY="50%">
+        <GradientStop Offset="0" Color="{StaticResource Color.Preview.GlowMask.Center}" />
+        <GradientStop Offset="1" Color="{StaticResource Color.Preview.GlowMask.Edge}" />
+    </RadialGradientBrush>
+
+    <!-- FluentTheme control brush overrides so built-in controls match the palette. -->
+    <StaticResource x:Key="ComboBoxBackground" ResourceKey="Brush.Control" />
+    <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="Brush.Control" />
+    <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="Brush.Control" />
+    <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="Brush.Control" />
+    <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="Brush.Border.Control" />
+    <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="Brush.Text.Muted" />
+    <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="Brush.Accent" />
+    <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="Brush.Border.Strong" />
+    <StaticResource x:Key="ComboBoxForeground" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="Brush.Text.Disabled" />
+    <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="Brush.Text.Muted" />
+    <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="Brush.Text.Muted" />
+    <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="Brush.Text.Disabled" />
+    <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="Brush.Panel" />
+    <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="Brush.Border.Strong" />
+    <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="Brush.Hover.Overlay" />
+    <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="Brush.Accent.Subtle" />
+    <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="Brush.Accent.Subtle" />
+
+    <StaticResource x:Key="TextControlBackground" ResourceKey="Brush.Background" />
+    <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="Brush.Background" />
+    <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Brush.Background" />
+    <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="Brush.Control" />
+    <StaticResource x:Key="TextControlBorderBrush" ResourceKey="Brush.Border.Control" />
+    <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="Brush.Text.Muted" />
+    <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Brush.Accent" />
+    <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="Brush.Border.Strong" />
+    <StaticResource x:Key="TextControlForeground" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="Brush.Text.Disabled" />
+    <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="Brush.Text.Muted" />
+
+    <StaticResource x:Key="SliderTrackFill" ResourceKey="Brush.Border.Strong" />
+    <StaticResource x:Key="SliderTrackFillPointerOver" ResourceKey="Brush.Border.Control" />
+    <StaticResource x:Key="SliderTrackFillPressed" ResourceKey="Brush.Border.Control" />
+    <StaticResource x:Key="SliderTrackFillDisabled" ResourceKey="Brush.Border" />
+    <StaticResource x:Key="SliderTrackValueFill" ResourceKey="Brush.Accent" />
+    <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="Brush.Accent.Hover" />
+    <StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="Brush.Accent.Pressed" />
+    <StaticResource x:Key="SliderTrackValueFillDisabled" ResourceKey="Brush.Accent.Disabled" />
+    <StaticResource x:Key="SliderThumbBackground" ResourceKey="Brush.Accent" />
+    <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="Brush.Accent.Hover" />
+    <StaticResource x:Key="SliderThumbBackgroundPressed" ResourceKey="Brush.Accent.Pressed" />
+    <StaticResource x:Key="SliderThumbBackgroundDisabled" ResourceKey="Brush.Text.Disabled" />
+    <StaticResource x:Key="SliderTickBarFill" ResourceKey="Brush.Text.Muted" />
+    <StaticResource x:Key="SliderTickBarFillDisabled" ResourceKey="Brush.Text.Disabled" />
+    <StaticResource x:Key="SliderInlineTickBarFill" ResourceKey="Brush.Panel" />
+
+    <StaticResource x:Key="ToolTipBackground" ResourceKey="Brush.Panel" />
+    <StaticResource x:Key="ToolTipForeground" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="Brush.Border.Strong" />
+
+    <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="Brush.Panel" />
+    <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="Brush.Border.Strong" />
+    <StaticResource x:Key="MenuFlyoutItemForeground" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="MenuFlyoutItemForegroundPointerOver" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="MenuFlyoutItemForegroundPressed" ResourceKey="Brush.Text" />
+    <StaticResource x:Key="MenuFlyoutItemForegroundDisabled" ResourceKey="Brush.Text.Disabled" />
+    <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="Brush.Hover.Overlay" />
+    <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="Brush.Accent.Subtle" />
+    <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="Brush.Panel" />
+
+    <StaticResource x:Key="SystemControlFocusVisualPrimaryBrush" ResourceKey="Brush.Focus.Ring" />
+    <StaticResource x:Key="SystemControlFocusVisualSecondaryBrush" ResourceKey="Brush.Transparent" />
+</ResourceDictionary>

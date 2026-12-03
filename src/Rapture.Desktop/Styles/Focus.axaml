@@ -1,0 +1,22 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Global keyboard focus ring: 2 px accent outline, shown only for keyboard focus
+        (focus adorners are displayed for :focus-visible).
+
+        The app's own control themes (Buttons, SegmentedControl, Swatches, DpiStage) draw a
+        shape-aware PART_FocusRing on :focus-visible and turn the adorner off. Controls that keep
+        the FluentTheme template use this adorner instead. The FluentTheme default adorner
+        also reads SystemControlFocusVisual* resources, overridden in Brushes.axaml and Tokens.axaml.
+    -->
+    <Style Selector="ComboBox, Slider, TextBox">
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderThickness="{DynamicResource Thickness.Focus}"
+                        BorderBrush="{DynamicResource Brush.Focus.Ring}"
+                        CornerRadius="{DynamicResource Radius.Control}"
+                        Margin="{DynamicResource Space.FocusOffset}" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+</Styles>
