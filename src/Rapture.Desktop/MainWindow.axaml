@@ -63,6 +63,8 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                         <TextBlock Text="{Binding DeviceDescription}" Classes="secondary" FontSize="12" />
+                        <TextBlock Text="{Binding BatteryDescription}" Classes="secondary" FontSize="12"
+                                   TextWrapping="Wrap" />
                     </StackPanel>
                     <Button Grid.Column="1" Content="Refresh devices" Command="{Binding RefreshCommand}"
                             VerticalAlignment="Center" />

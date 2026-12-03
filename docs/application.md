@@ -1,4 +1,4 @@
-# First lighting application
+# Lighting and battery application
 
 Updated: 2026-12-03. Stack: .NET 11, Avalonia 12.2.1, HidSharp 2.6.4,
 CommunityToolkit.Mvvm 8.4.2.
@@ -30,11 +30,23 @@ captured FA60 configuration collection's maximum feature length of 134 bytes.
 It filters the configuration usage (`0x000b:0x0000`), rather than selecting the
 first keyboard/mouse interface of the composite device.
 
+Battery monitoring starts when a mouse is selected. Its level appears below the
+device description and updates in 10% steps. The app listens to the matching
+monitor collection without sending feature or output reports. It shows a waiting
+message until a battery event arrives and reports sleep or monitoring errors
+separately from lighting status. Refresh devices restarts the listener; switching
+mice or closing the window cancels it. FA60 and FA61 monitoring routes are
+implemented, with independent hardware tests pending. See [battery evidence and
+the manual test checklist](battery.md).
+
 ## CLI
 
 ```powershell
 # Read-only discovery. Prints the configuration interface and its device path.
 dotnet run --project src/Rapture.Cli -- list
+
+# Read-only battery snapshot; waits up to 10 seconds for an event.
+dotnet run --project src/Rapture.Cli -- battery
 
 # Offline preview; these bytes match the recorded orange update.
 dotnet run --project src/Rapture.Cli -- preview FFB400
@@ -44,9 +56,13 @@ dotnet run --project src/Rapture.Cli -- apply FFFF00
 ```
 
 If multiple supported mice are connected, append the exact device path shown by
-`list` to `apply HEX`. The CLI refuses ambiguous target selection. Errors return
+`list` to `apply HEX` or `battery`. The CLI refuses ambiguous target selection. Errors return
 a nonzero exit code. The optional `#` in a hex color must be quoted in shells
 that treat it as a comment.
+
+The battery command prints the first valid percentage and exits. Wake the mouse
+if it times out. It sends no device commands and does not infer a charging state
+from the product ID.
 
 Both UI and CLI share the protocol and HID service. The service revalidates the
 selected interface before opening it for a write, and closes the stream after
@@ -75,17 +91,17 @@ lighting, and the rule itself have not yet been tested on Linux hardware.
 
 | Project | Responsibility |
 | --- | --- |
-| `Rapture.Core` | RGB value type, captured packet encoder, device/service contracts, serialized report sequence |
-| `Rapture.Hid` | HidSharp discovery, configuration collection matching, and feature-report transport |
+| `Rapture.Core` | RGB and battery protocol, passive input listener, device/service contracts, serialized lighting sequence |
+| `Rapture.Hid` | HidSharp discovery, matching configuration/monitor collections, feature writes and input reads |
 | `Rapture.Desktop` | Avalonia UI and view model with toolkit-generated commands and observable state |
-| `Rapture.Cli` | Read-only discovery, offline preview, and explicit apply command |
-| `Rapture.Tests` | Capture-based packet checks and update sequence/failure/concurrency tests |
+| `Rapture.Cli` | Read-only discovery and battery snapshot, offline preview, and explicit apply command |
+| `Rapture.Tests` | Capture-based packet checks, battery decoding/lifecycle, collection matching and view-model tests |
 
 Each C# class, interface, and record has its own file, including commands and
 test doubles. Project conventions are recorded in `AGENTS.md`.
 
 `MainWindowViewModel` generates `SelectedDevice`, `SelectedColor`, `IsBusy`,
-`Status`, and `HasError` using `[ObservableProperty]`. Calculated display values
+`Status`, `HasError`, and battery state using `[ObservableProperty]`. Calculated display values
 stay read-only, with `[NotifyPropertyChangedFor]` on their source properties.
 The device collection keeps its stable get-only `ObservableCollection`
 reference. Service and lifetime fields are ordinary private implementation state.
@@ -99,10 +115,10 @@ classes and manual notification setters were removed.
 ## Validation completed
 
 - The full solution builds on Windows with .NET 11.
-- Ten tests pass: both captured colors, exact report/delay sequence, stopping
-  after a preliminary transfer failure, rejecting an unvalidated transport,
-  non-interleaving concurrent updates, cancelling before opening a device,
-  generated refresh/apply command state, and color-preview notifications.
+- Fifty-four tests pass, covering the captured lighting and battery payloads,
+  report sequencing, invalid battery data, timeout/cancellation/disconnect cleanup,
+  matching monitor collections to the correct mouse, selection changes, listener
+  restart, and toolkit-generated view-model state.
 - CLI preview prints the exact captured orange command bytes.
 - Read-only CLI discovery on Windows finds `1d57:fa60`, version
   `0x1101`, maximum feature length 134, on `MI_02/Col04`.
@@ -115,7 +131,7 @@ dotnet build src/Rapture.slnx
 dotnet test src/Rapture.slnx
 ```
 
-UI runtime, independent physical color changes, Linux behavior, and
+UI runtime, live battery monitoring, independent physical color changes, Linux behavior, and
 app-exit/reconnect persistence remain manual tests.
 Do not treat passing encoder tests as hardware validation.
 

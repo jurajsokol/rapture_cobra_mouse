@@ -136,6 +136,10 @@ prove execution or persistence without the vendor app.
 
 ## Resume here
 
+Battery input reporting is now decoded and implemented separately from lighting.
+See [battery monitoring](battery.md) for the captured `03 00 40 01 0a` event,
+vendor decoding, read-only transport, evidence limits and manual checks.
+
 1. Establish which observed PID is the cable connection and which is the
    receiver using a controlled disconnect/reconnect. Physical IDs and expected
    collections already match the application. Initialization call sites have

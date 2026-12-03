@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Rapture.Tests" />
     <ProjectReference Include="../Rapture.Core/Rapture.Core.csproj" />
     <PackageReference Include="HidSharp" Version="2.6.4" />
   </ItemGroup>

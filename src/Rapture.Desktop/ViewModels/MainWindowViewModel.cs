@@ -14,6 +14,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 {
     private readonly ICobraDeviceService devices;
     private readonly CancellationTokenSource lifetime = new();
+    private CancellationTokenSource? batteryLifetime;
 
     public MainWindowViewModel(ICobraDeviceService devices)
     {
@@ -27,6 +28,80 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(DeviceDescription))]
     private CobraDeviceInfo? selectedDevice;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BatteryDescription))]
+    private int? batteryPercentage;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BatteryDescription))]
+    private bool? isMouseAwake;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BatteryDescription))]
+    private string batteryStatus = "Select a mouse to read its battery.";
+
+    public string BatteryDescription =>
+        (BatteryPercentage is int percentage ? $"Battery: {percentage}%" : BatteryStatus) +
+        (IsMouseAwake == false ? " · Asleep" : "");
+
+    partial void OnSelectedDeviceChanged(CobraDeviceInfo? value)
+    {
+        batteryLifetime?.Cancel();
+        batteryLifetime?.Dispose();
+        batteryLifetime = null;
+        BatteryPercentage = null;
+        IsMouseAwake = null;
+        BatteryStatus = value is null ? "Select a mouse to read its battery." : "Waiting for battery report…";
+        if (value is not null)
+        {
+            batteryLifetime = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+            _ = WatchBatteryAsync(value, batteryLifetime.Token);
+        }
+    }
+
+    private async Task WatchBatteryAsync(CobraDeviceInfo device, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await foreach (CobraBatteryStatus update in devices.WatchBatteryAsync(device, cancellationToken))
+            {
+                // A cancelled reader can finish after a new mouse has been selected.
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                if (update.Percentage is int percentage)
+                {
+                    BatteryPercentage = percentage;
+                }
+                if (update.IsAwake is bool awake)
+                {
+                    IsMouseAwake = awake;
+                }
+            }
+
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                BatteryPercentage = null;
+                IsMouseAwake = null;
+                BatteryStatus = "Battery monitor stopped. Refresh devices to reconnect.";
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                BatteryPercentage = null;
+                IsMouseAwake = null;
+                BatteryStatus = $"Battery unavailable: {exception.Message}";
+            }
+        }
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HexColor))]
@@ -61,7 +136,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanRefresh))]
     public async Task RefreshAsync()
     {
-        if (IsBusy) return;
+        if (IsBusy)
+        {
+            return;
+        }
         IsBusy = true;
         HasError = false;
         Status = "Looking for your mouse…";
@@ -74,6 +152,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             { 
                 Devices.Add(device);
             }
+            // Restart the reader even when refreshing the same selected device.
+            SelectedDevice = null;
             SelectedDevice = Devices.FirstOrDefault(d => d.DevicePath == previousPath)
                              ?? Devices.FirstOrDefault();
             if (result.Warnings.Count > 0)
@@ -149,6 +229,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
-    public void Dispose() => lifetime.Cancel();
+    public void Dispose()
+    {
+        lifetime.Cancel();
+        batteryLifetime?.Dispose();
+    }
 }
 

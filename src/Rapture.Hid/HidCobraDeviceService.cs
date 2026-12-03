@@ -7,15 +7,20 @@ namespace Rapture.Hid;
 public sealed class HidCobraDeviceService : ICobraDeviceService
 {
     private readonly CobraLightingController lighting;
+    private readonly CobraBatteryMonitor battery;
 
-    public HidCobraDeviceService() => lighting = new(OpenConnection);
+    public HidCobraDeviceService()
+    {
+        lighting = new(OpenConnection);
+        battery = new(OpenBatteryConnection);
+    }
 
     public Task<CobraDiscovery> DiscoverAsync(CancellationToken cancellationToken = default) =>
         Task.Run(() =>
         {
             List<CobraDeviceInfo> devices = new List<CobraDeviceInfo>();
             List<string> warnings = new List<string>();
-            foreach (var device in DeviceList.Local.GetHidDevices(CobraDeviceInfo.VendorId)
+            foreach (HidDevice device in DeviceList.Local.GetHidDevices(CobraDeviceInfo.VendorId)
                          .Where(d => d.ProductID is 0xfa60 or 0xfa61))
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -23,7 +28,9 @@ public sealed class HidCobraDeviceService : ICobraDeviceService
                 {
                     CobraDeviceInfo? info = InspectConfigurationCollection(device);
                     if (info is not null)
+                    {
                         devices.Add(info);
+                    }
                 }
                 catch (Exception exception) when (exception is IOException or
                            UnauthorizedAccessException or NotSupportedException or InvalidOperationException)
@@ -39,6 +46,41 @@ public sealed class HidCobraDeviceService : ICobraDeviceService
     public Task ApplyColorAsync(CobraDeviceInfo device, RgbColor color,
         CancellationToken cancellationToken = default) =>
         lighting.ApplyAsync(device, color, cancellationToken);
+
+    public IAsyncEnumerable<CobraBatteryStatus> WatchBatteryAsync(CobraDeviceInfo device,
+        CancellationToken cancellationToken = default) => battery.WatchAsync(device, cancellationToken);
+
+    private static IInputReportConnection OpenBatteryConnection(CobraDeviceInfo expected)
+    {
+        if (expected.ProductId is not (0xfa60 or 0xfa61))
+        {
+            throw new NotSupportedException("Battery monitoring requires a Cobra configuration interface.");
+        }
+
+        HidDevice[] candidates = DeviceList.Local.GetHidDevices(CobraDeviceInfo.VendorId,
+            expected.ProductId).ToArray();
+        HidDevice configuration = candidates.FirstOrDefault(d =>
+            string.Equals(d.DevicePath, expected.DevicePath, StringComparison.Ordinal))
+            ?? throw new IOException("The selected mouse was disconnected. Refresh devices and try again.");
+        if (InspectConfigurationCollection(configuration) != expected)
+        {
+            throw new IOException("The selected configuration interface changed. Refresh devices and try again.");
+        }
+
+        HidDevice[] monitors = candidates.Where(d =>
+            HidCollectionIdentity.Matches(expected.DevicePath, d.DevicePath) &&
+            d.GetMaxInputReportLength() == CobraBatteryProtocol.ReportLength &&
+            d.GetReportDescriptor().DeviceItems.Any(item =>
+                item.Usages.GetAllValues().Contains(0x000a0000u))).ToArray();
+        if (monitors.Length != 1)
+        {
+            throw new IOException("Could not identify one battery monitoring collection for the selected mouse.");
+        }
+
+        HidStream stream = monitors[0].Open();
+        stream.ReadTimeout = 1000;
+        return new HidInputReportConnection(stream);
+    }
 
     private static CobraDeviceInfo? InspectConfigurationCollection(HidDevice device)
     {
