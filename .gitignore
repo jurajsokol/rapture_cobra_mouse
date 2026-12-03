@@ -1,0 +1,24 @@
+.local-analysis/
+local-analysis/
+**/bin/
+**/obj/
+**/TestResults/
+.vs/
+*.user
+*.Backup.tmp
+
+# Raw USB captures and generated reverse-engineering projects stay local.
+*.pcap
+*.pcapng
+*.pcap.gz
+*.pcapng.gz
+*.gpr
+*.rep/
+decompiled.c
+functions.tsv
+symbols.tsv
+strings.tsv
+analysis.log
+scripts.log
+hid-interfaces.json
+pnputil-connected.txt

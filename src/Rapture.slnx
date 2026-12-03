@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Rapture.Desktop/Rapture.Desktop.csproj" />
+  <Project Path="Rapture.Core/Rapture.Core.csproj" />
+  <Project Path="Rapture.Hid/Rapture.Hid.csproj" />
+  <Project Path="Rapture.Tests/Rapture.Tests.csproj" />
+  <Project Path="Rapture.Cli/Rapture.Cli.csproj" />
+</Solution>

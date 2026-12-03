@@ -1,0 +1,4 @@
+# Allow the active local desktop user to access these mouse HID interfaces.
+# 70- prefix lets systemd's later uaccess rule apply the seat ACL.
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", TAG+="uaccess"
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa61", TAG+="uaccess"

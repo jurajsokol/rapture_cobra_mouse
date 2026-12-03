@@ -1,0 +1,150 @@
+# Initial protocol observations
+
+Date: 2026-12-03. Evidence: static Ghidra analysis of the fingerprints recorded in
+[research.md](research.md). Device identities and collection capabilities have
+been checked against connected hardware. The preliminary and lighting reports
+have now been checked against the first supplied USB capture; other commands
+remain static-analysis observations. Addresses are virtual addresses for those exact
+binaries, not file offsets. This is a research specification, not an instruction
+to send arbitrary reports to a device.
+
+The initial hardware target is **Cobra Stealth, black, Alza RPTGM003d**; see
+[hardware.md](hardware.md). The IDs and report layouts below were recovered
+from the installed Cobra application. The two USB identities and configuration
+collections are now observed on connected hardware. See the
+[first color-change capture](capture-mouse-2026-12-03.md) for wire evidence of
+the lighting report and its preliminary command. Independent settings behavior
+and persistence still need testing.
+
+## Transport
+
+The HID DLL's `SetFeature` at `0x10001b80` forwards its buffer pointer and length
+unchanged to `HidD_SetFeature` on the stored feature-device handle. `GetFeature`
+at `0x10001bb0` similarly calls `HidD_GetFeature`.
+
+`Set_VIDPID` at `0x10001700` stores the two device matching values. Device
+enumeration and matching are in `0x10001c50` and `0x10001dd0`. The capability
+checks in the former select Usage `0x0000`, Usage Page `0x000b` for the feature
+device, and Usage `0x0000`, Usage Page `0x000a` for the monitor path. Confirm
+these unusual values against the actual HID report descriptor. Read-only
+Windows collection metadata now confirms both usage/page pairs for both IDs;
+the raw report descriptor has not been recovered.
+
+## Device identities and dynamic function tables
+
+`Config.exe` initialization calls the dynamically loaded `Set_VIDPID` with:
+
+| DLL instance | Vendor ID | Product ID | Interpretation |
+| --- | --- | --- | --- |
+| `hiddriver_1.dll` | `0x1d57` | `0xfa60` | First communication path; physical connection type unverified |
+| `hiddriver_2.dll` | `0x1d57` | `0xfa61` | Second path; app shows charging text when this path opens, suggesting wired operation |
+
+The calls occur at `0x004104e9` and `0x00410442`, respectively, verified using
+LLVM disassembly of the executable. The second
+path's feature handle is preferred for settings when its connected state is 1.
+
+Windows inspection confirmed both IDs. Their configuration collections have
+maximum feature-report lengths of 134 bytes (`fa60`) and 129 bytes (`fa61`),
+including the report ID. Do not equate these maxima with the per-command lengths
+below or introduce padding without checking actual vendor traffic.
+
+Dynamic loaders:
+
+| Executable function | Purpose |
+| --- | --- |
+| `0x00411260` | Loads first HID DLL and resolves its exports |
+| `0x004113d0` | Loads second HID DLL and resolves its exports |
+
+The apparent main-object function pointer offsets are:
+
+| Export | First instance | Second instance |
+| --- | --- | --- |
+| `Set_VIDPID` | `+0x28` | `+0x44` |
+| `Open_DevMonitor` | `+0x10` | `+0x2c` |
+| `Close_DevMonitor` | `+0x14` | `+0x30` |
+| `Open_FeatureDevice` | `+0x18` | `+0x34` |
+| `Close_FeatureDevice` | `+0x1c` | `+0x38` |
+| `SetFeature` | `+0x20` | `+0x3c` |
+| `GetFeature` | `+0x24` | `+0x40` |
+
+## Outgoing reports
+
+The functions below initialize zeroed buffers, set report-specific fields, and
+call one of the `SetFeature` pointers. Header values are recovered from
+little-endian stores, so `0x3204` corresponds to initial bytes `04 32`. Lengths
+include the first byte passed to the HID API, interpreted as the report ID.
+The five header stores and send lengths were independently checked against
+LLVM disassembly saved as `local-analysis/packet-builders.asm`.
+
+| Builder in `Config.exe` | Initial bytes | Length | Tentative purpose |
+| --- | --- | --- | --- |
+| `0x004119c0` | `04 32` | 50 | DPI stages and associated stage colors |
+| `0x00411d00` | `05 0d` | 13 | Lighting settings |
+| `0x00411e00` | `06 09` | 9 | Polling/report rate selection |
+| `0x00411eb0` | `08 4d` | 77 | Button assignments |
+| `0x00412070` | `09 81` | 129 | Macro definitions |
+
+The capture confirms ID `0x05`, 13 bytes, on `fa60`, preceded by ID `0x0c`,
+4 bytes (`0c 04 01 05` for profile 1). The latter is constructed by the update
+worker at `0x0040fe50` before category-specific updates. Its exact device-side
+meaning remains unknown. Observed delays between the two request submissions
+are about 415 ms, matching the worker's `Sleep(400)` after a successful send.
+All captured commands use HID SET_REPORT feature transfers on USB interface 2.
+
+The first four set buffer byte 2 to the zero-based profile index plus 1. The
+macro builder sets byte 2 to a sequential macro identifier instead. Each builder
+sleeps 400 ms after a successful send; preserve this as a timing observation,
+not an established hardware requirement. Do not assume there are no other
+commands or that each setting can be sent independently of initialization.
+
+### Lighting report, field layout
+
+From `0x00411d00`:
+
+| Byte | Observed construction | Meaning / confidence |
+| --- | --- | --- |
+| 0 | `0x05` | Report ID |
+| 1 | `0x0d` | Matches buffer length; exact protocol meaning unverified |
+| 2 | profile index + 1 | Profile selection |
+| 3 | low byte of per-profile field at object `+0xa14` | Zero-based effect selector; captured 2 maps to Breathing in UI resources |
+| 4 | 9 minus low byte of per-profile field `+0xa04` | Inverted speed slider; captured 7 corresponds to slider 2 |
+| 5 | 8 for selector values 2, 3, 4, 7, 8; otherwise field `+0xa00` | Brightness slider value for applicable modes; forced 8 in captured mode |
+| 6–8 | bytes from `+0xa20`, `+0xa21`, `+0xa22` | RGB order, supported by capture and RGB edit handlers |
+| 9 | low byte of field `+0xa08` | Unknown parameter |
+| 10 | low byte of field `+0xa1c` | Direction selection from UI; physical meaning untested |
+| 11–12 | zero from initialization | Reserved / unknown |
+
+The profile record stride is `0x8068` bytes in the application object. These
+object offsets are evidence for further tracing; they are not device addresses.
+
+### Polling/report rate candidate
+
+At `0x00411e00`, per-profile field `+0xa10` maps choices 0, 1, 2, 3 to byte 3
+values 8, 4, 2, 1. This resembles USB report interval divisors, but the mapping
+to UI frequencies needs to be established before implementing it.
+
+### DPI and macros
+
+The DPI candidate packs eight enable bits, eight stage values through a lookup
+table at `0x00416cb0`, and per-stage color bytes. Do not assume linear DPI
+encoding; the lookup table and UI conversion still need decoding.
+
+The macro builder loops through five profiles and 24 button/action records per
+profile, constructs macro payloads, and sends 129-byte feature reports. This
+provides evidence of uploading macro data to the device; it does not by itself
+prove execution or persistence without the vendor app.
+
+## Resume here
+
+1. Establish which observed PID is the cable connection and which is the
+   receiver using a controlled disconnect/reconnect. Physical IDs and expected
+   collections already match the application. Initialization call sites have
+   also been checked against `local-analysis/device-initialization.asm`.
+2. Link lighting object fields to the XML/UI handlers to name the remaining
+   bytes, effect IDs, color order, and speed/brightness ranges.
+3. Inspect the apply-settings path for report ordering and commit operations.
+4. First lighting capture is analyzed: see
+   [the report](capture-mouse-2026-12-03.md). Validate an encoder offline against
+   both captured color examples, preserving the preliminary report sequence.
+5. Implement a minimal HID CLI and perform a controlled hardware test, then
+   check persistence and the second transport path separately.

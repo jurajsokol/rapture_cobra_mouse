@@ -1,0 +1,126 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:Rapture.Desktop.ViewModels"
+        xmlns:core="using:Rapture.Core"
+        mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="760"
+        x:Class="Rapture.Desktop.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Width="960" Height="760" MinWidth="800" MinHeight="690"
+        FontFamily="Inter" FontSize="14"
+        Background="#0C111B" Title="Rapture · Cobra Stealth">
+    <Window.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#141C29" />
+            <Setter Property="BorderBrush" Value="#293449" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="22" />
+        </Style>
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="Foreground" Value="#A7B4CA" />
+        </Style>
+        <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="#FFABA6" />
+        </Style>
+        <Style Selector="Button.swatch">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="BorderBrush" Value="#8190A6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+    </Window.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="28" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="20">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="5">
+                    <TextBlock Text="RAPTURE" Foreground="#7DE4B8" FontSize="12"
+                               FontWeight="Bold" LetterSpacing="3" />
+                    <TextBlock Text="Cobra Stealth" FontSize="30" FontWeight="SemiBold" />
+                    <TextBlock Classes="secondary" Text="Make it your color." />
+                </StackPanel>
+                <Border Grid.Column="1" Background="#1B2F2A" CornerRadius="14"
+                        Padding="13,6" VerticalAlignment="Top">
+                    <TextBlock Text="OPEN SOURCE" Foreground="#9CE7C8" FontSize="11" />
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="1" Classes="card">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="YOUR MOUSE" Classes="secondary" FontSize="11" />
+                        <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
+                                  HorizontalAlignment="Stretch" PlaceholderText="Connect your Cobra Stealth"
+                                  IsEnabled="{Binding !IsBusy}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="core:CobraDeviceInfo">
+                                    <TextBlock Text="{Binding DisplayName}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Text="{Binding DeviceDescription}" Classes="secondary" FontSize="12" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Refresh devices" Command="{Binding RefreshCommand}"
+                            VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="2" ColumnDefinitions="1.25*,*" ColumnSpacing="20">
+                <Border Classes="card">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="Lighting color" FontSize="19" FontWeight="SemiBold" />
+                        <ColorView Color="{Binding SelectedColor, Mode=TwoWay}" IsAlphaEnabled="False"
+                                   IsColorPaletteVisible="False" IsAccentColorsVisible="False"
+                                   HorizontalAlignment="Stretch" />
+                        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+                            <Button Classes="swatch" Background="#FFB400" ToolTip.Tip="Orange"
+                                    AutomationProperties.Name="Choose orange"
+                                    Command="{Binding ChoosePresetCommand}" CommandParameter="#FFB400" />
+                            <Button Classes="swatch" Background="#FFFF00" ToolTip.Tip="Yellow"
+                                    AutomationProperties.Name="Choose yellow"
+                                    Command="{Binding ChoosePresetCommand}" CommandParameter="#FFFF00" />
+                            <Button Classes="swatch" Background="#4C9AFF" ToolTip.Tip="Blue"
+                                    AutomationProperties.Name="Choose blue"
+                                    Command="{Binding ChoosePresetCommand}" CommandParameter="#4C9AFF" />
+                            <Button Classes="swatch" Background="#FFFFFF" ToolTip.Tip="White"
+                                    AutomationProperties.Name="Choose white"
+                                    Command="{Binding ChoosePresetCommand}" CommandParameter="#FFFFFF" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Classes="card">
+                    <StackPanel Spacing="18">
+                        <TextBlock Text="Your selection" FontSize="19" FontWeight="SemiBold" />
+                        <Border Height="110" CornerRadius="10" Background="{Binding PreviewBrush}" />
+                        <TextBlock Text="{Binding HexColor}" FontSize="28" FontWeight="SemiBold" />
+                        <Border Height="1" Background="#293449" />
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="12">
+                            <TextBlock Text="Profile" Classes="secondary" />
+                            <TextBlock Grid.Column="1" Text="1" />
+                            <TextBlock Grid.Row="1" Text="Effect" Classes="secondary" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="Breathing" />
+                        </Grid>
+                        <TextBlock Text="Applies your color to profile 1 in Breathing mode."
+                                   Classes="secondary" TextWrapping="Wrap" FontSize="12" />
+                        <Button Content="Apply color" Command="{Binding ApplyCommand}"
+                                Classes="accent" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" Height="44" />
+                        <TextBlock Text="The selection starts with a sample color. Current mouse settings are not read automatically."
+                                   Classes="secondary" TextWrapping="Wrap" FontSize="12" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <StackPanel Grid.Row="3" Spacing="10">
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" />
+                <TextBlock Text="{Binding Status}" Classes="secondary" Classes.error="{Binding HasError}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Window>
