@@ -142,6 +142,15 @@ independent hardware checks.
 The profile record stride is `0x8068` bytes in the application object. These
 object offsets are evidence for further tracing; they are not device addresses.
 
+The independent app exposes profiles 1–5, based on the vendor's five-profile
+loop described below. It writes the selected one-based profile number to byte 2
+of both the preliminary and lighting reports. The encoder rejects values outside
+1–5 and defaults to 1 for the existing CLI color command. The UI retains a
+separate lighting selection per profile for the app session and sends nothing
+when switching the editor's target profile. Existing USB captures cover only
+profile 1; profiles 2–5, active-profile behavior, and device persistence still need
+controlled hardware validation.
+
 ### Polling/report rate candidate
 
 At `0x00411e00`, per-profile field `+0xa10` maps choices 0, 1, 2, 3 to byte 3

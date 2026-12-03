@@ -7,9 +7,11 @@ public sealed record CobraLightingSettings
     public const int MinimumSpeed = 1;
     public const int MaximumSpeed = 8;
     public const int DefaultSpeed = 2;
+    public const int MinimumProfile = 1;
+    public const int MaximumProfile = 5;
 
     public CobraLightingSettings(CobraLightingMode mode, RgbColor color,
-        int brightness = MaximumBrightness, int speed = DefaultSpeed)
+        int brightness = MaximumBrightness, int speed = DefaultSpeed, int profile = MinimumProfile)
     {
         if (!Enum.IsDefined(mode))
         {
@@ -23,17 +25,28 @@ public sealed record CobraLightingSettings
         {
             throw new ArgumentOutOfRangeException(nameof(speed), "Speed must be between 1 and 8.");
         }
+        ValidateProfile(profile);
 
         Mode = mode;
         Color = color;
         Brightness = brightness;
         Speed = speed;
+        Profile = profile;
     }
 
     public CobraLightingMode Mode { get; }
     public RgbColor Color { get; }
     public int Brightness { get; }
     public int Speed { get; }
+    public int Profile { get; }
+
+    internal static void ValidateProfile(int profile)
+    {
+        if (profile is < MinimumProfile or > MaximumProfile)
+        {
+            throw new ArgumentOutOfRangeException(nameof(profile), "Profile must be between 1 and 5.");
+        }
+    }
 
     // The vendor speed slider is inverted in byte 4 of the lighting report.
     public byte ReportSpeed => (byte)(9 - Speed);

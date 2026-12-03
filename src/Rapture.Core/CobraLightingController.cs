@@ -30,7 +30,7 @@ public sealed class CobraLightingController(
                 cancellationToken.ThrowIfCancellationRequested();
                 using IFeatureReportConnection connection = openConnection(device);
                 cancellationToken.ThrowIfCancellationRequested();
-                connection.SetFeature(CobraLightingProtocol.CreatePreparationReport());
+                connection.SetFeature(CobraLightingProtocol.CreatePreparationReport(settings.Profile));
 
                 // Once the first report is sent, complete its pair even if the UI
                 // closes. Cancellation is honored before starting or while queued.

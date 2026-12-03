@@ -12,7 +12,8 @@ dotnet run --project src/Rapture.Desktop
 ```
 
 The app discovers supported USB configuration collections on opening. Select the
-FA60 entry, choose a lighting mode, and click **Apply lighting**. Modes are Off,
+FA60 entry, choose **Mouse profile** (1–5), choose a lighting mode, and click
+**Apply lighting**. Modes are Off,
 Static, Breathing, Neon, Cycle breathing, Wave, and Marquee mixed color.
 Static and Breathing use the color picker or preset buttons. Static also offers
 eight brightness levels (1–8). The other animated effects choose their own colors.
@@ -22,19 +23,29 @@ Breathing, Neon, Cycle breathing, Wave, and Marquee mixed color offer an
 **Animation speed** slider with eight steps (1 slow, 8 fast). Speed is disabled
 for Off and Static and retained when switching modes. Edits take effect on Apply.
 
+Each profile retains its own mode, color, brightness, and speed selection during
+the current app session. Switching profiles only loads that selection into the
+editor; it sends no commands. These selections are shared across the device
+selector and are not saved to disk. New sessions start with sample defaults for
+all five profiles. The selector identifies the target for a lighting update; it
+does not read or confirm the mouse's active profile.
+
 Device discovery and editing settings send no settings. Apply
-sends the profile 1 sequence: a four-byte preliminary
+sends the selected profile in both reports: a four-byte preliminary
 feature report, 400 ms delay, a 13-byte lighting report, then the vendor's 400 ms
 post-send delay. Updates are serialized to keep report pairs together.
 
 Close the proprietary configuration app while testing so it does not overwrite
 settings at the same time. The selection starts at orange as a sample; it does
 not reflect a read of the mouse's existing settings. The initial mode is Breathing
-with brightness 8 and speed 2. Applying selects profile 1 and the chosen mode,
+with brightness 8 and speed 2. Applying targets the chosen profile with its mode,
 brightness, and speed. Direction and remaining parameters retain their captured
 values. Mode IDs, brightness, and speed behavior are recovered from the installed vendor resources and packet
 builder; only the original Breathing color payloads have been captured on USB.
-Independent hardware validation of the new modes, brightness, and speed is pending.
+Independent hardware validation of the new modes, brightness, speed, and profiles
+2–5 is pending. The five-profile range and profile bytes come from static vendor
+analysis; existing USB captures cover only profile 1. Active-profile behavior and
+persistence after app exit or reconnect still require manual checks.
 
 The FA61 connection can be discovered but Apply is disabled for it until its
 lighting traffic is validated. The first implementation also requires the
@@ -112,7 +123,7 @@ lighting, and the rule itself have not yet been tested on Linux hardware.
 Each C# class, interface, and record has its own file, including commands and
 test doubles. Project conventions are recorded in `AGENTS.md`.
 
-`MainWindowViewModel` generates `SelectedDevice`, `SelectedColor`, `SelectedLightingMode`, `Brightness`, `Speed`, `IsBusy`,
+`MainWindowViewModel` generates `SelectedDevice`, `SelectedProfile`, `SelectedColor`, `SelectedLightingMode`, `Brightness`, `Speed`, `IsBusy`,
 `Status`, `HasError`, and battery state using `[ObservableProperty]`. Calculated display values
 stay read-only, with `[NotifyPropertyChangedFor]` on their source properties.
 The device collection keeps its stable get-only `ObservableCollection`
@@ -133,7 +144,9 @@ classes and manual notification setters were removed.
   restart, and toolkit-generated view-model state. Lighting tests additionally
   check all seven mode IDs, eight Static brightness levels, forced animated
   brightness, inverted speed encoding across all five animated modes, invalid
-  settings, and mode/brightness/speed selection through Apply.
+  settings, and mode/brightness/speed selection through Apply. Profile tests check
+  both report bytes for profiles 1–5, invalid profile rejection, separate session
+  selections, command availability, and the profile snapshot during an update.
 - CLI preview prints the exact captured orange command bytes.
 - Read-only CLI discovery on Windows finds `1d57:fa60`, version
   `0x1101`, maximum feature length 134, on `MI_02/Col04`.
@@ -149,6 +162,14 @@ dotnet test src/Rapture.slnx
 UI runtime, live battery monitoring, independent physical color changes, Linux behavior, and
 app-exit/reconnect persistence remain manual tests.
 Do not treat passing encoder tests as hardware validation.
+
+For a manual profile check, close the vendor app, set distinct Static colors for
+profiles 1 and 2, and apply each separately. Switch the editor between all five
+profiles and confirm their selections are retained without a device write until
+Apply. Capture the reports to verify matching profile bytes, check which profile
+the mouse activates, and repeat after closing the app and reconnecting the mouse
+to establish device persistence. Check that the profile selector is disabled while
+an update is being sent. App session selections reset when the app is reopened.
 
 ## Next features
 

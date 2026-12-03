@@ -16,6 +16,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly ICobraDeviceService devices;
     private readonly CancellationTokenSource lifetime = new();
     private CancellationTokenSource? batteryLifetime;
+    private readonly Dictionary<int, CobraLightingSettings> profileSelections = [];
 
     public MainWindowViewModel(ICobraDeviceService devices)
     {
@@ -23,6 +24,47 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     public ObservableCollection<CobraDeviceInfo> Devices { get; } = [];
+
+    public IReadOnlyList<MouseProfileOption> Profiles { get; } = Array.AsReadOnly<MouseProfileOption>(
+    [
+        new(1, "Profile 1"),
+        new(2, "Profile 2"),
+        new(3, "Profile 3"),
+        new(4, "Profile 4"),
+        new(5, "Profile 5")
+    ]);
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
+    [NotifyPropertyChangedFor(nameof(CanApply))]
+    [NotifyPropertyChangedFor(nameof(LightingDescription))]
+    private MouseProfileOption? selectedProfile = new(1, "Profile 1");
+
+    partial void OnSelectedProfileChanging(MouseProfileOption? value)
+    {
+        if (SelectedProfile is { } previous && SelectedLightingMode is { } mode)
+        {
+            profileSelections[previous.Number] = new CobraLightingSettings(mode.Mode,
+                new RgbColor(SelectedColor.R, SelectedColor.G, SelectedColor.B), Brightness, Speed,
+                previous.Number);
+        }
+    }
+
+    partial void OnSelectedProfileChanged(MouseProfileOption? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        CobraLightingSettings settings = profileSelections.GetValueOrDefault(value.Number)
+            ?? new CobraLightingSettings(CobraLightingMode.Breathing, new RgbColor(255, 180, 0),
+                profile: value.Number);
+        SelectedLightingMode = LightingModes.Single(mode => mode.Mode == settings.Mode);
+        SelectedColor = Color.FromRgb(settings.Color.Red, settings.Color.Green, settings.Color.Blue);
+        Brightness = settings.Brightness;
+        Speed = settings.Speed;
+    }
 
     public IReadOnlyList<LightingModeOption> LightingModes { get; } = Array.AsReadOnly<LightingModeOption>(
     [
@@ -78,13 +120,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         null => "Select a mode",
         _ => "Fixed at maximum for this effect"
     };
-    public string LightingDescription => SelectedLightingMode?.Mode switch
+    public string LightingDescription => SelectedProfile is null ? "Choose a target profile." : SelectedLightingMode?.Mode switch
     {
-        CobraLightingMode.Off => "Turns off the lighting on profile 1.",
-        CobraLightingMode.Static => "Applies your color and brightness to profile 1.",
-        CobraLightingMode.Breathing => "Breathes your selected color on profile 1.",
+        CobraLightingMode.Off => $"Turns off the lighting on profile {SelectedProfile.Number}.",
+        CobraLightingMode.Static => $"Applies your color and brightness to profile {SelectedProfile.Number}.",
+        CobraLightingMode.Breathing => $"Breathes your selected color on profile {SelectedProfile.Number}.",
         null => "Choose a lighting mode.",
-        _ => "Applies this multicolor effect to profile 1. The effect chooses its own colors."
+        _ => $"Applies this multicolor effect to profile {SelectedProfile.Number}. The effect chooses its own colors."
     };
 
     [ObservableProperty]
@@ -175,7 +217,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public string HexColor => $"#{SelectedColor.R:X2}{SelectedColor.G:X2}{SelectedColor.B:X2}";
     public IBrush PreviewBrush => new SolidColorBrush(SelectedColor);
     public bool CanApply => !IsBusy && SelectedDevice?.SupportsCapturedLighting == true &&
-        SelectedLightingMode is not null;
+        SelectedLightingMode is not null && SelectedProfile is not null;
     public string DeviceDescription => SelectedDevice?.SupportDescription ?? "No mouse selected";
 
     [ObservableProperty]
@@ -257,12 +299,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanApply))]
     private async Task ApplyAsync()
     {
-        if (!CanApply || SelectedDevice is not { } device || SelectedLightingMode is not { } mode)
+        if (!CanApply || SelectedDevice is not { } device || SelectedLightingMode is not { } mode ||
+            SelectedProfile is not { } profile)
         { 
             return;
         }
         RgbColor color = new RgbColor(SelectedColor.R, SelectedColor.G, SelectedColor.B);
-        CobraLightingSettings settings = new(mode.Mode, color, Brightness, Speed);
+        CobraLightingSettings settings = new(mode.Mode, color, Brightness, Speed, profile.Number);
         string selection = mode.Mode switch
         {
             CobraLightingMode.Static => $"{mode.Name}, {color}, brightness {settings.Brightness}/8",
@@ -275,11 +318,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         IsBusy = true;
         HasError = false;
-        Status = $"Applying {selection}…";
+        Status = $"Applying {selection} to profile {settings.Profile}…";
         try
         {
             await devices.ApplyLightingAsync(device, settings, lifetime.Token);
-            Status = $"Sent {selection} to profile 1. Check the lighting on your mouse.";
+            Status = $"Sent {selection} to profile {settings.Profile}. Check the lighting on your mouse.";
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception exception)

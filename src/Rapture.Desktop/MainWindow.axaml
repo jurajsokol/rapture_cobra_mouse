@@ -101,6 +101,19 @@
                 <Border Grid.Column="1" Classes="card">
                     <StackPanel Spacing="18">
                         <TextBlock Text="Your selection" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock Text="Mouse profile" Classes="secondary" />
+                        <ComboBox ItemsSource="{Binding Profiles}"
+                                  SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" IsEnabled="{Binding !IsBusy}"
+                                  AutomationProperties.Name="Mouse profile">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:MouseProfileOption">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Text="Each profile keeps its lighting selection during this session. Choose Apply lighting to send it."
+                                   Classes="secondary" TextWrapping="Wrap" FontSize="12" />
                         <TextBlock Text="Mode" Classes="secondary" />
                         <ComboBox ItemsSource="{Binding LightingModes}"
                                   SelectedItem="{Binding SelectedLightingMode, Mode=TwoWay}"
@@ -139,10 +152,6 @@
                             </Grid>
                         </StackPanel>
                         <Border Height="1" Background="#293449" />
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="Profile" Classes="secondary" />
-                            <TextBlock Grid.Column="1" Text="1" />
-                        </Grid>
                         <TextBlock Text="{Binding LightingDescription}"
                                    Classes="secondary" TextWrapping="Wrap" FontSize="12" />
                         <Button Content="Apply lighting" Command="{Binding ApplyCommand}"
