@@ -4,227 +4,620 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Rapture.Desktop.ViewModels"
         xmlns:core="using:Rapture.Core"
-        mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="760"
+        xmlns:conv="using:Rapture.Desktop.Converters"
+        xmlns:controls="using:Rapture.Desktop.Controls"
+        xmlns:loc="using:Rapture.Desktop.Localization"
+        mc:Ignorable="d" d:DesignWidth="1240" d:DesignHeight="820"
         x:Class="Rapture.Desktop.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Width="960" Height="760" MinWidth="800" MinHeight="690"
-        FontFamily="Inter" FontSize="14"
-        Background="#0C111B" Title="Rapture · Cobra Stealth">
+        Width="1240" Height="820" MinWidth="760" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Title="Rapture · Cobra Stealth">
+    <Window.Resources>
+        <conv:DeviceNameConverter x:Key="DeviceNameConverter" />
+        <conv:DeviceIdConverter x:Key="DeviceIdConverter" />
+        <conv:BatteryLevelToIconConverter x:Key="BatteryLevelToIconConverter" />
+        <conv:SpeedToPulseDurationConverter x:Key="SpeedToPulseDurationConverter" />
+
+        <!-- Mouse drawing, traced from the reference mockup SVG (design space 300 x 460). -->
+        <StreamGeometry x:Key="Geometry.Mouse.Shell">M157.0,27.1 C151.7,27.1 141.2,28.9 133.0,28.9 C124.8,29.0 116.2,26.0 108.0,27.2 C99.8,28.5 91.7,32.9 84.0,36.4 C76.3,40.0 68.3,44.6 62.0,48.6 C55.7,52.6 50.5,56.5 46.4,60.5 C42.2,64.4 39.0,68.1 36.9,72.2 C34.7,76.3 33.6,74.5 33.2,85.0 C32.9,95.5 35.0,120.8 35.0,135.0 C34.9,149.2 32.8,152.3 33.1,170.0 C33.4,187.7 37.6,217.5 36.9,241.0 C36.2,264.5 30.3,294.8 29.1,311.0 C28.0,327.2 29.5,331.0 30.0,338.1 C30.6,345.3 31.2,349.2 32.5,354.2 C33.8,359.2 35.7,363.7 37.9,368.2 C40.0,372.7 42.6,377.0 45.5,381.3 C48.5,385.5 51.9,389.7 55.5,393.5 C59.0,397.2 62.8,400.7 66.8,403.8 C70.8,407.0 75.0,409.8 79.5,412.3 C83.9,414.9 88.9,417.2 93.8,419.1 C98.7,421.1 103.8,422.6 109.0,423.8 C114.2,425.0 119.0,425.9 125.0,426.3 C131.0,426.7 138.5,426.7 145.0,426.0 C151.5,425.4 157.9,424.1 164.1,422.3 C170.4,420.5 176.3,418.2 182.2,415.2 C188.1,412.3 194.3,408.4 199.5,404.4 C204.7,400.4 209.0,396.3 213.3,391.5 C217.5,386.6 221.6,380.9 224.9,375.4 C228.1,369.8 230.9,363.7 232.7,358.0 C234.5,352.3 235.1,349.9 235.8,341.2 C236.4,332.6 237.9,323.9 236.6,306.0 C235.3,288.1 229.0,256.7 228.0,234.0 C227.1,211.3 230.4,184.5 230.7,170.0 C231.1,155.5 229.8,157.5 230.2,147.0 C230.6,136.5 232.9,118.2 233.2,107.0 C233.5,95.8 233.4,86.8 231.9,80.0 C230.5,73.2 228.3,70.7 224.7,66.1 C221.0,61.6 216.9,57.5 210.0,52.7 C203.0,47.9 190.5,41.0 183.0,37.1 C175.5,33.2 169.3,30.8 165.0,29.1 C160.7,27.4 162.3,27.2 157.0,27.1 Z</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Mouse.Strip">M33.0,356.0 C34.0,358.4 36.4,365.4 38.8,370.1 C41.3,374.9 44.4,379.8 47.7,384.3 C51.1,388.9 55.2,393.4 59.2,397.2 C63.2,401.1 67.2,404.3 71.6,407.4 C76.0,410.4 80.7,413.2 85.6,415.5 C90.4,417.9 95.7,420.0 100.9,421.6 C106.2,423.3 111.5,424.5 117.0,425.4 C122.5,426.2 128.5,426.6 134.0,426.6 C139.5,426.6 144.6,426.2 150.0,425.4 C155.4,424.6 161.0,423.3 166.2,421.7 C171.4,420.1 176.3,418.2 181.2,415.7 C186.2,413.3 191.3,410.3 195.8,407.1 C200.3,404.0 204.4,400.6 208.2,396.8 C212.0,393.0 215.6,389.0 218.8,384.6 C222.0,380.2 225.2,375.1 227.6,370.3 C230.0,365.6 232.3,358.5 233.2,356.1</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Mouse.Panel">M116,22 L116,188 Q116,206 133.5,206 Q151,206 151,188 L151,22 Z</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Mouse.Seams">M41,66 C47,110 54,170 57,215 M226,68 C220,110 213,170 209,215 M57,215 Q134,245 209,215 M134,206 L134,231</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Mouse.WheelRidges">M123,80 H144 M122,88 H145 M122,96 H145 M122,104 H145 M122,112 H145 M123,120 H144</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Region.Left">M41,66 C58,46 88,31 116,28 L116,188 Q116,206 133.5,206 L134,230 Q95,230 57,215 C54,170 47,110 41,66 Z</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Region.Right">M226,68 C210,46 180,31 151,28 L151,188 Q151,206 134.5,206 L134,230 Q173,230 209,215 C213,170 220,110 226,68 Z</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Region.Wheel">M126,67 H141 A9,9 0 0 1 150,76 V124 A9,9 0 0 1 141,133 H126 A9,9 0 0 1 117,124 V76 A9,9 0 0 1 126,67 Z</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Region.Upper">M130,145 H138 A8,8 0 0 1 146,153 V164 A8,8 0 0 1 138,172 H130 A8,8 0 0 1 122,164 V153 A8,8 0 0 1 130,145 Z</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Region.Lower">M130,172 H138 A8,8 0 0 1 146,180 V192 A8,8 0 0 1 138,200 H130 A8,8 0 0 1 122,192 V180 A8,8 0 0 1 130,172 Z</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Region.Front">M35,147 H38 A5,5 0 0 1 43,152 V199 A5,5 0 0 1 38,204 H35 A5,5 0 0 1 30,199 V152 A5,5 0 0 1 35,147 Z</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Region.Rear">M35.5,204 H38.5 A5,5 0 0 1 43.5,209 V257 A5,5 0 0 1 38.5,262 H35.5 A5,5 0 0 1 30.5,257 V209 A5,5 0 0 1 35.5,204 Z</StreamGeometry>
+    </Window.Resources>
+
     <Window.Styles>
-        <Style Selector="Border.card">
-            <Setter Property="Background" Value="#141C29" />
-            <Setter Property="BorderBrush" Value="#293449" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="14" />
-            <Setter Property="Padding" Value="22" />
+        <!-- Responsive layout. Wide placement is set here (not locally) so the queries can override it. -->
+        <Style Selector="StackPanel#TopBarEnd">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
         </Style>
-        <Style Selector="TextBlock.secondary">
-            <Setter Property="Foreground" Value="#A7B4CA" />
+        <Style Selector="Border#LightingCard">
+            <Setter Property="Grid.Column" Value="1" />
         </Style>
-        <Style Selector="TextBlock.error">
-            <Setter Property="Foreground" Value="#FFABA6" />
+        <Style Selector="Border#PerformanceCard">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
-        <Style Selector="Button.swatch">
-            <Setter Property="Width" Value="36" />
-            <Setter Property="Height" Value="36" />
-            <Setter Property="CornerRadius" Value="18" />
-            <Setter Property="BorderBrush" Value="#8190A6" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="0" />
+        <Style Selector="StackPanel#PollingSection">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+
+        <ContainerQuery Name="TopBar" Query="max-width:1100">
+            <Style Selector="StackPanel#TopBarEnd">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
+        </ContainerQuery>
+        <!-- Below about 1000 px of window width the body collapses to one column. -->
+        <ContainerQuery Name="Body" Query="max-width:940">
+            <Style Selector="Border#PreviewCard">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Border#LightingCard">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Border#PerformanceCard">
+                <Setter Property="Grid.Row" Value="2" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="Performance" Query="max-width:780">
+            <Style Selector="StackPanel#DpiSection">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="StackPanel#PollingSection">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- Accessible names for data-bound segment, swatch and stage items. -->
+        <Style Selector="ListBox.modes > ListBoxItem" x:DataType="vm:LightingModeOption">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        </Style>
+        <Style Selector="ListBox.directions > ListBoxItem" x:DataType="vm:LightingDirectionOption">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        </Style>
+        <Style Selector="ListBox.rates > ListBoxItem" x:DataType="vm:PollingRateOption">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        </Style>
+        <Style Selector="ListBox.swatches > ListBoxItem" x:DataType="vm:ColorPresetOption">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="ToolTip.Tip" Value="{Binding Name}" />
+        </Style>
+        <Style Selector="ListBox.stages > ListBoxItem" x:DataType="vm:DpiStageViewModel">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
         </Style>
     </Window.Styles>
 
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <Grid Margin="28" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="20">
-            <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Spacing="5">
-                    <TextBlock Text="RAPTURE" Foreground="#7DE4B8" FontSize="12"
-                               FontWeight="Bold" LetterSpacing="3" />
-                    <TextBlock Text="Cobra Stealth" FontSize="30" FontWeight="SemiBold" />
-                    <TextBlock Classes="secondary" Text="Make it your light." />
+    <DockPanel>
+        <!-- ============================================================ Top bar -->
+        <Border DockPanel.Dock="Top" Classes="topBar">
+            <Grid Name="TopBarGrid" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+                  ColumnSpacing="{DynamicResource Space.Toolbar}" RowSpacing="{DynamicResource Space.Inline}"
+                  Container.Name="TopBar" Container.Sizing="Width">
+                <WrapPanel ItemSpacing="{DynamicResource Space.Toolbar}" LineSpacing="{DynamicResource Space.Inline}"
+                           VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}" VerticalAlignment="Center">
+                        <Path Classes="logo" Data="{StaticResource Icon.Logo}" />
+                        <TextBlock Classes="brand" Text="Rapture" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <ComboBox Classes="toolbar" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
+                              MinWidth="{DynamicResource Size.DeviceSelector}"
+                              PlaceholderText="{loc:Tr Device_Placeholder}"
+                              IsEnabled="{Binding !IsBusy}"
+                              AutomationProperties.Name="{loc:Tr Device_AutomationName}"
+                              ToolTip.Tip="{Binding DeviceDescription}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="core:CobraDeviceInfo">
+                                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}">
+                                    <Ellipse Classes="statusDot" Classes.unsupported="{Binding !SupportsCapturedLighting}" />
+                                    <TextBlock Text="{Binding Converter={StaticResource DeviceNameConverter}}"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Classes="muted small" VerticalAlignment="Center"
+                                               Text="{Binding Converter={StaticResource DeviceIdConverter}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}" VerticalAlignment="Center">
+                        <Canvas Classes="battery" ToolTip.Tip="{Binding BatteryDescription}">
+                            <Path Classes="batteryOutline" Data="{StaticResource Icon.Battery.Outline}" />
+                            <Path Classes="batteryTerminal" Data="{StaticResource Icon.Battery.Terminal}" />
+                            <Path Classes="batteryFill" Classes.low="{Binding IsBatteryLow}"
+                                  Data="{Binding BatteryPercentage, Converter={StaticResource BatteryLevelToIconConverter}}" />
+                        </Canvas>
+                        <TextBlock Classes="meta" Text="{Binding BatteryShortText}"
+                                   MaxWidth="{DynamicResource Size.BatteryText}" TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding BatteryDescription}"
+                                   AutomationProperties.Name="{Binding BatteryDescription}" />
+                        <Border Classes="divider" />
+                        <TextBlock Classes="meta" Text="{Binding DeviceDescription}" />
+                    </StackPanel>
+                </WrapPanel>
+
+                <StackPanel Name="TopBarEnd" Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}"
+                            VerticalAlignment="Center">
+                    <TextBlock Classes="meta" Text="{loc:Tr Profile_Label}" />
+                    <ComboBox Classes="toolbar" ItemsSource="{Binding Profiles}"
+                              SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
+                              MinWidth="{DynamicResource Size.ProfileSelector}"
+                              IsEnabled="{Binding !IsBusy}"
+                              AutomationProperties.Name="{loc:Tr Profile_AutomationName}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MouseProfileOption">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ComboBox Classes="toolbar" ItemsSource="{Binding Languages}"
+                              SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                              MinWidth="130"
+                              AutomationProperties.Name="{loc:Tr Language_AutomationName}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="loc:LanguageOption">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Theme="{StaticResource IconButton}" Command="{Binding ToggleThemeCommand}"
+                            ToolTip.Tip="{Binding ThemeToggleLabel}"
+                            AutomationProperties.Name="{Binding ThemeToggleLabel}">
+                        <Panel>
+                            <Path Classes="icon" Data="{StaticResource Icon.Sun}" IsVisible="{Binding IsDarkTheme}" />
+                            <Path Classes="icon" Data="{StaticResource Icon.Moon}" IsVisible="{Binding !IsDarkTheme}" />
+                        </Panel>
+                    </Button>
+                    <Button Theme="{StaticResource IconButton}" Command="{Binding RefreshCommand}"
+                            ToolTip.Tip="{loc:Tr Refresh_Tooltip}" AutomationProperties.Name="{loc:Tr Refresh_Tooltip}">
+                        <Path Classes="icon" Data="{StaticResource Icon.Refresh}" />
+                    </Button>
+                    <HyperlinkButton Theme="{StaticResource BadgeLink}" Content="{loc:Tr OpenSource_Content}"
+                                     NavigateUri="https://github.com/jurajsokol/rapture_cobra_mouse"
+                                     ToolTip.Tip="{loc:Tr OpenSource_Tooltip}"
+                                     AutomationProperties.Name="{loc:Tr OpenSource_AutomationName}" />
                 </StackPanel>
-                <Border Grid.Column="1" Background="#1B2F2A" CornerRadius="14"
-                        Padding="13,6" VerticalAlignment="Top">
-                    <TextBlock Text="OPEN SOURCE" Foreground="#9CE7C8" FontSize="11" />
-                </Border>
             </Grid>
+        </Border>
 
-            <Border Grid.Row="1" Classes="card">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="YOUR MOUSE" Classes="secondary" FontSize="11" />
-                        <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
-                                  HorizontalAlignment="Stretch" PlaceholderText="Connect your Cobra Stealth"
-                                  IsEnabled="{Binding !IsBusy}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="core:CobraDeviceInfo">
-                                    <TextBlock Text="{Binding DisplayName}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        <TextBlock Text="{Binding DeviceDescription}" Classes="secondary" FontSize="12" />
-                        <TextBlock Text="{Binding BatteryDescription}" Classes="secondary" FontSize="12"
-                                   TextWrapping="Wrap" />
-                        <TextBlock Text="Mouse profile" Classes="secondary" />
-                        <ComboBox ItemsSource="{Binding Profiles}"
-                                  SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
-                                  IsEnabled="{Binding !IsBusy}"
-                                  AutomationProperties.Name="Mouse profile">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:MouseProfileOption">
-                                    <TextBlock Text="{Binding Name}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </StackPanel>
-                    <Button Grid.Column="1" Content="Refresh devices" Command="{Binding RefreshCommand}"
-                            VerticalAlignment="Center" />
-                </Grid>
-            </Border>
+        <!-- ============================================================ Bottom action bar -->
+        <Border DockPanel.Dock="Bottom" Classes="actionBar">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Toolbar}">
+                <StackPanel Spacing="{DynamicResource Space.Tight}" VerticalAlignment="Center">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Inline}">
+                        <TextBlock Classes="status" Classes.error="{Binding HasError}" Text="{Binding Status}" />
+                        <ProgressBar Grid.Column="1" IsIndeterminate="True" IsVisible="{Binding IsBusy}"
+                                     Width="{DynamicResource Size.BusyIndicator}" VerticalAlignment="Center"
+                                     AutomationProperties.Name="{loc:Tr Busy_AutomationName}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.Field}">
+                        <Path Classes="icon muted small" Data="{StaticResource Icon.Info}" VerticalAlignment="Top" />
+                        <TextBlock Grid.Column="1" Classes="note"
+                                   Text="{loc:Tr Note_SampleValues}" />
+                    </Grid>
+                </StackPanel>
 
-            <Grid Grid.Row="2" ColumnDefinitions="1.25*,*" ColumnSpacing="20">
-                <Border Classes="card">
-                    <StackPanel Spacing="14">
-                        <TextBlock Text="Lighting color" FontSize="19" FontWeight="SemiBold" />
-                        <TextBlock Text="Choose a color for Static or Breathing mode."
-                                   Classes="secondary" FontSize="12" TextWrapping="Wrap" />
-                        <ColorView Color="{Binding SelectedColor, Mode=TwoWay}" IsAlphaEnabled="False"
-                                   IsColorPaletteVisible="False" IsAccentColorsVisible="False"
-                                   HorizontalAlignment="Stretch" IsEnabled="{Binding CanChooseColor}" />
-                        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center"
-                                    IsEnabled="{Binding CanChooseColor}">
-                            <Button Classes="swatch" Background="#FFB400" ToolTip.Tip="Orange"
-                                    AutomationProperties.Name="Choose orange"
-                                    Command="{Binding ChoosePresetCommand}" CommandParameter="#FFB400" />
-                            <Button Classes="swatch" Background="#FFFF00" ToolTip.Tip="Yellow"
-                                    AutomationProperties.Name="Choose yellow"
-                                    Command="{Binding ChoosePresetCommand}" CommandParameter="#FFFF00" />
-                            <Button Classes="swatch" Background="#4C9AFF" ToolTip.Tip="Blue"
-                                    AutomationProperties.Name="Choose blue"
-                                    Command="{Binding ChoosePresetCommand}" CommandParameter="#4C9AFF" />
-                            <Button Classes="swatch" Background="#FFFFFF" ToolTip.Tip="White"
-                                    AutomationProperties.Name="Choose white"
-                                    Command="{Binding ChoosePresetCommand}" CommandParameter="#FFFFFF" />
-                        </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}"
+                            VerticalAlignment="Center">
+                    <Button Theme="{StaticResource SecondaryButton}" Content="{loc:Tr Reset_Content}" Command="{Binding ResetCommand}"
+                            ToolTip.Tip="{loc:Tr Reset_Tooltip}" />
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Size.Divider}">
+                        <Button Theme="{StaticResource PrimaryButton}" Classes="split"
+                                Content="{Binding ApplyAllLabel}" Command="{Binding ApplyAllCommand}"
+                                AutomationProperties.Name="{Binding ApplyAllLabel}" />
+                        <Button Name="ApplyMenuButton" Theme="{StaticResource SplitMenuButton}"
+                                ToolTip.Tip="{loc:Tr ApplyMenu_Tooltip}"
+                                AutomationProperties.Name="{loc:Tr ApplyMenu_AutomationName}">
+                            <Path Classes="icon small" Data="{StaticResource Icon.Chevron}" />
+                            <Button.Flyout>
+                                <MenuFlyout Placement="TopEdgeAlignedRight">
+                                    <MenuItem Header="{loc:Tr ApplyMenu_SendAllLighting}" Command="{Binding ApplyCommand}" />
+                                    <MenuItem Header="{loc:Tr ApplyMenu_SendAllPerformance}" Command="{Binding SendAllPerformanceCommand}" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
                     </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============================================================ Body -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <Grid Name="BodyGrid" Margin="{DynamicResource Space.Page}"
+                  ColumnDefinitions="1.25*,*" RowDefinitions="Auto,Auto,Auto"
+                  ColumnSpacing="{DynamicResource Space.Gap}" RowSpacing="{DynamicResource Space.Gap}"
+                  Container.Name="Body" Container.Sizing="Width">
+
+                <!-- ======================================== Live preview -->
+                <Border Name="PreviewCard" Classes="card">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">
+                            <StackPanel Spacing="{DynamicResource Space.Tight}">
+                                <TextBlock Classes="eyebrow" Text="{loc:Tr Preview_Eyebrow}" />
+                                <TextBlock Classes="h1" Text="{loc:Tr Preview_Heading}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Classes="meta" Text="{Binding LightingSummary}"
+                                       VerticalAlignment="Top" TextAlignment="Right" TextWrapping="Wrap" />
+                        </Grid>
+
+                        <Panel Grid.Row="1" Margin="{DynamicResource Space.Preview.Area}"
+                               MinHeight="{DynamicResource Size.Preview}">
+                            <!-- Glow and pulse are illustrative; they do not reproduce device timing. -->
+                            <controls:PulseDecorator IsPulsing="{Binding IsPreviewAnimated}"
+                                                     PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
+                                                     MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}"
+                                                     Margin="{DynamicResource Space.Preview.Mouse}"
+                                                     IsHitTestVisible="False">
+                                <Panel>
+                                    <Ellipse Classes="glow" Fill="{Binding PreviewBrush}"
+                                             IsVisible="{Binding IsPreviewSingleColor}" />
+                                    <Ellipse Classes="glow multi" IsVisible="{Binding IsPreviewMulticolor}" />
+                                </Panel>
+                            </controls:PulseDecorator>
+
+                            <Viewbox Margin="{DynamicResource Space.Preview.Mouse}" MaxHeight="{DynamicResource Size.Preview.Max}"
+                                     Stretch="Uniform" AutomationProperties.Name="{loc:Tr Preview_AutomationName}">
+                                <!-- Mockup viewBox: 13 9 242 435 -->
+                                <Canvas Width="242" Height="435">
+                                    <Canvas Canvas.Left="-13" Canvas.Top="-9"
+                                            Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}">
+                                        <!-- Strip glow under the body -->
+                                        <controls:PulseDecorator IsPulsing="{Binding IsPreviewAnimated}"
+                                                                 PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
+                                                                 MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}"
+                                                                 IsHitTestVisible="False">
+                                            <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}">
+                                                <Path Classes="stripGlow" Data="{StaticResource Geometry.Mouse.Strip}"
+                                                      Stroke="{Binding PreviewBrush}" IsVisible="{Binding IsPreviewSingleColor}" />
+                                                <Path Classes="stripGlow multi" Data="{StaticResource Geometry.Mouse.Strip}"
+                                                      IsVisible="{Binding IsPreviewMulticolor}" />
+                                            </Canvas>
+                                        </controls:PulseDecorator>
+
+                                        <!-- Body, clipped to the shell -->
+                                        <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}"
+                                                Clip="{StaticResource Geometry.Mouse.Shell}" IsHitTestVisible="False">
+                                            <Rectangle Classes="mouseBody" Width="{DynamicResource Size.Mouse.Width}"
+                                                       Height="{DynamicResource Size.Mouse.Height}" />
+                                            <Rectangle Classes="mouseEdge" Width="{DynamicResource Size.Mouse.Width}"
+                                                       Height="{DynamicResource Size.Mouse.Height}" />
+                                            <Path Classes="mousePanel" Data="{StaticResource Geometry.Mouse.Panel}" />
+                                            <Path Classes="seam" Data="{StaticResource Geometry.Mouse.Seams}" />
+                                            <Path Classes="strip unlit" Data="{StaticResource Geometry.Mouse.Strip}"
+                                                  IsVisible="{Binding IsPreviewOff}" />
+                                            <controls:PulseDecorator IsPulsing="{Binding IsPreviewAnimated}"
+                                                                     PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
+                                                                     MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}">
+                                                <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}">
+                                                    <Path Classes="strip" Data="{StaticResource Geometry.Mouse.Strip}"
+                                                          Stroke="{Binding PreviewBrush}" IsVisible="{Binding IsPreviewSingleColor}" />
+                                                    <Path Classes="strip multi" Data="{StaticResource Geometry.Mouse.Strip}"
+                                                          IsVisible="{Binding IsPreviewMulticolor}" />
+                                                </Canvas>
+                                            </controls:PulseDecorator>
+                                        </Canvas>
+
+                                        <!-- Buttons and wheel -->
+                                        <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}"
+                                                IsHitTestVisible="False">
+                                            <Rectangle Classes="sideButton" Canvas.Left="33" Canvas.Top="150"
+                                                       Width="7" Height="52" RadiusX="3.5" RadiusY="3.5" />
+                                            <Rectangle Classes="sideButton" Canvas.Left="33.5" Canvas.Top="206"
+                                                       Width="7" Height="54" RadiusX="3.5" RadiusY="3.5" />
+                                            <!-- TODO: The wheel light indicates the active DPI stage (docs/application.md),
+                                                 not the lighting effect. It stays neutral until the app exposes the DPI
+                                                 indicator colors. -->
+                                            <Rectangle Classes="wheel" Canvas.Left="120" Canvas.Top="71"
+                                                       Width="27" Height="58" RadiusX="7" RadiusY="7" />
+                                            <Path Classes="wheelRidges" Data="{StaticResource Geometry.Mouse.WheelRidges}" />
+                                            <Rectangle Classes="dpiButton" Canvas.Left="123" Canvas.Top="146"
+                                                       Width="22" Height="53" RadiusX="11" RadiusY="11" />
+                                            <Line Classes="dpiSeam" StartPoint="123,172" EndPoint="145,172" />
+                                        </Canvas>
+
+                                        <!-- Back ring (stroke centered on r = 21 around 134,350) -->
+                                        <Ellipse Classes="ring unlit" Canvas.Left="111" Canvas.Top="327" Width="46" Height="46"
+                                                 IsVisible="{Binding IsPreviewOff}" IsHitTestVisible="False" />
+                                        <controls:PulseDecorator IsPulsing="{Binding IsPreviewAnimated}"
+                                                                 PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
+                                                                 MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}"
+                                                                 IsHitTestVisible="False">
+                                            <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}">
+                                                <Ellipse Classes="ring" Canvas.Left="111" Canvas.Top="327" Width="46" Height="46"
+                                                         Stroke="{Binding PreviewBrush}" IsVisible="{Binding IsPreviewSingleColor}" />
+                                                <Ellipse Classes="ring multi" Canvas.Left="111" Canvas.Top="327" Width="46" Height="46"
+                                                         IsVisible="{Binding IsPreviewMulticolor}" />
+                                            </Canvas>
+                                        </controls:PulseDecorator>
+
+                                        <!-- Button hit areas, in SVG z-order: under-wheel and wheel regions win over
+                                             left/right. Hover or keyboard focus names the button in the pill. -->
+                                        <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}"
+                                                Clip="{StaticResource Geometry.Mouse.Shell}">
+                                            <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                                    Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Left}"
+                                                    AutomationProperties.Name="{loc:Tr Region_Left}"
+                                                    PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                                    GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                                                <Path Data="{StaticResource Geometry.Region.Left}" />
+                                            </Button>
+                                            <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                                    Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Right}"
+                                                    AutomationProperties.Name="{loc:Tr Region_Right}"
+                                                    PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                                    GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                                                <Path Data="{StaticResource Geometry.Region.Right}" />
+                                            </Button>
+                                        </Canvas>
+                                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Wheel}"
+                                                AutomationProperties.Name="{loc:Tr Region_Wheel}"
+                                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                                            <Path Data="{StaticResource Geometry.Region.Wheel}" />
+                                        </Button>
+                                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Upper}"
+                                                AutomationProperties.Name="{loc:Tr Region_Upper}"
+                                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                                            <Path Data="{StaticResource Geometry.Region.Upper}" />
+                                        </Button>
+                                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Lower}"
+                                                AutomationProperties.Name="{loc:Tr Region_Lower}"
+                                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                                            <Path Data="{StaticResource Geometry.Region.Lower}" />
+                                        </Button>
+                                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Front}"
+                                                AutomationProperties.Name="{loc:Tr Region_Front}"
+                                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                                            <Path Data="{StaticResource Geometry.Region.Front}" />
+                                        </Button>
+                                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Rear}"
+                                                AutomationProperties.Name="{loc:Tr Region_Rear}"
+                                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                                            <Path Data="{StaticResource Geometry.Region.Rear}" />
+                                        </Button>
+                                    </Canvas>
+                                </Canvas>
+                            </Viewbox>
+
+                            <Border Classes="pill" Classes.on="{Binding IsButtonRegionHighlighted}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding ButtonRegionLabel}" />
+                            </Border>
+                        </Panel>
+                    </Grid>
                 </Border>
 
-                <Border Grid.Column="1" Classes="card">
-                    <StackPanel Spacing="18">
-                        <TextBlock Text="Lighting settings" FontSize="19" FontWeight="SemiBold" />
-                        <TextBlock Text="Mode" Classes="secondary" />
-                        <ComboBox ItemsSource="{Binding LightingModes}"
-                                  SelectedItem="{Binding SelectedLightingMode, Mode=TwoWay}"
-                                  HorizontalAlignment="Stretch" IsEnabled="{Binding !IsBusy}"
-                                  AutomationProperties.Name="Lighting mode">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:LightingModeOption">
-                                    <TextBlock Text="{Binding Name}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        <StackPanel Spacing="8" IsVisible="{Binding SelectedLightingMode.SupportsColor}">
-                            <Border Height="60" CornerRadius="10" Background="{Binding PreviewBrush}" />
-                            <TextBlock Text="{Binding HexColor}" FontSize="28" FontWeight="SemiBold" />
+                <!-- ======================================== Lighting -->
+                <Border Name="LightingCard" Classes="card">
+                    <StackPanel Spacing="{DynamicResource Space.Section}">
+                        <TextBlock Classes="h2" Text="{loc:Tr Lighting_Heading}" />
+
+                        <StackPanel Spacing="{DynamicResource Space.Field}">
+                            <TextBlock Classes="label" Text="{loc:Tr Mode_Label}" />
+                            <ListBox Classes="modes" Theme="{StaticResource SegmentedControl}"
+                                     ItemsSource="{Binding LightingModes}"
+                                     SelectedItem="{Binding SelectedLightingMode, Mode=TwoWay}"
+                                     IsEnabled="{Binding !IsBusy}"
+                                     AutomationProperties.Name="{loc:Tr Mode_AutomationName}">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="4" ColumnSpacing="{DynamicResource Space.Tight}"
+                                                     RowSpacing="{DynamicResource Space.Tight}" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LightingModeOption">
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
                         </StackPanel>
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Brightness" Classes="secondary" />
+
+                        <StackPanel Spacing="{DynamicResource Space.Field}">
+                            <TextBlock Classes="label" Text="{loc:Tr Direction_Label}" />
+                            <ListBox Classes="directions" Theme="{StaticResource SegmentedControl}"
+                                     ItemsSource="{Binding LightingDirections}"
+                                     SelectedItem="{Binding SelectedLightingDirection, Mode=TwoWay}"
+                                     IsEnabled="{Binding CanAdjustDirection}"
+                                     AutomationProperties.Name="{loc:Tr Direction_AutomationName}">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" ColumnSpacing="{DynamicResource Space.Tight}" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LightingDirectionOption">
+                                        <TextBlock Text="{Binding Name}" TextAlignment="Center" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Classes="note"
+                                       Text="{loc:Tr Direction_Note}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="{DynamicResource Space.Inline}">
+                            <TextBlock Classes="label" Text="{loc:Tr Color_Label}" />
+                            <StackPanel Spacing="{DynamicResource Space.Inline}" IsVisible="{Binding ShowsColorPicker}"
+                                        IsEnabled="{Binding CanChooseColor}">
+                                <ColorSpectrum Name="LightingColorSpectrum" Components="SaturationValue" Shape="Box"
+                                               Height="{DynamicResource Size.ColorSpectrum}"
+                                               Color="{Binding SelectedColor, Mode=TwoWay}"
+                                               AutomationProperties.Name="{loc:Tr ColorSpectrum_AutomationName}" />
+                                <ColorSlider ColorComponent="Component1" ColorModel="Hsva" Orientation="Horizontal"
+                                             IsAlphaVisible="False"
+                                             HsvColor="{Binding #LightingColorSpectrum.HsvColor, Mode=TwoWay}"
+                                             AutomationProperties.Name="{loc:Tr Hue_AutomationName}" />
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.Inline}">
+                                    <Border Classes="colorChip" Background="{Binding PreviewBrush}" />
+                                    <TextBox Grid.Column="1" Classes="hex" Classes.invalid="{Binding IsHexInputInvalid}"
+                                             Text="{Binding HexInput, Mode=TwoWay}"
+                                             AutomationProperties.Name="{loc:Tr Hex_AutomationName}">
+                                        <TextBox.InnerLeftContent>
+                                            <TextBlock Classes="inputPrefix" Text="{loc:Tr Hex_Prefix}" />
+                                        </TextBox.InnerLeftContent>
+                                    </TextBox>
+                                </Grid>
+                                <TextBlock Classes="note error" IsVisible="{Binding IsHexInputInvalid}"
+                                           Text="{loc:Tr Hex_Invalid}" />
+                                <ListBox Classes="swatches" Theme="{StaticResource SwatchList}"
+                                         ItemsSource="{Binding ColorPresets}"
+                                         SelectedItem="{Binding SelectedColorPreset, Mode=TwoWay}"
+                                         HorizontalAlignment="Left"
+                                         AutomationProperties.Name="{loc:Tr Presets_AutomationName}">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="5" ColumnSpacing="{DynamicResource Space.Tight}"
+                                                         RowSpacing="{DynamicResource Space.Tight}" />
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ColorPresetOption">
+                                            <Border Classes="swatch" Background="{Binding Brush}" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                            <Border Classes="notice" IsVisible="{Binding !ShowsColorPicker}">
+                                <TextBlock Classes="note" Text="{Binding LightingDescription}" />
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Spacing="{DynamicResource Space.Field}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">
+                                <TextBlock Classes="label" Text="{loc:Tr Brightness_Label}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="value" Text="{Binding BrightnessDescription}"
+                                           TextWrapping="Wrap" TextAlignment="Right" />
+                            </Grid>
                             <Slider Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    TickPlacement="Outside" SmallChange="1" LargeChange="1"
                                     Value="{Binding Brightness, Mode=TwoWay}"
                                     IsEnabled="{Binding CanAdjustBrightness}"
-                                    AutomationProperties.Name="Lighting brightness" />
-                            <TextBlock Text="{Binding BrightnessDescription}" Classes="secondary"
-                                       FontSize="12" TextWrapping="Wrap" />
+                                    AutomationProperties.Name="{loc:Tr Brightness_AutomationName}" />
                         </StackPanel>
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Animation speed" Classes="secondary" />
+
+                        <StackPanel Spacing="{DynamicResource Space.Field}" IsVisible="{Binding ShowsSpeed}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="label" Text="{loc:Tr Speed_Label}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="value" Text="{Binding SpeedDescription}" />
+                            </Grid>
                             <Slider Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    TickPlacement="Outside" SmallChange="1" LargeChange="1"
                                     Value="{Binding Speed, Mode=TwoWay}"
                                     IsEnabled="{Binding CanAdjustSpeed}"
-                                    AutomationProperties.Name="Lighting animation speed" />
+                                    AutomationProperties.Name="{loc:Tr Speed_AutomationName}" />
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="{Binding SpeedDescription}" Classes="secondary"
-                                           FontSize="12" TextWrapping="Wrap" />
-                                <TextBlock Grid.Column="1" Text="1 slow · 8 fast" Classes="secondary"
-                                           FontSize="12" IsVisible="{Binding SelectedLightingMode.SupportsSpeed}" />
+                                <TextBlock Classes="rangeLabel" Text="{loc:Tr Speed_Slow}" />
+                                <TextBlock Grid.Column="1" Classes="rangeLabel" Text="{loc:Tr Speed_Fast}" />
                             </Grid>
                         </StackPanel>
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Direction" Classes="secondary" />
-                            <ComboBox ItemsSource="{Binding LightingDirections}"
-                                      SelectedItem="{Binding SelectedLightingDirection, Mode=TwoWay}"
-                                      HorizontalAlignment="Stretch" IsEnabled="{Binding CanAdjustDirection}"
-                                      AutomationProperties.Name="Lighting direction">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:LightingDirectionOption">
-                                        <TextBlock Text="{Binding Name}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBlock Text="Compare both choices in Wave or Marquee. Their physical directions are not yet verified."
-                                       Classes="secondary" FontSize="12" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <Border Height="1" Background="#293449" />
-                        <TextBlock Text="{Binding LightingDescription}"
-                                   Classes="secondary" TextWrapping="Wrap" FontSize="12" />
-                        <Button Content="Apply lighting" Command="{Binding ApplyCommand}"
-                                Classes="accent" HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Center" Height="44" />
-                        <TextBlock Text="The selection starts with a sample color. Current mouse settings are not read automatically."
-                                   Classes="secondary" TextWrapping="Wrap" FontSize="12" />
+
+                        <TextBlock Classes="note"
+                                   Text="{loc:Tr Lighting_SampleNote}" />
                     </StackPanel>
                 </Border>
+
+                <!-- ======================================== Performance -->
+                <Border Name="PerformanceCard" Classes="card">
+                    <Grid ColumnDefinitions="1.6*,*" RowDefinitions="Auto,Auto"
+                          ColumnSpacing="{DynamicResource Space.Gap}" RowSpacing="{DynamicResource Space.Gap}"
+                          Container.Name="Performance" Container.Sizing="Width">
+                        <StackPanel Name="DpiSection" Spacing="{DynamicResource Space.Toolbar}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">
+                                <TextBlock Classes="h2" Text="{loc:Tr Dpi_Heading}" />
+                                <TextBlock Grid.Column="1" Classes="note" VerticalAlignment="Center"
+                                           Text="{loc:Tr Dpi_Hint}" IsVisible="{Binding HasDpiStages}" />
+                            </Grid>
+                            <StackPanel Spacing="{DynamicResource Space.Toolbar}" IsVisible="{Binding HasDpiStages}"
+                                        IsEnabled="{Binding CanEditPerformance}">
+                                <ListBox Classes="stages" Theme="{StaticResource StageList}"
+                                         ItemsSource="{Binding DpiStages}"
+                                         SelectedItem="{Binding SelectedDpiStage, Mode=TwoWay}"
+                                         AutomationProperties.Name="{loc:Tr Dpi_Heading}">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="5" ColumnSpacing="{DynamicResource Space.Field}" />
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DpiStageViewModel">
+                                            <StackPanel Spacing="{DynamicResource Space.Tight}">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <TextBlock Classes="label" Text="{Binding ShortName}" />
+                                                    <Ellipse Grid.Column="1" Classes="editMarker" IsVisible="{Binding HasEdits}"
+                                                             ToolTip.Tip="{loc:Tr DpiStage_Edited}" />
+                                                </Grid>
+                                                <TextBlock Classes="stageValue" Text="{Binding Dpi}" />
+                                                <Border Classes="badge" HorizontalAlignment="Left"
+                                                        IsVisible="{Binding $parent[ListBoxItem].IsSelected}">
+                                                    <TextBlock Text="{loc:Tr DpiStage_Editing}" />
+                                                </Border>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource Space.Toolbar}">
+                                    <TextBlock Classes="rangeLabel" Text="{Binding MinimumDpi}" />
+                                    <Slider Grid.Column="1" Minimum="100" Maximum="10000"
+                                            Ticks="{x:Static vm:DpiStageViewModel.Ticks}"
+                                            IsSnapToTickEnabled="True" SmallChange="100" LargeChange="1000"
+                                            Value="{Binding SelectedDpiStage.Dpi, Mode=TwoWay}"
+                                            IsEnabled="{Binding SelectedDpiStage, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            AutomationProperties.Name="{loc:Tr DpiSlider_AutomationName}" />
+                                    <TextBlock Grid.Column="2" Classes="rangeLabel" Text="{Binding MaximumDpi}" />
+                                </Grid>
+                            </StackPanel>
+                            <Border Classes="notice" IsVisible="{Binding IsPerformanceUnavailable}">
+                                <TextBlock Classes="note" Text="{Binding PerformanceUnavailableText}" />
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Name="PollingSection" Spacing="{DynamicResource Space.Toolbar}">
+                            <TextBlock Classes="h2" Text="{loc:Tr Polling_Heading}" />
+                            <ListBox Classes="rates" Theme="{StaticResource SegmentedControl}"
+                                     ItemsSource="{Binding PollingRates}"
+                                     SelectedItem="{Binding SelectedPollingRate, Mode=TwoWay}"
+                                     IsEnabled="{Binding CanEditPerformance}"
+                                     AutomationProperties.Name="{loc:Tr Polling_Heading}">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="4" ColumnSpacing="{DynamicResource Space.Tight}" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PollingRateOption">
+                                        <TextBlock Text="{Binding Name}" TextAlignment="Center" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Classes="note"
+                                       Text="{loc:Tr Performance_Note}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
             </Grid>
-
-            <Border Grid.Row="3" Classes="card">
-                <Grid ColumnDefinitions="1.25*,*" ColumnSpacing="24">
-                    <StackPanel Spacing="10">
-                        <TextBlock Text="Performance" FontSize="19" FontWeight="SemiBold" />
-                        <ItemsControl ItemsSource="{Binding DpiStages}" IsEnabled="{Binding CanEditPerformance}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:DpiStageViewModel">
-                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,3">
-                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                        <Slider Grid.Column="1" Minimum="100" Maximum="10000"
-                                                Ticks="{x:Static vm:DpiStageViewModel.Ticks}"
-                                                IsSnapToTickEnabled="True" SmallChange="100" LargeChange="1000"
-                                                Value="{Binding Dpi, Mode=TwoWay}"
-                                                AutomationProperties.Name="{Binding Name}" />
-                                        <TextBlock Grid.Column="2" MinWidth="72" TextAlignment="Right"
-                                                   Text="{Binding Dpi, StringFormat='{}{0} DPI'}"
-                                                   VerticalAlignment="Center" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
-                        <TextBlock Text="Polling rate" Classes="secondary" />
-                        <ComboBox ItemsSource="{Binding PollingRates}"
-                                  SelectedItem="{Binding SelectedPollingRate, Mode=TwoWay}"
-                                  PlaceholderText="Choose a rate"
-                                  HorizontalAlignment="Stretch" IsEnabled="{Binding CanEditPerformance}"
-                                  AutomationProperties.Name="Polling rate">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:PollingRateOption">
-                                    <TextBlock Text="{Binding Name}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        <Button Content="Apply performance settings" Command="{Binding ApplyPerformanceCommand}"
-                                Classes="accent" HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Center" Height="44" />
-                        <TextBlock Text="DPI starts with factory values. Apply sends edits to the selected mouse profile."
-                                   Classes="secondary" TextWrapping="Wrap" FontSize="12" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <StackPanel Grid.Row="4" Spacing="10">
-                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" />
-                <TextBlock Text="{Binding Status}" Classes="secondary" Classes.error="{Binding HasError}"
-                           TextWrapping="Wrap" />
-            </StackPanel>
-        </Grid>
-    </ScrollViewer>
+        </ScrollViewer>
+    </DockPanel>
 </Window>

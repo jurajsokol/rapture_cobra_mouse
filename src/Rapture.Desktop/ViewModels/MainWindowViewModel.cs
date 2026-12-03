@@ -8,42 +8,268 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Rapture.Core;
+using Rapture.Desktop.Localization;
+using Rapture.Desktop.Services;
 
 namespace Rapture.Desktop.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject, IDisposable
 {
+    private static readonly RgbColor sampleColor = new(255, 180, 0);
+
     private readonly ICobraDeviceService devices;
+    private readonly IAppSettingsStore settingsStore;
+    private readonly ILocalizer localizer;
     private readonly CancellationTokenSource lifetime = new();
     private CancellationTokenSource? batteryLifetime;
+    private AppSettings appSettings;
+    private bool isSyncingHexInput;
+    // Status texts are rebuilt from these when the language changes.
+    private Func<string>? statusFactory;
+    private Func<string>? batteryStatusFactory;
     private readonly Dictionary<int, CobraLightingSettings> profileSelections = [];
+    private readonly Dictionary<(string DevicePath, int Profile), CobraLightingSettings> appliedLighting = [];
     private readonly Dictionary<(string DevicePath, int Profile), PollingRateOption> pollingRateSelections = [];
     private readonly Dictionary<(string DevicePath, int Profile), int> appliedPollingRates = [];
     private readonly Dictionary<(string DevicePath, int Profile), IReadOnlyList<DpiStageViewModel>> dpiSelections = [];
 
+    // Tests and tools use these overloads. They always start in English, whatever the system language is.
     public MainWindowViewModel(ICobraDeviceService devices)
+        : this(devices, new InMemoryAppSettingsStore())
+    {
+    }
+
+    public MainWindowViewModel(ICobraDeviceService devices, IAppSettingsStore settingsStore)
+        : this(devices, settingsStore, new LocalizationService())
+    {
+    }
+
+    public MainWindowViewModel(ICobraDeviceService devices, IAppSettingsStore settingsStore, ILocalizer localizer)
     {
         this.devices = devices;
+        this.settingsStore = settingsStore;
+        this.localizer = localizer;
+        appSettings = settingsStore.Load();
+
+        Profiles = Array.AsReadOnly<MouseProfileOption>(
+        [
+            new(1, GetProfileName(1)),
+            new(2, GetProfileName(2)),
+            new(3, GetProfileName(3)),
+            new(4, GetProfileName(4)),
+            new(5, GetProfileName(5))
+        ]);
+
+        // Nine mockup presets plus Yellow, a color verified by USB capture.
+        ColorPresets = Array.AsReadOnly<ColorPresetOption>(
+        [
+            CreateColorPreset("Color_Amber", "#FFB400"),
+            CreateColorPreset("Color_Orange", "#FF6A00"),
+            CreateColorPreset("Color_Red", "#FF3B3B"),
+            CreateColorPreset("Color_Pink", "#FF4FD8"),
+            CreateColorPreset("Color_Violet", "#8B5CF6"),
+            CreateColorPreset("Color_Blue", "#3B82F6"),
+            CreateColorPreset("Color_Cyan", "#22D3EE"),
+            CreateColorPreset("Color_Lime", "#9BE15D"),
+            CreateColorPreset("Color_White", "#FFFFFF"),
+            CreateColorPreset("Color_Yellow", "#FFFF00")
+        ]);
+
+        LightingModes = Array.AsReadOnly<LightingModeOption>(
+        [
+            CreateLightingMode(CobraLightingMode.Off),
+            CreateLightingMode(CobraLightingMode.Static),
+            CreateLightingMode(CobraLightingMode.Breathing),
+            CreateLightingMode(CobraLightingMode.Neon),
+            CreateLightingMode(CobraLightingMode.CycleBreathing),
+            CreateLightingMode(CobraLightingMode.Wave),
+            CreateLightingMode(CobraLightingMode.MarqueeMixedColor)
+        ]);
+
+        LightingDirections = Array.AsReadOnly<LightingDirectionOption>(
+        [
+            new(0, GetDirectionName(0)),
+            new(1, GetDirectionName(1))
+        ]);
+
+        // The language names are not translated; each language is shown in its own language.
+        Languages = Array.AsReadOnly<LanguageOption>(
+        [
+            new(null, localizer["Language_System"]),
+            new(SupportedLanguages.English, "English"),
+            new(SupportedLanguages.Czech, "Čeština"),
+            new(SupportedLanguages.Slovak, "Slovenčina")
+        ]);
+
+        // The initial selections are set on the backing fields on purpose, so no change handlers run and
+        // nothing is recalculated or saved yet.
+#pragma warning disable MVVMTK0034
+        selectedProfile = Profiles[0];
+        selectedLightingMode = LightingModes.Single(mode => mode.Mode == CobraLightingMode.Breathing);
+        selectedLightingDirection = LightingDirections.Single(
+            direction => direction.Value == CobraLightingSettings.DefaultDirection);
+        // The app has already applied the saved language before it creates this view model.
+        string? savedLanguage = SupportedLanguages.IsSupported(appSettings.Language) ? appSettings.Language : null;
+        selectedLanguage = Languages.Single(language => language.Code == savedLanguage);
+#pragma warning restore MVVMTK0034
+
+        SetStatus(() => localizer["Status_Initial"]);
+        SetBatteryStatus(() => localizer["Battery_SelectMouse"]);
+        // Loading the theme only changes the UI; it never sends anything to the mouse.
+        IsDarkTheme = appSettings.Theme != AppTheme.Light;
+        UpdateChangeState();
+        localizer.CultureChanged += OnCultureChanged;
     }
 
     public ObservableCollection<CobraDeviceInfo> Devices { get; } = [];
 
-    public IReadOnlyList<MouseProfileOption> Profiles { get; } = Array.AsReadOnly<MouseProfileOption>(
-    [
-        new(1, "Profile 1"),
-        new(2, "Profile 2"),
-        new(3, "Profile 3"),
-        new(4, "Profile 4"),
-        new(5, "Profile 5")
-    ]);
+    public IReadOnlyList<MouseProfileOption> Profiles { get; }
+
+    public IReadOnlyList<ColorPresetOption> ColorPresets { get; }
+
+    // ---------------------------------------------------------------- Language
+
+    public IReadOnlyList<LanguageOption> Languages { get; }
+
+    [ObservableProperty]
+    private LanguageOption? selectedLanguage;
+
+    // Only the user's choice reaches here; it changes the UI language and is saved. Sends nothing to the mouse.
+    partial void OnSelectedLanguageChanged(LanguageOption? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        localizer.SetLanguage(value.Code);
+        AppSettings updated = appSettings with { Language = value.Code };
+        if (updated != appSettings)
+        {
+            appSettings = updated;
+            settingsStore.Save(updated);
+        }
+    }
+
+    private void OnCultureChanged(object? sender, EventArgs e)
+    {
+        foreach (MouseProfileOption profile in Profiles)
+        {
+            profile.Name = GetProfileName(profile.Number);
+        }
+        foreach (LightingModeOption mode in LightingModes)
+        {
+            mode.Name = GetLightingModeName(mode.Mode);
+        }
+        foreach (LightingDirectionOption direction in LightingDirections)
+        {
+            direction.Name = GetDirectionName(direction.Value);
+        }
+        foreach (ColorPresetOption preset in ColorPresets)
+        {
+            preset.Name = localizer[preset.ResourceKey];
+        }
+        Languages[0].Name = localizer["Language_System"];
+        foreach (IReadOnlyList<DpiStageViewModel> stages in dpiSelections.Values)
+        {
+            foreach (DpiStageViewModel stage in stages)
+            {
+                stage.RefreshLocalizedText();
+            }
+        }
+
+        if (statusFactory is not null)
+        {
+            Status = statusFactory();
+        }
+        if (batteryStatusFactory is not null)
+        {
+            BatteryStatus = batteryStatusFactory();
+        }
+
+        OnPropertyChanged(nameof(ThemeToggleLabel));
+        OnPropertyChanged(nameof(PerformanceUnavailableText));
+        OnPropertyChanged(nameof(SpeedDescription));
+        OnPropertyChanged(nameof(BrightnessDescription));
+        OnPropertyChanged(nameof(LightingDescription));
+        OnPropertyChanged(nameof(LightingSummary));
+        OnPropertyChanged(nameof(ButtonRegionLabel));
+        OnPropertyChanged(nameof(SelectedDeviceName));
+        OnPropertyChanged(nameof(DeviceDescription));
+        OnPropertyChanged(nameof(BatteryDescription));
+        OnPropertyChanged(nameof(BatteryShortText));
+        OnPropertyChanged(nameof(ApplyAllLabel));
+    }
+
+    private string GetProfileName(int number) => localizer.Format("Profile_Name", number);
+
+    private string GetDirectionName(int value) => localizer.Format("Direction_Name", value);
+
+    private string GetLightingModeName(CobraLightingMode mode) => localizer[$"Mode_{mode}"];
+
+    private ColorPresetOption CreateColorPreset(string resourceKey, string hex) =>
+        new(resourceKey, localizer[resourceKey], hex);
+
+    private LightingModeOption CreateLightingMode(CobraLightingMode mode) => new(mode, GetLightingModeName(mode));
+
+    // Shows a status text that is rebuilt from the factory when the language changes.
+    private void SetStatus(Func<string> factory)
+    {
+        statusFactory = factory;
+        Status = factory();
+    }
+
+    private void SetBatteryStatus(Func<string> factory)
+    {
+        batteryStatusFactory = factory;
+        BatteryStatus = factory();
+    }
+
+    // The current status as a factory, so a later message can wrap it and still follow language changes.
+    private Func<string> CaptureStatus()
+    {
+        Func<string>? factory = statusFactory;
+        string text = Status;
+        return factory ?? (() => text);
+    }
+
+    // ---------------------------------------------------------------- Theme
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ThemeToggleLabel))]
+    private bool isDarkTheme = true;
+
+    public string ThemeToggleLabel =>
+        IsDarkTheme ? localizer["Theme_SwitchToLight"] : localizer["Theme_SwitchToDark"];
+
+    partial void OnIsDarkThemeChanged(bool value)
+    {
+        AppSettings updated = appSettings with { Theme = value ? AppTheme.Dark : AppTheme.Light };
+        if (updated != appSettings)
+        {
+            appSettings = updated;
+            settingsStore.Save(updated);
+        }
+    }
+
+    // Changes only the app theme. Sends nothing to the mouse.
+    [RelayCommand]
+    private void ToggleTheme()
+    {
+        IsDarkTheme = !IsDarkTheme;
+    }
+
+    // ---------------------------------------------------------------- Profile
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
     [NotifyCanExecuteChangedFor(nameof(ApplyPerformanceCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SendAllPerformanceCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(LightingDescription))]
     [NotifyPropertyChangedFor(nameof(CanEditPerformance))]
-    private MouseProfileOption? selectedProfile = new(1, "Profile 1");
+    [NotifyPropertyChangedFor(nameof(ApplyAllLabel))]
+    private MouseProfileOption? selectedProfile;
 
     partial void OnSelectedProfileChanging(MouseProfileOption? value)
     {
@@ -58,20 +284,23 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     partial void OnSelectedProfileChanged(MouseProfileOption? value)
     {
         LoadPerformanceSelection();
-        if (value is null)
+        if (value is not null)
         {
-            return;
+            LoadLightingSelection(profileSelections.GetValueOrDefault(value.Number) ?? CreateSampleLighting(value.Number));
         }
+        UpdateChangeState();
+    }
 
-        CobraLightingSettings settings = profileSelections.GetValueOrDefault(value.Number)
-            ?? new CobraLightingSettings(CobraLightingMode.Breathing, new RgbColor(255, 180, 0),
-                profile: value.Number);
+    private void LoadLightingSelection(CobraLightingSettings settings)
+    {
         SelectedLightingMode = LightingModes.Single(mode => mode.Mode == settings.Mode);
         SelectedColor = Color.FromRgb(settings.Color.Red, settings.Color.Green, settings.Color.Blue);
         Brightness = settings.Brightness;
         Speed = settings.Speed;
         SelectedLightingDirection = LightingDirections.Single(direction => direction.Value == settings.Direction);
     }
+
+    // ---------------------------------------------------------------- Performance
 
     public IReadOnlyList<PollingRateOption> PollingRates { get; } =
         CobraPollingRateProtocol.Rates.Select(rate => new PollingRateOption(rate)).ToArray();
@@ -81,21 +310,64 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private PollingRateOption? selectedPollingRate;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDpiStages))]
+    [NotifyPropertyChangedFor(nameof(IsPerformanceUnavailable))]
+    [NotifyCanExecuteChangedFor(nameof(SendAllPerformanceCommand))]
     private IReadOnlyList<DpiStageViewModel> dpiStages = [];
+
+    // The stage the DPI slider edits.
+    [ObservableProperty]
+    private DpiStageViewModel? selectedDpiStage;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyPerformanceCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyAllCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
+    [NotifyPropertyChangedFor(nameof(PendingChangeCount))]
+    [NotifyPropertyChangedFor(nameof(HasPendingChanges))]
+    [NotifyPropertyChangedFor(nameof(ApplyAllLabel))]
     private bool hasDpiEdits;
+
+    // True when the selected polling rate differs from the last one applied to this device and profile.
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ApplyPerformanceCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyAllCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
+    [NotifyPropertyChangedFor(nameof(PendingChangeCount))]
+    [NotifyPropertyChangedFor(nameof(HasPendingChanges))]
+    [NotifyPropertyChangedFor(nameof(ApplyAllLabel))]
+    private bool hasPendingPollingRate;
 
     public bool CanEditPerformance =>
         !IsBusy && SelectedDevice?.SupportsDpi == true && SelectedProfile is not null;
 
+    public bool HasDpiStages => DpiStages.Count > 0;
+    public bool IsPerformanceUnavailable => DpiStages.Count == 0;
+    public string PerformanceUnavailableText => SelectedDevice is null
+        ? localizer["Performance_SelectMouse"]
+        : localizer["Performance_Unsupported"];
+    public int MinimumDpi => CobraDpiProtocol.MinimumDpi;
+    public int MaximumDpi => CobraDpiProtocol.MaximumDpi;
+
     partial void OnSelectedPollingRateChanged(PollingRateOption? value)
     {
-        if (value is not null && SelectedDevice is { } device && SelectedProfile is { } profile)
+        if (SelectedDevice is { } device && SelectedProfile is { } profile)
         {
-            pollingRateSelections[(device.DevicePath, profile.Number)] = value;
+            if (value is not null)
+            {
+                pollingRateSelections[(device.DevicePath, profile.Number)] = value;
+            }
+            else
+            {
+                pollingRateSelections.Remove((device.DevicePath, profile.Number));
+            }
         }
+        UpdateChangeState();
+    }
+
+    partial void OnDpiStagesChanged(IReadOnlyList<DpiStageViewModel> value)
+    {
+        SelectedDpiStage = value.FirstOrDefault();
     }
 
     private void LoadPerformanceSelection()
@@ -111,7 +383,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         (string, int) key = (device.DevicePath, profile.Number);
         if (!dpiSelections.TryGetValue(key, out IReadOnlyList<DpiStageViewModel>? stages))
         {
-            stages = CobraDpiProtocol.DefaultStages.Select((dpi, index) => new DpiStageViewModel(index + 1, dpi))
+            stages = CobraDpiProtocol.DefaultStages
+                .Select((dpi, index) => new DpiStageViewModel(index + 1, dpi, localizer))
                 .ToArray();
             foreach (DpiStageViewModel stage in stages)
             {
@@ -126,28 +399,18 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private void UpdateDpiEdits() => HasDpiEdits = DpiStages.Any(stage => stage.HasEdits);
 
-    public IReadOnlyList<LightingModeOption> LightingModes { get; } = Array.AsReadOnly<LightingModeOption>(
-    [
-        new(CobraLightingMode.Off, "Off"),
-        new(CobraLightingMode.Static, "Static"),
-        new(CobraLightingMode.Breathing, "Breathing"),
-        new(CobraLightingMode.Neon, "Neon"),
-        new(CobraLightingMode.CycleBreathing, "Cycle breathing"),
-        new(CobraLightingMode.Wave, "Wave"),
-        new(CobraLightingMode.MarqueeMixedColor, "Marquee mixed color")
-    ]);
+    // ---------------------------------------------------------------- Lighting
 
-    public IReadOnlyList<LightingDirectionOption> LightingDirections { get; } =
-        Array.AsReadOnly<LightingDirectionOption>(
-        [
-            new(0, "Direction 0"),
-            new(1, "Direction 1")
-        ]);
+    public IReadOnlyList<LightingModeOption> LightingModes { get; }
+
+    public IReadOnlyList<LightingDirectionOption> LightingDirections { get; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
-    private LightingDirectionOption? selectedLightingDirection = new(CobraLightingSettings.DefaultDirection, "Direction 1");
+    private LightingDirectionOption? selectedLightingDirection;
+
+    partial void OnSelectedLightingDirectionChanged(LightingDirectionOption? value) => UpdateChangeState();
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
@@ -159,73 +422,224 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(LightingDescription))]
     [NotifyPropertyChangedFor(nameof(BrightnessDescription))]
     [NotifyPropertyChangedFor(nameof(SpeedDescription))]
-    private LightingModeOption? selectedLightingMode = new(CobraLightingMode.Breathing, "Breathing");
+    [NotifyPropertyChangedFor(nameof(ShowsColorPicker))]
+    [NotifyPropertyChangedFor(nameof(ShowsSpeed))]
+    [NotifyPropertyChangedFor(nameof(LightingSummary))]
+    [NotifyPropertyChangedFor(nameof(IsPreviewOff))]
+    [NotifyPropertyChangedFor(nameof(IsPreviewSingleColor))]
+    [NotifyPropertyChangedFor(nameof(IsPreviewMulticolor))]
+    [NotifyPropertyChangedFor(nameof(IsPreviewAnimated))]
+    private LightingModeOption? selectedLightingMode;
+
+    partial void OnSelectedLightingModeChanged(LightingModeOption? value) => UpdateChangeState();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SpeedDescription))]
+    [NotifyPropertyChangedFor(nameof(LightingSummary))]
     private int speed = CobraLightingSettings.DefaultSpeed;
 
     partial void OnSpeedChanged(int value)
     {
-        Speed = Math.Clamp(value, CobraLightingSettings.MinimumSpeed, CobraLightingSettings.MaximumSpeed);
+        int clamped = Math.Clamp(value, CobraLightingSettings.MinimumSpeed, CobraLightingSettings.MaximumSpeed);
+        if (clamped != value)
+        {
+            Speed = clamped;
+            return;
+        }
+        UpdateChangeState();
     }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(BrightnessDescription))]
+    [NotifyPropertyChangedFor(nameof(LightingSummary))]
     private int brightness = CobraLightingSettings.MaximumBrightness;
 
     partial void OnBrightnessChanged(int value)
     {
-        Brightness = Math.Clamp(value, CobraLightingSettings.MinimumBrightness,
+        int clamped = Math.Clamp(value, CobraLightingSettings.MinimumBrightness,
             CobraLightingSettings.MaximumBrightness);
+        if (clamped != value)
+        {
+            Brightness = clamped;
+            return;
+        }
+        UpdateChangeState();
     }
 
     public bool CanChooseColor => !IsBusy && SelectedLightingMode?.SupportsColor == true;
     public bool CanAdjustBrightness => !IsBusy && SelectedLightingMode?.SupportsBrightness == true;
     public bool CanAdjustSpeed => !IsBusy && SelectedLightingMode?.SupportsSpeed == true;
     public bool CanAdjustDirection => !IsBusy && SelectedLightingMode is not null;
+    public bool ShowsColorPicker => SelectedLightingMode?.SupportsColor == true;
+    public bool ShowsSpeed => SelectedLightingMode?.SupportsSpeed == true;
     public string SpeedDescription => SelectedLightingMode?.SupportsSpeed == true
         ? $"{Speed} / {CobraLightingSettings.MaximumSpeed}"
-        : "No animation in this mode";
+        : localizer["Speed_NoAnimation"];
     public string BrightnessDescription => SelectedLightingMode?.Mode switch
     {
         CobraLightingMode.Static => $"{Brightness} / {CobraLightingSettings.MaximumBrightness}",
-        CobraLightingMode.Off => "Off",
-        null => "Select a mode",
-        _ => "Fixed at maximum for this effect"
+        CobraLightingMode.Off => localizer["Brightness_Off"],
+        null => localizer["Brightness_SelectMode"],
+        _ => localizer["Brightness_Fixed"]
     };
-    public string LightingDescription => SelectedProfile is null ? "Choose a target profile." : SelectedLightingMode?.Mode switch
+    public string LightingDescription => SelectedProfile is null
+        ? localizer["LightingDesc_ChooseProfile"]
+        : SelectedLightingMode?.Mode switch
+        {
+            CobraLightingMode.Off => localizer.Format("LightingDesc_Off", SelectedProfile.Number),
+            CobraLightingMode.Static => localizer.Format("LightingDesc_Static", SelectedProfile.Number),
+            CobraLightingMode.Breathing => localizer.Format("LightingDesc_Breathing", SelectedProfile.Number),
+            null => localizer["LightingDesc_ChooseMode"],
+            _ => localizer.Format("LightingDesc_Multicolor", SelectedProfile.Number)
+        };
+
+    // ---------------------------------------------------------------- Color
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HexColor))]
+    [NotifyPropertyChangedFor(nameof(PreviewBrush))]
+    [NotifyPropertyChangedFor(nameof(SelectedColorPreset))]
+    [NotifyPropertyChangedFor(nameof(LightingSummary))]
+    private Color selectedColor = Color.FromRgb(255, 180, 0);
+
+    public string HexColor => $"#{SelectedColor.R:X2}{SelectedColor.G:X2}{SelectedColor.B:X2}";
+    public IBrush PreviewBrush => new SolidColorBrush(SelectedColor);
+
+    // Editable HEX field. Valid input (RgbColor.TryParse) updates SelectedColor immediately.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsHexInputInvalid))]
+    private string hexInput = "#FFB400";
+
+    public bool IsHexInputInvalid => !RgbColor.TryParse(HexInput, out _);
+
+    partial void OnHexInputChanged(string value)
     {
-        CobraLightingMode.Off => $"Turns off the lighting on profile {SelectedProfile.Number}.",
-        CobraLightingMode.Static => $"Applies your color and brightness to profile {SelectedProfile.Number}.",
-        CobraLightingMode.Breathing => $"Breathes your selected color on profile {SelectedProfile.Number}.",
-        null => "Choose a lighting mode.",
-        _ => $"Applies this multicolor effect to profile {SelectedProfile.Number}. The effect chooses its own colors."
+        if (RgbColor.TryParse(value, out RgbColor color))
+        {
+            isSyncingHexInput = true;
+            try
+            {
+                SelectedColor = Color.FromRgb(color.Red, color.Green, color.Blue);
+            }
+            finally
+            {
+                isSyncingHexInput = false;
+            }
+        }
+    }
+
+    // The preset matching the current color, if any. Setting it chooses that preset.
+    public ColorPresetOption? SelectedColorPreset
+    {
+        get => ColorPresets.FirstOrDefault(preset => string.Equals(preset.Hex, HexColor, StringComparison.OrdinalIgnoreCase));
+        set
+        {
+            if (value is not null)
+            {
+                ChoosePreset(value.Hex);
+            }
+        }
+    }
+
+    partial void OnSelectedColorChanged(Color value)
+    {
+        if (value.A != byte.MaxValue)
+        {
+            SelectedColor = Color.FromRgb(value.R, value.G, value.B);
+            return;
+        }
+        if (!isSyncingHexInput)
+        {
+            HexInput = HexColor;
+        }
+        UpdateChangeState();
+    }
+
+    // ---------------------------------------------------------------- Live preview
+
+    public bool IsPreviewOff => SelectedLightingMode?.Mode is null or CobraLightingMode.Off;
+    public bool IsPreviewSingleColor => SelectedLightingMode?.SupportsColor == true;
+    public bool IsPreviewMulticolor => SelectedLightingMode is { SupportsColor: false, Mode: not CobraLightingMode.Off };
+    public bool IsPreviewAnimated => SelectedLightingMode?.SupportsSpeed == true;
+
+    public string LightingSummary => SelectedLightingMode?.Mode switch
+    {
+        null => localizer["Summary_ChooseMode"],
+        CobraLightingMode.Off => localizer["Summary_Off"],
+        CobraLightingMode.Static => localizer.Format("Summary_Static", HexColor, Brightness,
+            CobraLightingSettings.MaximumBrightness),
+        CobraLightingMode.Breathing => localizer.Format("Summary_Breathing", HexColor, Speed,
+            CobraLightingSettings.MaximumSpeed),
+        _ => localizer.Format("Summary_Multicolor", SelectedLightingMode.Name, Speed,
+            CobraLightingSettings.MaximumSpeed)
     };
+
+    // The mouse button region under the pointer or keyboard focus in the preview.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ButtonRegionLabel))]
+    [NotifyPropertyChangedFor(nameof(IsButtonRegionHighlighted))]
+    private ButtonRegion? hoveredButtonRegion;
+
+    public string ButtonRegionLabel => HoveredButtonRegion is { } region
+        ? localizer[$"Region_{region}"]
+        : localizer["Region_MappingUnsupported"];
+    public bool IsButtonRegionHighlighted => HoveredButtonRegion is not null;
+
+    [RelayCommand]
+    private void ButtonRegionSelected(ButtonRegion? region)
+    {
+        // TODO: Button mapping needs protocol work (see docs/application.md, "Next features").
+        // Until assignments can be written, selecting a region only highlights it in the preview.
+        HoveredButtonRegion = region;
+    }
+
+    // ---------------------------------------------------------------- Device and battery
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
     [NotifyCanExecuteChangedFor(nameof(ApplyPerformanceCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SendAllPerformanceCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(DeviceDescription))]
     [NotifyPropertyChangedFor(nameof(CanEditPerformance))]
+    [NotifyPropertyChangedFor(nameof(PerformanceUnavailableText))]
+    [NotifyPropertyChangedFor(nameof(SelectedDeviceName))]
+    [NotifyPropertyChangedFor(nameof(SelectedDeviceId))]
+    [NotifyPropertyChangedFor(nameof(SupportsLighting))]
     private CobraDeviceInfo? selectedDevice;
+
+    public string SelectedDeviceName =>
+        SelectedDevice is { } device ? DeviceDisplay.GetName(device) : localizer["Device_None"];
+    public string SelectedDeviceId => SelectedDevice is { } device ? DeviceDisplay.GetId(device) : "";
+    public bool SupportsLighting => SelectedDevice?.SupportsCapturedLighting == true;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(BatteryDescription))]
+    [NotifyPropertyChangedFor(nameof(BatteryShortText))]
+    [NotifyPropertyChangedFor(nameof(IsBatteryLow))]
     private int? batteryPercentage;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(BatteryDescription))]
+    [NotifyPropertyChangedFor(nameof(BatteryShortText))]
     private bool? isMouseAwake;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(BatteryDescription))]
-    private string batteryStatus = "Select a mouse to read its battery.";
+    [NotifyPropertyChangedFor(nameof(BatteryShortText))]
+    private string batteryStatus = "";
+
+    private string asleepSuffix => IsMouseAwake == false ? $" · {localizer["Battery_Asleep"]}" : "";
 
     public string BatteryDescription =>
-        (BatteryPercentage is int percentage ? $"Battery: {percentage}%" : BatteryStatus) +
-        (IsMouseAwake == false ? " · Asleep" : "");
+        (BatteryPercentage is int percentage ? localizer.Format("Battery_Percent", percentage) : BatteryStatus) +
+        asleepSuffix;
+
+    // Compact top-bar text: the percentage when known, otherwise the waiting/stopped/unavailable text.
+    public string BatteryShortText =>
+        (BatteryPercentage is int percentage ? $"{percentage}%" : BatteryStatus) + asleepSuffix;
+
+    public bool IsBatteryLow => BatteryPercentage is <= 20;
 
     partial void OnSelectedDeviceChanged(CobraDeviceInfo? value)
     {
@@ -235,12 +649,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         batteryLifetime = null;
         BatteryPercentage = null;
         IsMouseAwake = null;
-        BatteryStatus = value is null ? "Select a mouse to read its battery." : "Waiting for battery report…";
+        SetBatteryStatus(value is null
+            ? () => localizer["Battery_SelectMouse"]
+            : () => localizer["Battery_Waiting"]);
         if (value is not null)
         {
             batteryLifetime = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
             _ = WatchBatteryAsync(value, batteryLifetime.Token);
         }
+        UpdateChangeState();
     }
 
     private async Task WatchBatteryAsync(CobraDeviceInfo device, CancellationToken cancellationToken)
@@ -269,7 +686,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 BatteryPercentage = null;
                 IsMouseAwake = null;
-                BatteryStatus = "Battery monitor stopped. Refresh devices to reconnect.";
+                SetBatteryStatus(() => localizer["Battery_Stopped"]);
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -281,25 +698,28 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 BatteryPercentage = null;
                 IsMouseAwake = null;
-                BatteryStatus = $"Battery unavailable: {exception.Message}";
+                string message = exception.Message;
+                SetBatteryStatus(() => localizer.Format("Battery_Unavailable", message));
             }
         }
     }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HexColor))]
-    [NotifyPropertyChangedFor(nameof(PreviewBrush))]
-    private Color selectedColor = Color.FromRgb(255, 180, 0);
-
-    public string HexColor => $"#{SelectedColor.R:X2}{SelectedColor.G:X2}{SelectedColor.B:X2}";
-    public IBrush PreviewBrush => new SolidColorBrush(SelectedColor);
     public bool CanApply => !IsBusy && SelectedDevice?.SupportsCapturedLighting == true &&
         SelectedLightingMode is not null && SelectedProfile is not null && SelectedLightingDirection is not null;
-    public string DeviceDescription => SelectedDevice?.SupportDescription ?? "No mouse selected";
+    public string DeviceDescription => SelectedDevice is not { } device
+        ? localizer["Device_NoneSelected"]
+        : device.SupportsCapturedLighting
+            ? localizer["Device_LightingAvailable"]
+            : localizer["Device_NeedsCapture"];
+
+    // ---------------------------------------------------------------- Busy and status
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
     [NotifyCanExecuteChangedFor(nameof(ApplyPerformanceCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SendAllPerformanceCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyAllCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(CanChooseColor))]
@@ -307,21 +727,81 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(CanAdjustSpeed))]
     [NotifyPropertyChangedFor(nameof(CanAdjustDirection))]
     [NotifyPropertyChangedFor(nameof(CanEditPerformance))]
+    [NotifyPropertyChangedFor(nameof(IsIdle))]
     private bool isBusy;
 
+    public bool IsIdle => !IsBusy;
+
     [ObservableProperty]
-    private string status = "Refresh devices to find your Cobra Stealth.";
+    private string status = "";
 
     [ObservableProperty]
     private bool hasError;
 
-    partial void OnSelectedColorChanged(Color value)
+    // ---------------------------------------------------------------- Change tracking
+
+    // True when the lighting editor differs from the last lighting applied to this device and
+    // profile (or from the sample defaults before the first Apply).
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
+    private bool isLightingDirty;
+
+    // Lighting changes that Apply can send: dirty and the selected connection supports lighting.
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ApplyAllCommand))]
+    [NotifyPropertyChangedFor(nameof(PendingChangeCount))]
+    [NotifyPropertyChangedFor(nameof(HasPendingChanges))]
+    [NotifyPropertyChangedFor(nameof(ApplyAllLabel))]
+    private bool hasPendingLighting;
+
+    // Number of reports Apply will send: lighting, DPI stages and polling rate count once each.
+    public int PendingChangeCount =>
+        (HasPendingLighting ? 1 : 0) + (HasDpiEdits ? 1 : 0) + (HasPendingPollingRate ? 1 : 0);
+
+    public bool HasPendingChanges => PendingChangeCount > 0;
+
+    public string ApplyAllLabel => PendingChangeCount switch
     {
-        if (value.A != byte.MaxValue)
+        0 => localizer["ApplyAll_NoChanges"],
+        int count => localizer.FormatCount("ApplyAll", count, count, SelectedProfile?.Number.ToString() ?? "")
+    };
+
+    private static CobraLightingSettings CreateSampleLighting(int profile) =>
+        new(CobraLightingMode.Breathing, sampleColor, profile: profile);
+
+    private CobraLightingSettings? CreateLightingSettings(int profile)
+    {
+        if (SelectedLightingMode is not { } mode || SelectedLightingDirection is not { } direction)
         {
-            SelectedColor = Color.FromRgb(value.R, value.G, value.B);
+            return null;
         }
+
+        return new CobraLightingSettings(mode.Mode, new RgbColor(SelectedColor.R, SelectedColor.G, SelectedColor.B),
+            Brightness, Speed, profile, direction.Value);
     }
+
+    private CobraLightingSettings GetLightingBaseline(int profile) =>
+        appliedLighting.GetValueOrDefault((SelectedDevice?.DevicePath ?? "", profile)) ?? CreateSampleLighting(profile);
+
+    private void UpdateChangeState()
+    {
+        if (SelectedProfile is { } profile)
+        {
+            CobraLightingSettings? current = CreateLightingSettings(profile.Number);
+            IsLightingDirty = current is null || current != GetLightingBaseline(profile.Number);
+        }
+        else
+        {
+            IsLightingDirty = false;
+        }
+
+        HasPendingLighting = IsLightingDirty && SelectedDevice?.SupportsCapturedLighting == true &&
+            SelectedProfile is not null && SelectedLightingMode is not null && SelectedLightingDirection is not null;
+        HasPendingPollingRate = SelectedDevice is { SupportsDpi: true } device && SelectedProfile is { } selected &&
+            GetPendingPollingRate(device, selected).HasValue;
+    }
+
+    // ---------------------------------------------------------------- Commands
 
     [RelayCommand(CanExecute = nameof(CanRefresh))]
     public async Task RefreshAsync()
@@ -332,14 +812,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         IsBusy = true;
         HasError = false;
-        Status = "Looking for your mouse…";
+        SetStatus(() => localizer["Status_Looking"]);
         try
         {
             string? previousPath = SelectedDevice?.DevicePath;
             CobraDiscovery result = await devices.DiscoverAsync(lifetime.Token);
             Devices.Clear();
             foreach (CobraDeviceInfo device in result.Devices)
-            { 
+            {
                 Devices.Add(device);
             }
             // Restart the reader even when refreshing the same selected device.
@@ -349,29 +829,35 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (result.Warnings.Count > 0)
             {
                 HasError = true;
-                Status = $"Some mouse interfaces could not be inspected. {result.Warnings[0]}";
+                string warning = result.Warnings[0];
+                SetStatus(() => localizer.Format("Status_InspectWarning", warning));
             }
             else if (SelectedDevice is null)
             {
-                Status = "No Cobra configuration interface found. Connect the mouse or receiver, then refresh.";
+                SetStatus(() => localizer["Status_NoInterface"]);
             }
             else if (!Devices.Any(d => d.SupportsCapturedLighting))
             {
-                Status = "Mouse detected. Lighting control currently uses the FA60 connection from the recorded capture.";
+                SetStatus(() => localizer["Status_Fa60Only"]);
             }
             else
             {
-                Status = "Mouse detected. Choose a profile to configure lighting or performance.";
+                SetStatus(() => localizer["Status_Detected"]);
             }
         }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+        {
+        }
         catch (Exception exception)
         {
             SelectedDevice = null;
             Devices.Clear();
-            ShowError("Device discovery failed", exception);
+            ShowError("Error_Discovery", exception);
         }
-        finally { IsBusy = false; }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     private bool CanRefresh() => !IsBusy;
@@ -389,22 +875,33 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool CanApplyPerformance() => CanEditPerformance && SelectedDevice is { } device &&
         SelectedProfile is { } profile && (HasDpiEdits || GetPendingPollingRate(device, profile).HasValue);
 
+    // Sends only edited DPI stages and/or a changed polling rate.
     [RelayCommand(CanExecute = nameof(CanApplyPerformance))]
-    private async Task ApplyPerformanceAsync()
+    private Task ApplyPerformanceAsync() => SendPerformanceAsync(sendAll: false);
+
+    private bool CanSendAllPerformance() => CanEditPerformance && DpiStages.Count > 0;
+
+    // Force re-send: all five DPI stages and the selected polling rate (if one is chosen), even when
+    // unchanged, for example after reconnecting the mouse.
+    [RelayCommand(CanExecute = nameof(CanSendAllPerformance))]
+    private Task SendAllPerformanceAsync() => SendPerformanceAsync(sendAll: true);
+
+    private async Task SendPerformanceAsync(bool sendAll)
     {
-        if (!CanApplyPerformance() || SelectedDevice is not { } device || SelectedProfile is not { } profile)
+        bool allowed = sendAll ? CanSendAllPerformance() : CanApplyPerformance();
+        if (!allowed || SelectedDevice is not { } device || SelectedProfile is not { } profile)
         {
             return;
         }
 
         IReadOnlyList<DpiStageViewModel> stages = DpiStages;
-        int[]? dpiValues = HasDpiEdits ? stages.Select(stage => stage.Dpi).ToArray() : null;
-        int? rateHz = GetPendingPollingRate(device, profile);
-        string selection = dpiValues is null ? $"{rateHz} Hz" :
-            rateHz.HasValue ? $"DPI stages and {rateHz} Hz polling" : "DPI stages";
+        int[]? dpiValues = sendAll || HasDpiEdits ? stages.Select(stage => stage.Dpi).ToArray() : null;
+        int? rateHz = sendAll ? SelectedPollingRate?.RateHz : GetPendingPollingRate(device, profile);
+        Func<string> selection = () => dpiValues is null ? localizer.Format("Perf_Sel_Rate", rateHz) :
+            rateHz.HasValue ? localizer.Format("Perf_Sel_Both", rateHz) : localizer["Perf_Sel_Dpi"];
         IsBusy = true;
         HasError = false;
-        Status = $"Sending {selection} to profile {profile.Number}…";
+        SetStatus(() => localizer.Format("Perf_Sending", selection(), profile.Number));
         try
         {
             await devices.ApplyPerformanceAsync(device, profile.Number, dpiValues, rateHz, lifetime.Token);
@@ -420,81 +917,166 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 appliedPollingRates[(device.DevicePath, profile.Number)] = rateHz.Value;
             }
-            Status = $"Sent {selection} to profile {profile.Number}.";
+            SetStatus(() => localizer.Format("Perf_Sent", selection(), profile.Number));
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
         {
         }
         catch (Exception exception)
         {
-            ShowError("Could not finish applying performance settings", exception);
+            ShowError("Error_Performance", exception);
         }
         finally
         {
             IsBusy = false;
+            UpdateChangeState();
         }
     }
 
+    // Sends the complete lighting report, even when unchanged ("Send all lighting").
     [RelayCommand(CanExecute = nameof(CanApply))]
     private async Task ApplyAsync()
     {
         if (!CanApply || SelectedDevice is not { } device || SelectedLightingMode is not { } mode ||
             SelectedProfile is not { } profile || SelectedLightingDirection is not { } direction)
-        { 
+        {
             return;
         }
         RgbColor color = new RgbColor(SelectedColor.R, SelectedColor.G, SelectedColor.B);
         CobraLightingSettings settings = new(mode.Mode, color, Brightness, Speed, profile.Number, direction.Value);
-        string selection = mode.Mode switch
+        Func<string> selection = () => mode.Mode switch
         {
-            CobraLightingMode.Static => $"{mode.Name}, {color}, brightness {settings.Brightness}/8",
-            CobraLightingMode.Breathing => $"{mode.Name}, {color}, speed {settings.Speed}/8",
-            _ => mode.Name
+            CobraLightingMode.Static =>
+                localizer.Format("Sel_Static", mode.Name, color, settings.Brightness, settings.Direction),
+            CobraLightingMode.Breathing =>
+                localizer.Format("Sel_Breathing", mode.Name, color, settings.Speed, settings.Direction),
+            _ when mode.SupportsSpeed => localizer.Format("Sel_Animated", mode.Name, settings.Speed, settings.Direction),
+            _ => localizer.Format("Sel_Plain", mode.Name, settings.Direction)
         };
-        if (mode.SupportsSpeed && mode.Mode != CobraLightingMode.Breathing)
-        {
-            selection += $", speed {settings.Speed}/8";
-        }
-        selection += $", direction {settings.Direction}";
         IsBusy = true;
         HasError = false;
-        Status = $"Applying {selection} to profile {settings.Profile}…";
+        SetStatus(() => localizer.Format("Lighting_Applying", selection(), settings.Profile));
         try
         {
             await devices.ApplyLightingAsync(device, settings, lifetime.Token);
-            Status = $"Sent {selection} to profile {settings.Profile}. Check the lighting on your mouse.";
+            appliedLighting[(device.DevicePath, settings.Profile)] = settings;
+            SetStatus(() => localizer.Format("Lighting_Sent", selection(), settings.Profile));
         }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+        {
+        }
         catch (Exception exception)
-        { 
-            ShowError("Could not apply lighting", exception);
+        {
+            ShowError("Error_Lighting", exception);
         }
-        finally { IsBusy = false; }
+        finally
+        {
+            IsBusy = false;
+            UpdateChangeState();
+        }
+    }
+
+    private bool CanApplyAll() => !IsBusy && PendingChangeCount > 0;
+
+    // Primary Apply: sends dirty lighting first, then changed performance settings. Stops at the
+    // first failure and reports which part failed.
+    [RelayCommand(CanExecute = nameof(CanApplyAll))]
+    private async Task ApplyAllAsync()
+    {
+        if (!CanApplyAll())
+        {
+            return;
+        }
+
+        List<Func<string>> sent = [];
+        if (HasPendingLighting)
+        {
+            await ApplyCommand.ExecuteAsync(null);
+            Func<string> lightingStatus = CaptureStatus();
+            if (HasError || IsLightingDirty)
+            {
+                HasError = true;
+                SetStatus(() => localizer.Format("ApplyAll_LightingFailed", lightingStatus()));
+                return;
+            }
+            sent.Add(lightingStatus);
+        }
+
+        if ((HasDpiEdits || HasPendingPollingRate) && ApplyPerformanceCommand.CanExecute(null))
+        {
+            await ApplyPerformanceCommand.ExecuteAsync(null);
+            Func<string> performanceStatus = CaptureStatus();
+            if (HasError || HasDpiEdits || HasPendingPollingRate)
+            {
+                HasError = true;
+                string failureKey = sent.Count > 0 ? "ApplyAll_PerfFailedAfterLighting" : "ApplyAll_PerfFailed";
+                SetStatus(() => localizer.Format(failureKey, performanceStatus()));
+                return;
+            }
+            sent.Add(performanceStatus);
+        }
+
+        if (sent.Count > 0)
+        {
+            SetStatus(() => string.Join(" ", sent.Select(part => part())));
+        }
+    }
+
+    private bool CanReset() => !IsBusy && (IsLightingDirty || HasDpiEdits || HasPendingPollingRate);
+
+    // Restores the current profile's editor to its last applied values (or the sample defaults
+    // before the first Apply). Sends nothing.
+    [RelayCommand(CanExecute = nameof(CanReset))]
+    private void Reset()
+    {
+        if (SelectedProfile is not { } profile)
+        {
+            return;
+        }
+
+        LoadLightingSelection(GetLightingBaseline(profile.Number));
+        foreach (DpiStageViewModel stage in DpiStages)
+        {
+            stage.Reset();
+        }
+        if (SelectedDevice is { SupportsDpi: true } device)
+        {
+            int? appliedRate = appliedPollingRates.TryGetValue((device.DevicePath, profile.Number), out int rate)
+                ? rate
+                : null;
+            SelectedPollingRate = PollingRates.FirstOrDefault(option => option.RateHz == appliedRate);
+        }
+        UpdateChangeState();
+        HasError = false;
+        SetStatus(() => localizer.Format("Status_Reset", profile.Number));
     }
 
     [RelayCommand]
     private void ChoosePreset(object? parameter)
     {
         if (RgbColor.TryParse(parameter as string, out RgbColor color))
-        { 
+        {
             SelectedColor = Color.FromRgb(color.Red, color.Green, color.Blue);
         }
     }
 
-    private void ShowError(string context, Exception exception)
+    // The context is a resource key such as "Error_Lighting"; the exception message itself is not translated.
+    private void ShowError(string contextKey, Exception exception)
     {
         HasError = true;
-        Status = $"{context}: {exception.Message}";
-        if (exception is UnauthorizedAccessException)
-        { 
-            Status += " Check device permissions; on Linux, install the project's udev rule.";
-        }
+        string message = exception.Message;
+        bool isPermissionError = exception is UnauthorizedAccessException;
+        SetStatus(() =>
+        {
+            string text = localizer.Format("Error_Format", localizer[contextKey], message);
+            return isPermissionError ? $"{text} {localizer["Error_PermissionsHint"]}" : text;
+        });
     }
 
     public void Dispose()
     {
+        localizer.CultureChanged -= OnCultureChanged;
         lifetime.Cancel();
         batteryLifetime?.Dispose();
     }
 }
-

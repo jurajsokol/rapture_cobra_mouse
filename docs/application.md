@@ -12,10 +12,11 @@ dotnet run --project src/Rapture.Desktop
 ```
 
 The app discovers supported USB configuration collections on opening. Select the
-FA60 entry, choose **Mouse profile** (1–5), choose a lighting mode, and click
-**Apply lighting**. Modes are Off,
+FA60 entry in the top bar, choose a **Profile** (1–5), choose a lighting mode, and
+click the primary Apply button in the bottom bar. Modes are Off,
 Static, Breathing, Neon, Cycle breathing, Wave, and Marquee mixed color.
-Static and Breathing use the color picker or preset buttons. Static also offers
+Static and Breathing use the color picker (saturation/brightness area, hue slider
+and HEX field) or the preset swatches. Static also offers
 eight brightness levels (1–8). The other animated effects choose their own colors.
 The vendor builder fixes animated brightness at 8, so the brightness slider is
 enabled only for Static; its selection is retained when switching modes.
@@ -37,7 +38,61 @@ selector and are not saved to disk. New sessions start with sample defaults for
 all five profiles. The selector identifies the target for a lighting update; it
 does not read or confirm the mouse's active profile.
 
-Device discovery and editing settings send no settings. Apply
+### Apply, re-send and Reset
+
+The bottom bar shows how many unsent edits the selected profile has. Lighting,
+DPI stages and polling rate count once each, so the primary button reads
+**No changes**, **Apply 1 change to Profile N** or **Apply N changes to Profile N**.
+An edit is compared with the last values applied to that mouse and profile in
+this session, or with the sample values before the first Apply. Edited DPI
+stages show a small marker.
+
+Apply sends dirty lighting first, then edited DPI stages and/or a changed polling
+rate. If lighting fails, performance settings are not sent; the status line
+says which part failed and the failed edits stay pending. Lighting edits on a
+connection without lighting support do not count.
+
+The menu beside Apply re-sends settings even when nothing changed, for example
+after reconnecting the mouse: **Send all lighting** sends the complete lighting
+report, and **Send all performance** sends all five DPI stages plus the selected
+polling rate (if one is chosen). **Reset** restores the profile's last applied
+values (sample values before the first Apply) and sends nothing.
+
+Switching profile, mouse or theme only changes the editor or UI and sends nothing.
+The theme button in the top bar switches between dark (default) and light
+themes. The choice is saved to `settings.json` in the user's application data
+folder (`%APPDATA%\Rapture` on Windows, `~/.config/Rapture` on Linux). No device
+settings are stored there.
+
+## Language
+
+The app is available in English, Czech (Čeština) and Slovak (Slovenčina). The
+language picker in the top bar switches the whole UI immediately, without a
+restart, and sends nothing to the mouse. **System default** follows the
+operating system language when it is Czech or Slovak and uses English otherwise.
+An explicit choice is saved as `Language` (`"en"`, `"cs"` or `"sk"`) in
+`settings.json`; the system default is stored as no value.
+
+Texts live in `Rapture.Desktop/Localization/Strings.resx` (English, the neutral
+language), `Strings.cs.resx` and `Strings.sk.resx`. XAML uses
+`{loc:Tr Key}`; the view model reads texts through `ILocalizer`. To add a text,
+add the key to all three files. A test checks that every English key has a Czech
+and a Slovak text with the same `{0}` placeholders. Count-dependent texts use
+`_One`, `_Few` and `_Other` keys (Czech and Slovak need the `_Few` form for
+2–4). Brand and product names, DPI/Hz units, hex colors and device ids are not
+translated, and error details that come from the operating system or the device
+library stay as they are. The last status message is rebuilt in the new language
+when the language changes.
+
+The live preview approximates the selected effect: single-color modes tint the
+strip, ring and glow; multicolor effects show a rainbow; animated modes pulse
+at a rate based on speed. It is illustrative and does not reproduce the
+device's timing. Hovering or focusing a mouse button names it in the preview,
+but button mapping is not supported yet.
+
+### Reports
+
+Device discovery and editing settings send no settings. Applying lighting
 sends the selected profile in both reports: a four-byte preliminary
 feature report, 400 ms delay, a 13-byte lighting report, then the vendor's 400 ms
 post-send delay. Updates are serialized to keep report pairs together.
@@ -55,14 +110,15 @@ hardware validation. The five-profile range and profile bytes come from static v
 analysis; existing USB captures cover only profile 1. Active-profile behavior and
 persistence after app exit or reconnect still require manual checks.
 
-On FA60, **Performance** lets you edit five DPI stages and choose a polling rate
-of 125, 250, 500, or 1000 Hz. **Apply performance settings** sends edited settings
+On FA60, the **DPI stages** and **Polling rate** sections let you edit five DPI
+stages and choose a polling rate of 125, 250, 500, or 1000 Hz. Pick a stage card,
+then drag the slider to set its DPI. Apply sends edited performance settings
 to the selected mouse profile. DPI edits send the full set of five stages.
 Changing only the polling rate sends only the polling rate report.
 
 The editor remembers selections per device and profile for the session. It
-starts with 800, 1200, 2000, 3200, and 5000 DPI and an empty polling rate
-dropdown. DPI sliders use 100 DPI steps through 5000, then 200 DPI steps
+starts with 800, 1200, 2000, 3200, and 5000 DPI and no polling rate selected.
+The DPI slider uses 100 DPI steps through 5000, then 200 DPI steps
 through 10000. The app cannot read back either setting. DPI writes use the vendor
 profile's indicator color and stage template, including starting stage 3.
 The wheel light indicates the selected DPI stage, manually confirmed by the
@@ -76,8 +132,8 @@ captured FA60 configuration collection's maximum feature length of 134 bytes.
 It filters the configuration usage (`0x000b:0x0000`), rather than selecting the
 first keyboard/mouse interface of the composite device.
 
-Battery monitoring starts when a mouse is selected. Its level appears below the
-device description and updates in 10% steps. The app listens to the matching
+Battery monitoring starts when a mouse is selected. Its level appears in the top
+bar (icon in quarters, percentage as text) and updates in 10% steps. The app listens to the matching
 monitor collection without sending feature or output reports. It shows a waiting
 message until a battery event arrives and reports sleep or monitoring errors
 separately from lighting status. Refresh devices restarts the listener; switching
@@ -140,6 +196,10 @@ lighting, and the rule itself have not yet been tested on Linux hardware.
 | `Rapture.Core` | Lighting modes/settings, RGB and battery protocol, passive input listener, device/service contracts, serialized lighting sequence |
 | `Rapture.Hid` | HidSharp discovery, matching configuration/monitor collections, feature writes and input reads |
 | `Rapture.Desktop` | Avalonia UI and view model with toolkit-generated commands and observable state |
+| `Rapture.Desktop/Themes` | Dark and light color tokens, brushes, sizes/spacing/radii tokens, icon geometries |
+| `Rapture.Desktop/Styles` | Control themes and styles (buttons, segmented controls, swatches, cards, DPI stages, preview, focus) |
+| `Rapture.Desktop/Controls`, `Converters`, `Services` | Preview pulse decorator, display converters, theme and language settings store |
+| `Rapture.Desktop/Localization` | `Strings*.resx` texts (en, cs, sk), `ILocalizer` and `LocalizationService`, plural rules, `{loc:Tr}` XAML extension |
 | `Rapture.Cli` | Read-only discovery and battery snapshot, offline preview, and explicit apply command |
 | `Rapture.Tests` | Capture-based packet checks, battery decoding/lifecycle, collection matching and view-model tests |
 
@@ -152,7 +212,9 @@ stay read-only, with `[NotifyPropertyChangedFor]` on their source properties.
 The device collection keeps its stable get-only `ObservableCollection`
 reference. Service and lifetime fields are ordinary private implementation state.
 
-`[RelayCommand]` generates `RefreshCommand`, `ApplyCommand`, and
+`[RelayCommand]` generates `RefreshCommand`, `ApplyCommand` (Send all lighting),
+`ApplyPerformanceCommand`, `SendAllPerformanceCommand`, `ApplyAllCommand`,
+`ResetCommand`, `ToggleThemeCommand`, `ButtonRegionSelectedCommand` and
 `ChoosePresetCommand`; XAML binds to those names. Async method names lose the
 `Async` suffix during command generation. `[NotifyCanExecuteChangedFor]` keeps
 command availability synchronized with selection and busy state. Custom command
@@ -171,6 +233,9 @@ classes and manual notification setters were removed.
   mode/brightness/speed/direction selection through Apply. Profile tests check
   both report bytes for profiles 1–5, invalid profile rejection, separate session
   selections, command availability, and the profile snapshot during an update.
+  Desktop tests cover change tracking per device and profile, Apply ordering and
+  failure handling, Send all re-sends, Reset, that switching profile, mouse or
+  theme sends nothing, HEX input, and theme persistence in `settings.json`.
 - CLI preview prints the exact captured orange command bytes.
 - Read-only CLI discovery on Windows finds `1d57:fa60`, version
   `0x1101`, maximum feature length 134, on `MI_02/Col04`.

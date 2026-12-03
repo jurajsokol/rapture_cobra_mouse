@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Stroke icons drawn on a 24 x 24 grid, from the reference mockup. -->
+    <StreamGeometry x:Key="Icon.Chevron">M6,9 L12,15 L18,9</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Sun">M16,12 A4,4 0 1 1 8,12 A4,4 0 1 1 16,12 Z M12,2 V4 M12,20 V22 M4.9,4.9 L6.3,6.3 M17.7,17.7 L19.1,19.1 M2,12 H4 M20,12 H22 M4.9,19.1 L6.3,17.7 M17.7,6.3 L19.1,4.9</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Moon">M20,14.5 A8,8 0 0 1 9.5,4 A8,8 0 1 0 20,14.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Refresh">M20,11 A8,8 0 0 0 5.1,8 M4,4 V8 H8 M4,13 A8,8 0 0 0 18.9,16 M20,20 V16 H16</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Info">M21,12 A9,9 0 1 1 3,12 A9,9 0 1 1 21,12 Z M12,8 V13 M12,16 V16.5</StreamGeometry>
+    <!-- Battery outline on a 22 x 12 grid; the level fill comes from BatteryLevelToIconConverter. -->
+    <StreamGeometry x:Key="Icon.Battery.Outline">M2.5,0.5 H16.5 A2,2 0 0 1 18.5,2.5 V9.5 A2,2 0 0 1 16.5,11.5 H2.5 A2,2 0 0 1 0.5,9.5 V2.5 A2,2 0 0 1 2.5,0.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Battery.Terminal">M19.5,4 H20.5 A1,1 0 0 1 21.5,5 V7 A1,1 0 0 1 20.5,8 H19.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Logo">M24,14 A10,10 0 1 1 4,14 A10,10 0 1 1 24,14 Z</StreamGeometry>
+</ResourceDictionary>

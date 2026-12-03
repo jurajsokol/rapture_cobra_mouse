@@ -31,8 +31,11 @@ dotnet run --project src/Rapture.Desktop
 ```
 
 Select the detected FA60 mouse, choose a profile and mode, adjust its color or brightness
-where available, and click **Apply lighting**. The
-application discovers devices on startup and sends settings only on Apply.
+where available, and click **Apply N changes to Profile N** in the bottom bar. Apply
+sends only the edited lighting and performance settings; the menu beside it can
+re-send everything (**Send all lighting**, **Send all performance**), and **Reset**
+discards unsent edits. The application discovers devices on startup and sends
+settings only on Apply. The sun/moon button switches between dark and light themes.
 Battery monitoring starts automatically for the selected mouse and listens without
 sending commands. Levels are reported in 10% steps; wake the mouse if it is waiting.
 See [application usage and development](docs/application.md) for CLI commands,

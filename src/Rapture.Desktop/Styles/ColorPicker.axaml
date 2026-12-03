@@ -1,0 +1,69 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!--
+            Replaces the ColorPicker package's ColorSliderThumbTheme (looked up with DynamicResource
+            by the ColorSlider template). White knob ring with a dark outer ring, so the knob stays
+            visible on light and dark hues alike.
+        -->
+        <ControlTheme x:Key="ColorSliderThumbTheme" TargetType="Thumb">
+            <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="Thumb">
+                    <Panel Background="{TemplateBinding Background}">
+                        <Ellipse Stroke="{DynamicResource Brush.Knob.Outer}" StrokeThickness="{DynamicResource Size.Stroke.KnobOuter}" />
+                        <Ellipse Margin="{DynamicResource Space.KnobInset}" Stroke="{DynamicResource Brush.Knob.Inner}" StrokeThickness="{DynamicResource Size.Stroke.KnobInner}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <!-- Saturation/value area. -->
+    <Style Selector="ColorSpectrum">
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.ColorSpectrum}" />
+        <Setter Property="Cursor" Value="Cross" />
+    </Style>
+    <Style Selector="ColorSpectrum /template/ Panel#PART_SelectionEllipsePanel">
+        <Setter Property="Width" Value="{DynamicResource Size.ColorKnob}" />
+        <Setter Property="Height" Value="{DynamicResource Size.ColorKnob}" />
+    </Style>
+    <!-- Knob: white inner ring plus a dark outer ring, independent of the picked color. -->
+    <Style Selector="ColorSpectrum /template/ Ellipse#SelectionEllipse">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Knob.Inner}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.KnobInner}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="ColorSpectrum /template/ Ellipse#FocusEllipse">
+        <Setter Property="IsVisible" Value="True" />
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Knob.Outer}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.KnobOuter}" />
+        <Setter Property="Margin" Value="{DynamicResource Space.KnobOutset}" />
+    </Style>
+    <Style Selector="ColorSpectrum:focus-visible /template/ Ellipse#FocusEllipse">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Focus.Ring}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Icon}" />
+        <Setter Property="Margin" Value="{DynamicResource Space.FocusOffset}" />
+    </Style>
+    <Style Selector="ColorSpectrum /template/ Rectangle#BorderRectangle">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Border.Strong}" />
+    </Style>
+
+    <!-- Hue bar. -->
+    <Style Selector="ColorSlider">
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ColorSlider:focus-visible">
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Focus.Ring}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Focus}" />
+    </Style>
+
+    <!-- Selected color chip next to the HEX field. -->
+    <Style Selector="Border.colorChip">
+        <Setter Property="Width" Value="{DynamicResource Size.ColorChip}" />
+        <Setter Property="Height" Value="{DynamicResource Size.ColorChip}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Control}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
+    </Style>
+</Styles>

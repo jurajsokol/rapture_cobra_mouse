@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Device_Placeholder" xml:space="preserve">
+    <value>Pripojte svoju myš Cobra Stealth</value>
+  </data>
+  <data name="Device_AutomationName" xml:space="preserve">
+    <value>Myš</value>
+  </data>
+  <data name="Profile_Label" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="Profile_AutomationName" xml:space="preserve">
+    <value>Profil myši</value>
+  </data>
+  <data name="Profile_Name" xml:space="preserve">
+    <value>Profil {0}</value>
+  </data>
+  <data name="Theme_SwitchToLight" xml:space="preserve">
+    <value>Prepnúť na svetlú tému</value>
+  </data>
+  <data name="Theme_SwitchToDark" xml:space="preserve">
+    <value>Prepnúť na tmavú tému</value>
+  </data>
+  <data name="Refresh_Tooltip" xml:space="preserve">
+    <value>Obnoviť zariadenia</value>
+  </data>
+  <data name="OpenSource_Content" xml:space="preserve">
+    <value>Open source</value>
+  </data>
+  <data name="OpenSource_Tooltip" xml:space="preserve">
+    <value>Zobraziť zdrojový kód na GitHube</value>
+  </data>
+  <data name="OpenSource_AutomationName" xml:space="preserve">
+    <value>Open source: zobraziť zdrojový kód na GitHube</value>
+  </data>
+  <data name="Language_AutomationName" xml:space="preserve">
+    <value>Jazyk</value>
+  </data>
+  <data name="Language_System" xml:space="preserve">
+    <value>Podľa systému</value>
+  </data>
+  <data name="Busy_AutomationName" xml:space="preserve">
+    <value>Pracujem</value>
+  </data>
+  <data name="Note_SampleValues" xml:space="preserve">
+    <value>Nastavenia sa z myši nečítajú — kým ich neodošlete, vidíte iba ukážkové hodnoty.</value>
+  </data>
+  <data name="Reset_Content" xml:space="preserve">
+    <value>Vrátiť späť</value>
+  </data>
+  <data name="Reset_Tooltip" xml:space="preserve">
+    <value>Obnoví naposledy použité hodnoty tohto profilu. Nič neodosiela.</value>
+  </data>
+  <data name="ApplyMenu_Tooltip" xml:space="preserve">
+    <value>Odoslať znovu všetky nastavenia, aj keď sa nezmenili</value>
+  </data>
+  <data name="ApplyMenu_AutomationName" xml:space="preserve">
+    <value>Ďalšie možnosti použitia</value>
+  </data>
+  <data name="ApplyMenu_SendAllLighting" xml:space="preserve">
+    <value>Odoslať celé osvetlenie</value>
+  </data>
+  <data name="ApplyMenu_SendAllPerformance" xml:space="preserve">
+    <value>Odoslať celý výkon</value>
+  </data>
+  <data name="ApplyAll_NoChanges" xml:space="preserve">
+    <value>Žiadne zmeny</value>
+  </data>
+  <data name="ApplyAll_One" xml:space="preserve">
+    <value>Použiť {0} zmenu na profil {1}</value>
+  </data>
+  <data name="ApplyAll_Few" xml:space="preserve">
+    <value>Použiť {0} zmeny na profil {1}</value>
+  </data>
+  <data name="ApplyAll_Other" xml:space="preserve">
+    <value>Použiť {0} zmien na profil {1}</value>
+  </data>
+  <data name="Preview_Eyebrow" xml:space="preserve">
+    <value>ŽIVÝ NÁHĽAD</value>
+  </data>
+  <data name="Preview_Heading" xml:space="preserve">
+    <value>Nastavte si svetlo podľa seba.</value>
+  </data>
+  <data name="Preview_AutomationName" xml:space="preserve">
+    <value>Náhľad Cobra Stealth</value>
+  </data>
+  <data name="Region_Left" xml:space="preserve">
+    <value>Ľavé tlačidlo</value>
+  </data>
+  <data name="Region_Right" xml:space="preserve">
+    <value>Pravé tlačidlo</value>
+  </data>
+  <data name="Region_Wheel" xml:space="preserve">
+    <value>Tlačidlo kolieska</value>
+  </data>
+  <data name="Region_Upper" xml:space="preserve">
+    <value>Horné tlačidlo pod kolieskom</value>
+  </data>
+  <data name="Region_Lower" xml:space="preserve">
+    <value>Dolné tlačidlo pod kolieskom</value>
+  </data>
+  <data name="Region_Front" xml:space="preserve">
+    <value>Predné bočné tlačidlo</value>
+  </data>
+  <data name="Region_Rear" xml:space="preserve">
+    <value>Zadné bočné tlačidlo</value>
+  </data>
+  <data name="Region_MappingUnsupported" xml:space="preserve">
+    <value>Priradenie tlačidiel zatiaľ nie je podporované</value>
+  </data>
+  <data name="Summary_ChooseMode" xml:space="preserve">
+    <value>Vyberte režim osvetlenia</value>
+  </data>
+  <data name="Summary_Off" xml:space="preserve">
+    <value>Vypnuté · osvetlenie zhasnuté</value>
+  </data>
+  <data name="Summary_Static" xml:space="preserve">
+    <value>Statické · {0} · jas {1}/{2}</value>
+  </data>
+  <data name="Summary_Breathing" xml:space="preserve">
+    <value>Dýchanie · {0} · rýchlosť {1}/{2}</value>
+  </data>
+  <data name="Summary_Multicolor" xml:space="preserve">
+    <value>{0} · viacfarebné · rýchlosť {1}/{2}</value>
+  </data>
+  <data name="Lighting_Heading" xml:space="preserve">
+    <value>Osvetlenie</value>
+  </data>
+  <data name="Mode_Label" xml:space="preserve">
+    <value>Režim</value>
+  </data>
+  <data name="Mode_AutomationName" xml:space="preserve">
+    <value>Režim osvetlenia</value>
+  </data>
+  <data name="Mode_Off" xml:space="preserve">
+    <value>Vypnuté</value>
+  </data>
+  <data name="Mode_Static" xml:space="preserve">
+    <value>Statické</value>
+  </data>
+  <data name="Mode_Breathing" xml:space="preserve">
+    <value>Dýchanie</value>
+  </data>
+  <data name="Mode_Neon" xml:space="preserve">
+    <value>Neón</value>
+  </data>
+  <data name="Mode_CycleBreathing" xml:space="preserve">
+    <value>Cyklické dýchanie</value>
+  </data>
+  <data name="Mode_Wave" xml:space="preserve">
+    <value>Vlna</value>
+  </data>
+  <data name="Mode_MarqueeMixedColor" xml:space="preserve">
+    <value>Bežiace svetlo, zmes farieb</value>
+  </data>
+  <data name="Direction_Label" xml:space="preserve">
+    <value>Smer</value>
+  </data>
+  <data name="Direction_AutomationName" xml:space="preserve">
+    <value>Smer osvetlenia</value>
+  </data>
+  <data name="Direction_Name" xml:space="preserve">
+    <value>Smer {0}</value>
+  </data>
+  <data name="Direction_Note" xml:space="preserve">
+    <value>Porovnajte obe možnosti v režime Vlna alebo Bežiace svetlo. Ich skutočné smery zatiaľ nie sú overené.</value>
+  </data>
+  <data name="Color_Label" xml:space="preserve">
+    <value>Farba</value>
+  </data>
+  <data name="ColorSpectrum_AutomationName" xml:space="preserve">
+    <value>Sýtosť a jas farby</value>
+  </data>
+  <data name="Hue_AutomationName" xml:space="preserve">
+    <value>Odtieň</value>
+  </data>
+  <data name="Hex_AutomationName" xml:space="preserve">
+    <value>Hexadecimálna farba</value>
+  </data>
+  <data name="Hex_Prefix" xml:space="preserve">
+    <value>HEX</value>
+  </data>
+  <data name="Hex_Invalid" xml:space="preserve">
+    <value>Zadajte šesť hexadecimálnych číslic, napríklad #FFB400.</value>
+  </data>
+  <data name="Presets_AutomationName" xml:space="preserve">
+    <value>Prednastavené farby</value>
+  </data>
+  <data name="Color_Amber" xml:space="preserve">
+    <value>Jantárová</value>
+  </data>
+  <data name="Color_Orange" xml:space="preserve">
+    <value>Oranžová</value>
+  </data>
+  <data name="Color_Red" xml:space="preserve">
+    <value>Červená</value>
+  </data>
+  <data name="Color_Pink" xml:space="preserve">
+    <value>Ružová</value>
+  </data>
+  <data name="Color_Violet" xml:space="preserve">
+    <value>Fialová</value>
+  </data>
+  <data name="Color_Blue" xml:space="preserve">
+    <value>Modrá</value>
+  </data>
+  <data name="Color_Cyan" xml:space="preserve">
+    <value>Azúrová</value>
+  </data>
+  <data name="Color_Lime" xml:space="preserve">
+    <value>Limetková</value>
+  </data>
+  <data name="Color_White" xml:space="preserve">
+    <value>Biela</value>
+  </data>
+  <data name="Color_Yellow" xml:space="preserve">
+    <value>Žltá</value>
+  </data>
+  <data name="Brightness_Label" xml:space="preserve">
+    <value>Jas</value>
+  </data>
+  <data name="Brightness_AutomationName" xml:space="preserve">
+    <value>Jas osvetlenia</value>
+  </data>
+  <data name="Brightness_Off" xml:space="preserve">
+    <value>Vypnuté</value>
+  </data>
+  <data name="Brightness_SelectMode" xml:space="preserve">
+    <value>Vyberte režim</value>
+  </data>
+  <data name="Brightness_Fixed" xml:space="preserve">
+    <value>Pri tomto efekte pevne na maxime</value>
+  </data>
+  <data name="Speed_Label" xml:space="preserve">
+    <value>Rýchlosť animácie</value>
+  </data>
+  <data name="Speed_AutomationName" xml:space="preserve">
+    <value>Rýchlosť animácie osvetlenia</value>
+  </data>
+  <data name="Speed_Slow" xml:space="preserve">
+    <value>Pomaly</value>
+  </data>
+  <data name="Speed_Fast" xml:space="preserve">
+    <value>Rýchlo</value>
+  </data>
+  <data name="Speed_NoAnimation" xml:space="preserve">
+    <value>V tomto režime bez animácie</value>
+  </data>
+  <data name="Lighting_SampleNote" xml:space="preserve">
+    <value>Výber začína ukážkovou farbou. Aktuálne nastavenia myši sa nečítajú automaticky.</value>
+  </data>
+  <data name="LightingDesc_ChooseProfile" xml:space="preserve">
+    <value>Vyberte cieľový profil.</value>
+  </data>
+  <data name="LightingDesc_ChooseMode" xml:space="preserve">
+    <value>Vyberte režim osvetlenia.</value>
+  </data>
+  <data name="LightingDesc_Off" xml:space="preserve">
+    <value>Vypne osvetlenie na profile {0}.</value>
+  </data>
+  <data name="LightingDesc_Static" xml:space="preserve">
+    <value>Použije vašu farbu a jas na profile {0}.</value>
+  </data>
+  <data name="LightingDesc_Breathing" xml:space="preserve">
+    <value>Na profile {0} bude svietiť vybraná farba v režime dýchania.</value>
+  </data>
+  <data name="LightingDesc_Multicolor" xml:space="preserve">
+    <value>Použije tento viacfarebný efekt na profile {0}. Efekt si farby vyberá sám.</value>
+  </data>
+  <data name="Dpi_Heading" xml:space="preserve">
+    <value>Stupne DPI</value>
+  </data>
+  <data name="Dpi_Hint" xml:space="preserve">
+    <value>Vyberte stupeň a ťahaním nastavte jeho DPI</value>
+  </data>
+  <data name="DpiStage_Name" xml:space="preserve">
+    <value>Stupeň DPI {0}</value>
+  </data>
+  <data name="DpiStage_ShortName" xml:space="preserve">
+    <value>Stupeň {0}</value>
+  </data>
+  <data name="DpiStage_Edited" xml:space="preserve">
+    <value>Upravené; zatiaľ neodoslané</value>
+  </data>
+  <data name="DpiStage_Editing" xml:space="preserve">
+    <value>Upravuje sa</value>
+  </data>
+  <data name="DpiSlider_AutomationName" xml:space="preserve">
+    <value>DPI vybraného stupňa</value>
+  </data>
+  <data name="Polling_Heading" xml:space="preserve">
+    <value>Frekvencia pollingu</value>
+  </data>
+  <data name="Performance_Note" xml:space="preserve">
+    <value>DPI začína s továrenskými hodnotami a nie je vybratá žiadna frekvencia pollingu; aktuálne hodnoty myši sa nečítajú. Použiť odošle úpravy do vybraného profilu myši. Vyššie frekvencie pollingu pôsobia plynulejšie, ale spotrebujú viac batérie.</value>
+  </data>
+  <data name="Performance_SelectMouse" xml:space="preserve">
+    <value>Vyberte myš na úpravu stupňov DPI a frekvencie pollingu.</value>
+  </data>
+  <data name="Performance_Unsupported" xml:space="preserve">
+    <value>Stupne DPI a frekvenciu pollingu toto pripojenie zatiaľ nepodporuje.</value>
+  </data>
+  <data name="Device_None" xml:space="preserve">
+    <value>Žiadna myš</value>
+  </data>
+  <data name="Device_NoneSelected" xml:space="preserve">
+    <value>Nie je vybratá žiadna myš</value>
+  </data>
+  <data name="Device_LightingAvailable" xml:space="preserve">
+    <value>Ovládanie osvetlenia je dostupné</value>
+  </data>
+  <data name="Device_NeedsCapture" xml:space="preserve">
+    <value>Detegované · pre toto pripojenie je ešte potrebný záznam osvetlenia</value>
+  </data>
+  <data name="Battery_SelectMouse" xml:space="preserve">
+    <value>Vyberte myš na zobrazenie stavu batérie.</value>
+  </data>
+  <data name="Battery_Waiting" xml:space="preserve">
+    <value>Čakám na hlásenie batérie…</value>
+  </data>
+  <data name="Battery_Stopped" xml:space="preserve">
+    <value>Sledovanie batérie bolo zastavené. Obnovte zariadenia na opätovné pripojenie.</value>
+  </data>
+  <data name="Battery_Unavailable" xml:space="preserve">
+    <value>Batéria nie je dostupná: {0}</value>
+  </data>
+  <data name="Battery_Percent" xml:space="preserve">
+    <value>Batéria: {0} %</value>
+  </data>
+  <data name="Battery_Asleep" xml:space="preserve">
+    <value>Spí</value>
+  </data>
+  <data name="Status_Initial" xml:space="preserve">
+    <value>Obnovením zariadení vyhľadajte svoju myš Cobra Stealth.</value>
+  </data>
+  <data name="Status_Looking" xml:space="preserve">
+    <value>Hľadám vašu myš…</value>
+  </data>
+  <data name="Status_InspectWarning" xml:space="preserve">
+    <value>Niektoré rozhrania myši sa nepodarilo skontrolovať. {0}</value>
+  </data>
+  <data name="Status_NoInterface" xml:space="preserve">
+    <value>Nebolo nájdené žiadne konfiguračné rozhranie Cobra. Pripojte myš alebo prijímač a potom obnovte zariadenia.</value>
+  </data>
+  <data name="Status_Fa60Only" xml:space="preserve">
+    <value>Myš bola nájdená. Ovládanie osvetlenia momentálne používa pripojenie FA60 zo zaznamenaného záchytu.</value>
+  </data>
+  <data name="Status_Detected" xml:space="preserve">
+    <value>Myš bola nájdená. Vyberte profil na nastavenie osvetlenia alebo výkonu.</value>
+  </data>
+  <data name="Status_Reset" xml:space="preserve">
+    <value>Profil {0} bol obnovený na naposledy použité hodnoty (pred prvým použitím na ukážkové hodnoty). Nič nebolo odoslané.</value>
+  </data>
+  <data name="Error_Format" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Error_Discovery" xml:space="preserve">
+    <value>Vyhľadanie zariadení zlyhalo</value>
+  </data>
+  <data name="Error_Performance" xml:space="preserve">
+    <value>Nepodarilo sa dokončiť použitie nastavení výkonu</value>
+  </data>
+  <data name="Error_Lighting" xml:space="preserve">
+    <value>Nepodarilo sa použiť osvetlenie</value>
+  </data>
+  <data name="Error_PermissionsHint" xml:space="preserve">
+    <value>Skontrolujte oprávnenia zariadenia; v Linuxe nainštalujte pravidlo udev projektu.</value>
+  </data>
+  <data name="Perf_Sel_Rate" xml:space="preserve">
+    <value>{0} Hz</value>
+  </data>
+  <data name="Perf_Sel_Dpi" xml:space="preserve">
+    <value>Stupne DPI</value>
+  </data>
+  <data name="Perf_Sel_Both" xml:space="preserve">
+    <value>Stupne DPI a polling {0} Hz</value>
+  </data>
+  <data name="Perf_Sending" xml:space="preserve">
+    <value>Odosielam {0} do profilu {1}…</value>
+  </data>
+  <data name="Perf_Sent" xml:space="preserve">
+    <value>Do profilu {1} bolo odoslané: {0}.</value>
+  </data>
+  <data name="Sel_Static" xml:space="preserve">
+    <value>{0}, {1}, jas {2}/8, smer {3}</value>
+  </data>
+  <data name="Sel_Breathing" xml:space="preserve">
+    <value>{0}, {1}, rýchlosť {2}/8, smer {3}</value>
+  </data>
+  <data name="Sel_Animated" xml:space="preserve">
+    <value>{0}, rýchlosť {1}/8, smer {2}</value>
+  </data>
+  <data name="Sel_Plain" xml:space="preserve">
+    <value>{0}, smer {1}</value>
+  </data>
+  <data name="Lighting_Applying" xml:space="preserve">
+    <value>Odosielam {0} do profilu {1}…</value>
+  </data>
+  <data name="Lighting_Sent" xml:space="preserve">
+    <value>Do profilu {1} bolo odoslané: {0}. Skontrolujte osvetlenie na myši.</value>
+  </data>
+  <data name="ApplyAll_LightingFailed" xml:space="preserve">
+    <value>Osvetlenie nebolo použité; nastavenia výkonu neboli odoslané. {0}</value>
+  </data>
+  <data name="ApplyAll_PerfFailedAfterLighting" xml:space="preserve">
+    <value>Osvetlenie bolo odoslané, ale nastavenia výkonu zlyhali. {0}</value>
+  </data>
+  <data name="ApplyAll_PerfFailed" xml:space="preserve">
+    <value>Nastavenia výkonu neboli použité. {0}</value>
+  </data>
+</root>

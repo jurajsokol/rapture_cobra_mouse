@@ -1,0 +1,137 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Live preview drawing. The mouse body stays black in both themes. -->
+    <Styles.Resources>
+        <!--
+            Transparent hit area over one mouse button. Its Path content keeps the design coordinates
+            of the mouse drawing, so the button covers the whole drawing and only the Path geometry
+            (filled with Transparent, not null) receives the pointer.
+        -->
+        <ControlTheme x:Key="ButtonRegion" TargetType="Button">
+            <Setter Property="Width" Value="{DynamicResource Size.Mouse.Width}" />
+            <Setter Property="Height" Value="{DynamicResource Size.Mouse.Height}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      HorizontalContentAlignment="Left"
+                                      VerticalContentAlignment="Top" />
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="Button.region > Path">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Transparent}" />
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Transparent}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Region}" />
+    </Style>
+    <!-- Hover and keyboard focus: accent at 30% plus an accent outline. -->
+    <Style Selector="Button.region:pointerover > Path, Button.region:focus-visible > Path">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Accent.Subtle}" />
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+
+    <Style Selector="Rectangle.mouseBody">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Mouse.Body}" />
+    </Style>
+    <Style Selector="Rectangle.mouseEdge">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Mouse.Edge}" />
+    </Style>
+    <Style Selector="Path.mousePanel">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Mouse.Panel}" />
+    </Style>
+    <Style Selector="Path.seam">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Mouse.Seam}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Seam}" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+    </Style>
+    <Style Selector="Rectangle.sideButton">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Mouse.SideButton}" />
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Mouse.SideButton.Stroke}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Detail}" />
+    </Style>
+    <Style Selector="Rectangle.wheel">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Mouse.Wheel}" />
+    </Style>
+    <Style Selector="Path.wheelRidges">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Mouse.Wheel.Ridge}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Ridge}" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+    </Style>
+    <Style Selector="Rectangle.dpiButton">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Mouse.DpiButton}" />
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Mouse.DpiButton.Stroke}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Detail}" />
+    </Style>
+    <Style Selector="Line.dpiSeam">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Mouse.DpiButton.Seam}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.DpiSeam}" />
+    </Style>
+
+    <!-- Lit elements: RGB strip, its glow, and the back ring. -->
+    <Style Selector="Path.strip">
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Strip}" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+    </Style>
+    <Style Selector="Path.stripGlow">
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.StripGlow}" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="Opacity" Value="{DynamicResource Opacity.Preview.StripGlow}" />
+    </Style>
+    <Style Selector="Ellipse.ring">
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Ring}" />
+    </Style>
+    <Style Selector=":is(Shape).multi">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Preview.Multicolor}" />
+    </Style>
+    <Style Selector=":is(Shape).unlit">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Mouse.Unlit}" />
+    </Style>
+
+    <!-- Soft radial glow behind the mouse. -->
+    <Style Selector="Ellipse.glow">
+        <Setter Property="Width" Value="{DynamicResource Size.Preview.Glow}" />
+        <Setter Property="Height" Value="{DynamicResource Size.Preview.Glow}" />
+        <Setter Property="OpacityMask" Value="{DynamicResource Brush.Preview.GlowMask}" />
+        <Setter Property="Opacity" Value="{DynamicResource Opacity.Preview.Glow}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Ellipse.glow.multi">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Preview.Multicolor}" />
+    </Style>
+
+    <!-- Top bar indicators. -->
+    <Style Selector="Path.logo">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Logo}" />
+        <Setter Property="Width" Value="{DynamicResource Size.Logo}" />
+        <Setter Property="Height" Value="{DynamicResource Size.Logo}" />
+    </Style>
+    <Style Selector="Canvas.battery">
+        <Setter Property="Width" Value="{DynamicResource Size.Battery.Width}" />
+        <Setter Property="Height" Value="{DynamicResource Size.Battery.Height}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Path.batteryOutline">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Text.Muted}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Hairline}" />
+    </Style>
+    <Style Selector="Path.batteryTerminal">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="Path.batteryFill">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+    <Style Selector="Path.batteryFill.low">
+        <Setter Property="Fill" Value="{DynamicResource Brush.Warning}" />
+    </Style>
+    <Style Selector="TextBlock.meta">
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Value}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+</Styles>

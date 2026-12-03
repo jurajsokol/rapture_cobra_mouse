@@ -1,0 +1,169 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!-- Outlined button. Base for every other button look. -->
+        <ControlTheme x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Control}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+            <Setter Property="Padding" Value="{DynamicResource Space.Button}" />
+            <Setter Property="MinHeight" Value="{DynamicResource Size.ControlHeight}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="Button">
+                    <Panel>
+                        <Border Name="PART_FocusRing"
+                                Margin="{DynamicResource Space.FocusOffset}"
+                                BorderThickness="{DynamicResource Thickness.Focus}"
+                                BorderBrush="{DynamicResource Brush.Focus.Ring}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                IsVisible="False"
+                                IsHitTestVisible="False" />
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource Brush.Hover.Overlay}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Text.Muted}" />
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource Brush.Accent.Subtle}" />
+            </Style>
+            <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ControlTheme>
+
+        <!-- Filled accent button for the main action. -->
+        <ControlTheme x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+            <Setter Property="Padding" Value="{DynamicResource Space.Button.Primary}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource Brush.Accent.Hover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Hover}" />
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource Brush.Accent.Pressed}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Pressed}" />
+            </Style>
+            <!-- Disabled ("No changes") stays legible: muted text on the control surface. -->
+            <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
+            </Style>
+            <Style Selector="^.split">
+                <Setter Property="CornerRadius" Value="{DynamicResource Radius.Split.Primary}" />
+            </Style>
+        </ControlTheme>
+
+        <!-- Second half of the split button: opens the force re-send menu. -->
+        <ControlTheme x:Key="SplitMenuButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="CornerRadius" Value="{DynamicResource Radius.Split.Menu}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Width" Value="{DynamicResource Size.SplitMenuButton}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Icon}" />
+        </ControlTheme>
+
+        <!-- Square icon button (theme toggle, refresh). -->
+        <ControlTheme x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Icon}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Width" Value="{DynamicResource Size.IconButton}" />
+            <Setter Property="Height" Value="{DynamicResource Size.IconButton}" />
+        </ControlTheme>
+
+        <!-- "Open source" link badge. -->
+        <ControlTheme x:Key="BadgeLink" TargetType="HyperlinkButton">
+            <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Badge}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+            <Setter Property="Padding" Value="{DynamicResource Space.Badge}" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="HyperlinkButton">
+                    <Panel>
+                        <Border Name="PART_FocusRing"
+                                Margin="{DynamicResource Space.FocusOffset}"
+                                BorderThickness="{DynamicResource Thickness.Focus}"
+                                BorderBrush="{DynamicResource Brush.Focus.Ring}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                IsVisible="False"
+                                IsHitTestVisible="False" />
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="Center"
+                                          VerticalContentAlignment="Center" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Hover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <!-- Stroke icons inside buttons and bars. -->
+    <Style Selector="Path.icon">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Icon}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Icon}" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeJoin" Value="Round" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="Width" Value="{DynamicResource Size.Icon}" />
+        <Setter Property="Height" Value="{DynamicResource Size.Icon}" />
+    </Style>
+    <Style Selector="Path.icon.muted">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="Path.icon.small">
+        <Setter Property="Width" Value="{DynamicResource FontSize.Body}" />
+        <Setter Property="Height" Value="{DynamicResource FontSize.Body}" />
+    </Style>
+    <Style Selector="Button:disabled Path.icon">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Text.Disabled}" />
+    </Style>
+</Styles>

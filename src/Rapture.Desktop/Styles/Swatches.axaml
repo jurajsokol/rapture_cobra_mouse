@@ -1,0 +1,78 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!--
+            A preset color swatch: 36 px circle (drawn by the item template) inside a 44 px hit area.
+            Selection draws a ring in the text color with a gap, so it is visible on every swatch.
+        -->
+        <ControlTheme x:Key="SwatchButton" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="Width" Value="{DynamicResource Size.SwatchHit}" />
+            <Setter Property="Height" Value="{DynamicResource Size.SwatchHit}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Panel Background="{TemplateBinding Background}">
+                        <Border Name="PART_FocusRing"
+                                Width="{DynamicResource Size.SwatchHit}"
+                                Height="{DynamicResource Size.SwatchHit}"
+                                BorderThickness="{DynamicResource Thickness.Focus}"
+                                BorderBrush="{DynamicResource Brush.Focus.Ring}"
+                                CornerRadius="{DynamicResource Radius.Pill}"
+                                IsVisible="False"
+                                IsHitTestVisible="False" />
+                        <Border Name="PART_Ring"
+                                Width="{DynamicResource Size.SwatchRing}"
+                                Height="{DynamicResource Size.SwatchRing}"
+                                BorderThickness="{DynamicResource Thickness.Selected}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                CornerRadius="{DynamicResource Radius.Pill}"
+                                IsHitTestVisible="False" />
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover">
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Control}" />
+            </Style>
+            <Style Selector="^:selected">
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Text}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="{DynamicResource Opacity.Disabled}" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ControlTheme>
+
+        <!-- Swatch list: wraps the swatches without a track. -->
+        <ControlTheme x:Key="SwatchList" TargetType="ListBox">
+            <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="ItemContainerTheme" Value="{StaticResource SwatchButton}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="ListBox">
+                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <!-- The 36 px color circle drawn by the swatch item template. -->
+    <Style Selector="Border.swatch">
+        <Setter Property="Width" Value="{DynamicResource Size.Swatch}" />
+        <Setter Property="Height" Value="{DynamicResource Size.Swatch}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Swatch}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Swatch.Ring}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
+    </Style>
+</Styles>
