@@ -1,6 +1,6 @@
 namespace Rapture.Core;
 
-/// <summary>Serializes entire update pairs, with transport supplied by the caller.</summary>
+/// <summary>Serializes lighting and performance updates on the configuration interface.</summary>
 public sealed class CobraLightingController(
     Func<CobraDeviceInfo, IFeatureReportConnection> openConnection,
     Func<TimeSpan, CancellationToken, Task>? delay = null)
@@ -22,6 +22,48 @@ public sealed class CobraLightingController(
             throw new NotSupportedException("Lighting is currently supported on the captured FA60 connection.");
         }
 
+        await ApplySettingsAsync(device, settings.Profile, [CobraLightingProtocol.CreateLightingReport(settings)],
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    public Task ApplyPollingRateAsync(CobraDeviceInfo device, int profile, int rateHz,
+        CancellationToken cancellationToken = default)
+    {
+        if (!device.SupportsPollingRate)
+        {
+            throw new NotSupportedException("Polling rate control is currently available on the FA60 connection.");
+        }
+
+        return ApplyPerformanceAsync(device, profile, null, rateHz, cancellationToken);
+    }
+
+    public Task ApplyPerformanceAsync(CobraDeviceInfo device, int profile, IReadOnlyList<int>? dpiStages, int? rateHz,
+        CancellationToken cancellationToken = default)
+    {
+        if ((dpiStages is not null && !device.SupportsDpi) || (rateHz.HasValue && !device.SupportsPollingRate))
+        {
+            throw new NotSupportedException("Performance settings are currently available on the FA60 connection.");
+        }
+
+        List<byte[]> reports = new(2);
+        if (dpiStages is not null)
+        {
+            reports.Add(CobraDpiProtocol.CreateReport(profile, dpiStages));
+        }
+        if (rateHz is int rate)
+        {
+            reports.Add(CobraPollingRateProtocol.CreateReport(profile, rate));
+        }
+        if (reports.Count == 0)
+        {
+            throw new ArgumentException("Choose DPI stages or a polling rate to apply.");
+        }
+        return ApplySettingsAsync(device, profile, reports, cancellationToken);
+    }
+
+    private async Task ApplySettingsAsync(CobraDeviceInfo device, int profile, IReadOnlyList<byte[]> reports,
+        CancellationToken cancellationToken)
+    {
         await updates.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -30,15 +72,18 @@ public sealed class CobraLightingController(
                 cancellationToken.ThrowIfCancellationRequested();
                 using IFeatureReportConnection connection = openConnection(device);
                 cancellationToken.ThrowIfCancellationRequested();
-                connection.SetFeature(CobraLightingProtocol.CreatePreparationReport(settings.Profile));
+                connection.SetFeature(CobraLightingProtocol.CreatePreparationReport(profile));
 
-                // Once the first report is sent, complete its pair even if the UI
+                // Once the first report is sent, complete the sequence even if the UI
                 // closes. Cancellation is honored before starting or while queued.
                 await reportDelay(CobraLightingProtocol.ReportDelay, CancellationToken.None)
                     .ConfigureAwait(false);
-                connection.SetFeature(CobraLightingProtocol.CreateLightingReport(settings));
-                await reportDelay(CobraLightingProtocol.ReportDelay, CancellationToken.None)
-                    .ConfigureAwait(false);
+                foreach (byte[] report in reports)
+                {
+                    connection.SetFeature(report);
+                    await reportDelay(CobraLightingProtocol.ReportDelay, CancellationToken.None)
+                        .ConfigureAwait(false);
+                }
             }, cancellationToken).ConfigureAwait(false);
         }
         finally

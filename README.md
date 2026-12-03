@@ -10,10 +10,17 @@ collections match the application.
 The first supplied USB capture now confirms the vendor's lighting report and
 preliminary report sequence on `fa60`; independent replay remains to be tested.
 
-An initial Avalonia application and a companion CLI now implement color selection
-for profile 1 in Breathing mode on the captured FA60 connection. Packet tests,
+The Avalonia application implements battery monitoring and lighting controls for
+profiles 1–5 on the captured FA60 connection: Off, Static, Breathing, Neon, Cycle
+breathing, Wave, and Marquee mixed color. Static brightness has eight levels;
+animated modes use the vendor's fixed maximum brightness. Animation speed is
+adjustable in eight steps for all five animated modes. Each profile retains its
+own lighting selection for the current app session; Apply sends it to the selected
+profile. Profiles 2–5 follow the vendor builder and still need hardware validation.
+The companion CLI
+retains its Breathing color command. Packet tests,
 Windows builds, and read-only device discovery pass. UI behavior, independent
-color changes, Linux operation, and reconnect persistence still need validation.
+lighting changes, Linux operation, and reconnect persistence still need validation.
 
 ## Run
 
@@ -23,8 +30,11 @@ Requires the .NET 11 SDK.
 dotnet run --project src/Rapture.Desktop
 ```
 
-Select the detected FA60 mouse, choose a color, and click **Apply color**. The
+Select the detected FA60 mouse, choose a profile and mode, adjust its color or brightness
+where available, and click **Apply lighting**. The
 application discovers devices on startup and sends settings only on Apply.
+Battery monitoring starts automatically for the selected mouse and listens without
+sending commands. Levels are reported in 10% steps; wake the mouse if it is waiting.
 See [application usage and development](docs/application.md) for CLI commands,
 Linux permissions, project structure, testing, and current limits.
 
@@ -35,6 +45,7 @@ Linux permissions, project structure, testing, and current limits.
 - [Next steps and first hardware milestone](docs/next-steps.md)
 - [Application usage and development](docs/application.md)
 - [First captured color-change sequence](docs/capture-mouse-2026-12-03.md)
+- [Battery protocol and manual validation](docs/battery.md)
 - [Analysis workflow and next steps](docs/reverse-engineering.md)
 - [Initial protocol observations](docs/protocol.md)
 - [Ghidra analysis runner](tools/reverse-engineering/Analyze-Cobra.ps1)

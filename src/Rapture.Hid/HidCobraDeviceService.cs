@@ -6,12 +6,12 @@ namespace Rapture.Hid;
 
 public sealed class HidCobraDeviceService : ICobraDeviceService
 {
-    private readonly CobraLightingController lighting;
+    private readonly CobraLightingController settingsController;
     private readonly CobraBatteryMonitor battery;
 
     public HidCobraDeviceService()
     {
-        lighting = new(OpenConnection);
+        settingsController = new(OpenConnection);
         battery = new(OpenBatteryConnection);
     }
 
@@ -45,11 +45,19 @@ public sealed class HidCobraDeviceService : ICobraDeviceService
 
     public Task ApplyColorAsync(CobraDeviceInfo device, RgbColor color,
         CancellationToken cancellationToken = default) =>
-        lighting.ApplyAsync(device, color, cancellationToken);
+        settingsController.ApplyAsync(device, color, cancellationToken);
 
     public Task ApplyLightingAsync(CobraDeviceInfo device, CobraLightingSettings settings,
         CancellationToken cancellationToken = default) =>
-        lighting.ApplyLightingAsync(device, settings, cancellationToken);
+        settingsController.ApplyLightingAsync(device, settings, cancellationToken);
+
+    public Task ApplyPollingRateAsync(CobraDeviceInfo device, int profile, int rateHz,
+        CancellationToken cancellationToken = default) =>
+        settingsController.ApplyPollingRateAsync(device, profile, rateHz, cancellationToken);
+
+    public Task ApplyPerformanceAsync(CobraDeviceInfo device, int profile, IReadOnlyList<int>? dpiStages, int? rateHz,
+        CancellationToken cancellationToken = default) =>
+        settingsController.ApplyPerformanceAsync(device, profile, dpiStages, rateHz, cancellationToken);
 
     public IAsyncEnumerable<CobraBatteryStatus> WatchBatteryAsync(CobraDeviceInfo device,
         CancellationToken cancellationToken = default) => battery.WatchAsync(device, cancellationToken);

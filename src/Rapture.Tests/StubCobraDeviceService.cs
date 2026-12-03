@@ -13,6 +13,9 @@ internal sealed class StubCobraDeviceService : ICobraDeviceService
 
     public Func<CobraDeviceInfo, CobraLightingSettings, CancellationToken, Task>? ApplyLighting { get; set; }
 
+    public Func<CobraDeviceInfo, int, IReadOnlyList<int>?, int?, CancellationToken, Task> ApplyPerformance { get; set; } =
+        (_, _, _, _, _) => Task.CompletedTask;
+
     public Task<CobraDiscovery> DiscoverAsync(CancellationToken cancellationToken = default) =>
         Discover(cancellationToken);
 
@@ -36,4 +39,12 @@ internal sealed class StubCobraDeviceService : ICobraDeviceService
     public Task ApplyLightingAsync(CobraDeviceInfo device, CobraLightingSettings settings,
         CancellationToken cancellationToken = default) =>
         ApplyLighting?.Invoke(device, settings, cancellationToken) ?? Apply(device, settings.Color, cancellationToken);
+
+    public Task ApplyPollingRateAsync(CobraDeviceInfo device, int profile, int rateHz,
+        CancellationToken cancellationToken = default) =>
+        ApplyPerformanceAsync(device, profile, null, rateHz, cancellationToken);
+
+    public Task ApplyPerformanceAsync(CobraDeviceInfo device, int profile, IReadOnlyList<int>? dpiStages, int? rateHz,
+        CancellationToken cancellationToken = default) =>
+        ApplyPerformance(device, profile, dpiStages, rateHz, cancellationToken);
 }

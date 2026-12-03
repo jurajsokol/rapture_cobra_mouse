@@ -9,4 +9,8 @@ public interface ICobraDeviceService
         CancellationToken cancellationToken = default);
     Task ApplyLightingAsync(CobraDeviceInfo device, CobraLightingSettings settings,
         CancellationToken cancellationToken = default);
+    Task ApplyPollingRateAsync(CobraDeviceInfo device, int profile, int rateHz,
+        CancellationToken cancellationToken = default);
+    Task ApplyPerformanceAsync(CobraDeviceInfo device, int profile, IReadOnlyList<int>? dpiStages, int? rateHz,
+        CancellationToken cancellationToken = default);
 }

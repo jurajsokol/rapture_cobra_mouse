@@ -1,4 +1,4 @@
-# Lighting and battery application
+# Cobra Stealth desktop application
 
 Updated: 2026-12-03. Stack: .NET 11, Avalonia 12.2.1, HidSharp 2.6.4,
 CommunityToolkit.Mvvm 8.4.2.
@@ -46,6 +46,18 @@ Independent hardware validation of the new modes, brightness, speed, and profile
 2–5 is pending. The five-profile range and profile bytes come from static vendor
 analysis; existing USB captures cover only profile 1. Active-profile behavior and
 persistence after app exit or reconnect still require manual checks.
+
+On FA60, **Performance** lets you edit five DPI stages and choose a polling rate
+of 125, 250, 500, or 1000 Hz. **Apply performance settings** sends edited settings
+to the selected mouse profile. DPI edits send the full set of five stages.
+Changing only the polling rate sends only the polling rate report.
+
+The editor remembers selections per device and profile for the session. It
+starts with 800, 1200, 2000, 3200, and 5000 DPI and an empty polling rate
+dropdown. DPI sliders use 100 DPI steps through 5000, then 200 DPI steps
+through 10000. The app cannot read back either setting. DPI writes use the vendor
+profile's indicator color and stage template, including starting stage 3.
+Both commands still need hardware validation.
 
 The FA61 connection can be discovered but Apply is disabled for it until its
 lighting traffic is validated. The first implementation also requires the
@@ -177,5 +189,5 @@ Confirm the first color update, compare an optional replay capture with the
 vendor sequence, and check persistence. Then validate FA61 traffic and collect
 controlled captures for the newly implemented modes, Static brightness, and
 animated speed endpoints.
-DPI, polling rate, button assignments, and macros still need protocol work
+Button assignments and macros still need protocol work
 before exposing those controls. Existing static analysis is a starting point.

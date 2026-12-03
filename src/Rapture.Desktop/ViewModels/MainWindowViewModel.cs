@@ -17,6 +17,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly CancellationTokenSource lifetime = new();
     private CancellationTokenSource? batteryLifetime;
     private readonly Dictionary<int, CobraLightingSettings> profileSelections = [];
+    private readonly Dictionary<(string DevicePath, int Profile), PollingRateOption> pollingRateSelections = [];
+    private readonly Dictionary<(string DevicePath, int Profile), int> appliedPollingRates = [];
+    private readonly Dictionary<(string DevicePath, int Profile), IReadOnlyList<DpiStageViewModel>> dpiSelections = [];
 
     public MainWindowViewModel(ICobraDeviceService devices)
     {
@@ -36,8 +39,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyPerformanceCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(LightingDescription))]
+    [NotifyPropertyChangedFor(nameof(CanEditPerformance))]
     private MouseProfileOption? selectedProfile = new(1, "Profile 1");
 
     partial void OnSelectedProfileChanging(MouseProfileOption? value)
@@ -52,6 +57,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     partial void OnSelectedProfileChanged(MouseProfileOption? value)
     {
+        LoadPerformanceSelection();
         if (value is null)
         {
             return;
@@ -65,6 +71,59 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         Brightness = settings.Brightness;
         Speed = settings.Speed;
     }
+
+    public IReadOnlyList<PollingRateOption> PollingRates { get; } =
+        CobraPollingRateProtocol.Rates.Select(rate => new PollingRateOption(rate)).ToArray();
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ApplyPerformanceCommand))]
+    private PollingRateOption? selectedPollingRate;
+
+    [ObservableProperty]
+    private IReadOnlyList<DpiStageViewModel> dpiStages = [];
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ApplyPerformanceCommand))]
+    private bool hasDpiEdits;
+
+    public bool CanEditPerformance =>
+        !IsBusy && SelectedDevice?.SupportsDpi == true && SelectedProfile is not null;
+
+    partial void OnSelectedPollingRateChanged(PollingRateOption? value)
+    {
+        if (value is not null && SelectedDevice is { } device && SelectedProfile is { } profile)
+        {
+            pollingRateSelections[(device.DevicePath, profile.Number)] = value;
+        }
+    }
+
+    private void LoadPerformanceSelection()
+    {
+        if (SelectedDevice is not { SupportsDpi: true } device || SelectedProfile is not { } profile)
+        {
+            DpiStages = [];
+            HasDpiEdits = false;
+            SelectedPollingRate = null;
+            return;
+        }
+
+        (string, int) key = (device.DevicePath, profile.Number);
+        if (!dpiSelections.TryGetValue(key, out IReadOnlyList<DpiStageViewModel>? stages))
+        {
+            stages = CobraDpiProtocol.DefaultStages.Select((dpi, index) => new DpiStageViewModel(index + 1, dpi))
+                .ToArray();
+            foreach (DpiStageViewModel stage in stages)
+            {
+                stage.PropertyChanged += (_, _) => UpdateDpiEdits();
+            }
+            dpiSelections[key] = stages;
+        }
+        DpiStages = stages;
+        UpdateDpiEdits();
+        SelectedPollingRate = pollingRateSelections.GetValueOrDefault(key);
+    }
+
+    private void UpdateDpiEdits() => HasDpiEdits = DpiStages.Any(stage => stage.HasEdits);
 
     public IReadOnlyList<LightingModeOption> LightingModes { get; } = Array.AsReadOnly<LightingModeOption>(
     [
@@ -131,8 +190,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyPerformanceCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(DeviceDescription))]
+    [NotifyPropertyChangedFor(nameof(CanEditPerformance))]
     private CobraDeviceInfo? selectedDevice;
 
     [ObservableProperty]
@@ -153,6 +214,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     partial void OnSelectedDeviceChanged(CobraDeviceInfo? value)
     {
+        LoadPerformanceSelection();
         batteryLifetime?.Cancel();
         batteryLifetime?.Dispose();
         batteryLifetime = null;
@@ -222,11 +284,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyPerformanceCommand))]
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(CanChooseColor))]
     [NotifyPropertyChangedFor(nameof(CanAdjustBrightness))]
     [NotifyPropertyChangedFor(nameof(CanAdjustSpeed))]
+    [NotifyPropertyChangedFor(nameof(CanEditPerformance))]
     private bool isBusy;
 
     [ObservableProperty]
@@ -281,7 +345,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             }
             else
             {
-                Status = "Mouse detected. Choose lighting settings, then select Apply lighting.";
+                Status = "Mouse detected. Choose a profile to configure lighting or performance.";
             }
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
@@ -295,6 +359,65 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     private bool CanRefresh() => !IsBusy;
+
+    private int? GetPendingPollingRate(CobraDeviceInfo device, MouseProfileOption profile)
+    {
+        if (SelectedPollingRate is { } rate &&
+            appliedPollingRates.GetValueOrDefault((device.DevicePath, profile.Number)) != rate.RateHz)
+        {
+            return rate.RateHz;
+        }
+        return null;
+    }
+
+    private bool CanApplyPerformance() => CanEditPerformance && SelectedDevice is { } device &&
+        SelectedProfile is { } profile && (HasDpiEdits || GetPendingPollingRate(device, profile).HasValue);
+
+    [RelayCommand(CanExecute = nameof(CanApplyPerformance))]
+    private async Task ApplyPerformanceAsync()
+    {
+        if (!CanApplyPerformance() || SelectedDevice is not { } device || SelectedProfile is not { } profile)
+        {
+            return;
+        }
+
+        IReadOnlyList<DpiStageViewModel> stages = DpiStages;
+        int[]? dpiValues = HasDpiEdits ? stages.Select(stage => stage.Dpi).ToArray() : null;
+        int? rateHz = GetPendingPollingRate(device, profile);
+        string selection = dpiValues is null ? $"{rateHz} Hz" :
+            rateHz.HasValue ? $"DPI stages and {rateHz} Hz polling" : "DPI stages";
+        IsBusy = true;
+        HasError = false;
+        Status = $"Sending {selection} to profile {profile.Number}…";
+        try
+        {
+            await devices.ApplyPerformanceAsync(device, profile.Number, dpiValues, rateHz, lifetime.Token);
+            if (dpiValues is not null)
+            {
+                for (int index = 0; index < dpiValues.Length; index++)
+                {
+                    stages[index].MarkApplied(dpiValues[index]);
+                }
+                UpdateDpiEdits();
+            }
+            if (rateHz.HasValue)
+            {
+                appliedPollingRates[(device.DevicePath, profile.Number)] = rateHz.Value;
+            }
+            Status = $"Sent {selection} to profile {profile.Number}.";
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            ShowError("Could not finish applying performance settings", exception);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanApply))]
     private async Task ApplyAsync()

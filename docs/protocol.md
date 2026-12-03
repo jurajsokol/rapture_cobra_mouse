@@ -151,17 +151,36 @@ when switching the editor's target profile. Existing USB captures cover only
 profile 1; profiles 2–5, active-profile behavior, and device persistence still need
 controlled hardware validation.
 
-### Polling/report rate candidate
+### Polling/report rate
 
-At `0x00411e00`, per-profile field `+0xa10` maps choices 0, 1, 2, 3 to byte 3
-values 8, 4, 2, 1. This resembles USB report interval divisors, but the mapping
-to UI frequencies needs to be established before implementing it.
+The vendor's `wirelessdpipage.xml` lists the combo choices as 125, 250, 500,
+and 1000 Hz. At `0x00411e00`, per-profile field `+0xa10` maps those four
+indices to byte 3 values 8, 4, 2, and 1. The nine-byte report starts with
+`06 09`, followed by the one-based profile number and the rate code. Bytes
+4–8 are zero. The update worker's polling branch sends the shared
+preparation report before the polling report, with the same 400 ms delays
+as lighting. This sequence is implemented for FA60 based on static vendor
+analysis. The existing USB capture contains lighting updates only.
 
-### DPI and macros
+### DPI
 
-The DPI candidate packs eight enable bits, eight stage values through a lookup
-table at `0x00416cb0`, and per-stage color bytes. Do not assume linear DPI
-encoding; the lookup table and UI conversion still need decoding.
+The DPI report is 50 bytes. The Stealth layout shows five of the eight slots
+and uses 100 DPI per slider unit. The vendor profile data enables the first
+five slots, leaves slots 6–8 at 5000 DPI, and includes separate indicator
+colors. The app uses that template with stage 3 as the starting stage.
+
+| Bytes | Contents |
+| --- | --- |
+| 0–5 | `04 32`, one-based profile number, two template bytes (`08 08`), and the enabled-stage mask (`1F`) |
+| 6–7 | Identical high-range masks. A bit is set for a stage above 5000 DPI |
+| 8–15, 16–23 | Eight sensitivity codes per axis from the table at `0x00416cb0`. The index is DPI / 100 − 1 through 5000 DPI and DPI / 200 − 1 above it |
+| 24–49 | One-based starting stage, eight RGB indicator colors, and trailing `03` |
+
+When both performance settings change, the app sends one preparation report,
+then DPI, then polling rate, with the vendor's 400 ms delays. This is based on
+the vendor application and has yet to be verified on a physical mouse.
+
+### Macros
 
 The macro builder loops through five profiles and 24 button/action records per
 profile, constructs macro payloads, and sends 129-byte feature reports. This

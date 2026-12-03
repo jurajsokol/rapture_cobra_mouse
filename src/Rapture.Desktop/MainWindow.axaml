@@ -35,7 +35,7 @@
     </Window.Styles>
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <Grid Margin="28" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="20">
+        <Grid Margin="28" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="20">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="5">
                     <TextBlock Text="RAPTURE" Foreground="#7DE4B8" FontSize="12"
@@ -65,6 +65,17 @@
                         <TextBlock Text="{Binding DeviceDescription}" Classes="secondary" FontSize="12" />
                         <TextBlock Text="{Binding BatteryDescription}" Classes="secondary" FontSize="12"
                                    TextWrapping="Wrap" />
+                        <TextBlock Text="Mouse profile" Classes="secondary" />
+                        <ComboBox ItemsSource="{Binding Profiles}"
+                                  SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
+                                  IsEnabled="{Binding !IsBusy}"
+                                  AutomationProperties.Name="Mouse profile">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:MouseProfileOption">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </StackPanel>
                     <Button Grid.Column="1" Content="Refresh devices" Command="{Binding RefreshCommand}"
                             VerticalAlignment="Center" />
@@ -100,20 +111,7 @@
 
                 <Border Grid.Column="1" Classes="card">
                     <StackPanel Spacing="18">
-                        <TextBlock Text="Your selection" FontSize="19" FontWeight="SemiBold" />
-                        <TextBlock Text="Mouse profile" Classes="secondary" />
-                        <ComboBox ItemsSource="{Binding Profiles}"
-                                  SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
-                                  HorizontalAlignment="Stretch" IsEnabled="{Binding !IsBusy}"
-                                  AutomationProperties.Name="Mouse profile">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:MouseProfileOption">
-                                    <TextBlock Text="{Binding Name}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        <TextBlock Text="Each profile keeps its lighting selection during this session. Choose Apply lighting to send it."
-                                   Classes="secondary" TextWrapping="Wrap" FontSize="12" />
+                        <TextBlock Text="Lighting settings" FontSize="19" FontWeight="SemiBold" />
                         <TextBlock Text="Mode" Classes="secondary" />
                         <ComboBox ItemsSource="{Binding LightingModes}"
                                   SelectedItem="{Binding SelectedLightingMode, Mode=TwoWay}"
@@ -163,7 +161,51 @@
                 </Border>
             </Grid>
 
-            <StackPanel Grid.Row="3" Spacing="10">
+            <Border Grid.Row="3" Classes="card">
+                <Grid ColumnDefinitions="1.25*,*" ColumnSpacing="24">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Performance" FontSize="19" FontWeight="SemiBold" />
+                        <ItemsControl ItemsSource="{Binding DpiStages}" IsEnabled="{Binding CanEditPerformance}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DpiStageViewModel">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,3">
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                        <Slider Grid.Column="1" Minimum="100" Maximum="10000"
+                                                Ticks="{x:Static vm:DpiStageViewModel.Ticks}"
+                                                IsSnapToTickEnabled="True" SmallChange="100" LargeChange="1000"
+                                                Value="{Binding Dpi, Mode=TwoWay}"
+                                                AutomationProperties.Name="{Binding Name}" />
+                                        <TextBlock Grid.Column="2" MinWidth="72" TextAlignment="Right"
+                                                   Text="{Binding Dpi, StringFormat='{}{0} DPI'}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="Polling rate" Classes="secondary" />
+                        <ComboBox ItemsSource="{Binding PollingRates}"
+                                  SelectedItem="{Binding SelectedPollingRate, Mode=TwoWay}"
+                                  PlaceholderText="Choose a rate"
+                                  HorizontalAlignment="Stretch" IsEnabled="{Binding CanEditPerformance}"
+                                  AutomationProperties.Name="Polling rate">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PollingRateOption">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Content="Apply performance settings" Command="{Binding ApplyPerformanceCommand}"
+                                Classes="accent" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" Height="44" />
+                        <TextBlock Text="DPI starts with factory values. Apply sends edits to the selected mouse profile."
+                                   Classes="secondary" TextWrapping="Wrap" FontSize="12" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Row="4" Spacing="10">
                 <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" />
                 <TextBlock Text="{Binding Status}" Classes="secondary" Classes.error="{Binding HasError}"
                            TextWrapping="Wrap" />
