@@ -6,6 +6,7 @@
         xmlns:core="using:Rapture.Core"
         xmlns:conv="using:Rapture.Desktop.Converters"
         xmlns:controls="using:Rapture.Desktop.Controls"
+        xmlns:loc="using:Rapture.Desktop.Localization"
         mc:Ignorable="d" d:DesignWidth="1240" d:DesignHeight="820"
         x:Class="Rapture.Desktop.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -116,9 +117,9 @@
 
                     <ComboBox Classes="toolbar" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
                               MinWidth="{DynamicResource Size.DeviceSelector}"
-                              PlaceholderText="Connect your Cobra Stealth"
+                              PlaceholderText="{loc:Tr Device_Placeholder}"
                               IsEnabled="{Binding !IsBusy}"
-                              AutomationProperties.Name="Mouse"
+                              AutomationProperties.Name="{loc:Tr Device_AutomationName}"
                               ToolTip.Tip="{Binding DeviceDescription}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="core:CobraDeviceInfo">
@@ -151,14 +152,24 @@
 
                 <StackPanel Name="TopBarEnd" Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}"
                             VerticalAlignment="Center">
-                    <TextBlock Classes="meta" Text="Profile" />
+                    <TextBlock Classes="meta" Text="{loc:Tr Profile_Label}" />
                     <ComboBox Classes="toolbar" ItemsSource="{Binding Profiles}"
                               SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
                               MinWidth="{DynamicResource Size.ProfileSelector}"
                               IsEnabled="{Binding !IsBusy}"
-                              AutomationProperties.Name="Mouse profile">
+                              AutomationProperties.Name="{loc:Tr Profile_AutomationName}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:MouseProfileOption">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ComboBox Classes="toolbar" ItemsSource="{Binding Languages}"
+                              SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                              MinWidth="130"
+                              AutomationProperties.Name="{loc:Tr Language_AutomationName}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="loc:LanguageOption">
                                 <TextBlock Text="{Binding Name}" />
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
@@ -172,13 +183,13 @@
                         </Panel>
                     </Button>
                     <Button Theme="{StaticResource IconButton}" Command="{Binding RefreshCommand}"
-                            ToolTip.Tip="Refresh devices" AutomationProperties.Name="Refresh devices">
+                            ToolTip.Tip="{loc:Tr Refresh_Tooltip}" AutomationProperties.Name="{loc:Tr Refresh_Tooltip}">
                         <Path Classes="icon" Data="{StaticResource Icon.Refresh}" />
                     </Button>
-                    <HyperlinkButton Theme="{StaticResource BadgeLink}" Content="Open source"
+                    <HyperlinkButton Theme="{StaticResource BadgeLink}" Content="{loc:Tr OpenSource_Content}"
                                      NavigateUri="https://github.com/jurajsokol/rapture_cobra_mouse"
-                                     ToolTip.Tip="View the source code on GitHub"
-                                     AutomationProperties.Name="Open source: view the source code on GitHub" />
+                                     ToolTip.Tip="{loc:Tr OpenSource_Tooltip}"
+                                     AutomationProperties.Name="{loc:Tr OpenSource_AutomationName}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -191,31 +202,31 @@
                         <TextBlock Classes="status" Classes.error="{Binding HasError}" Text="{Binding Status}" />
                         <ProgressBar Grid.Column="1" IsIndeterminate="True" IsVisible="{Binding IsBusy}"
                                      Width="{DynamicResource Size.BusyIndicator}" VerticalAlignment="Center"
-                                     AutomationProperties.Name="Working" />
+                                     AutomationProperties.Name="{loc:Tr Busy_AutomationName}" />
                     </Grid>
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.Field}">
                         <Path Classes="icon muted small" Data="{StaticResource Icon.Info}" VerticalAlignment="Top" />
                         <TextBlock Grid.Column="1" Classes="note"
-                                   Text="Settings aren't read from the mouse — what you see are sample values until you apply." />
+                                   Text="{loc:Tr Note_SampleValues}" />
                     </Grid>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}"
                             VerticalAlignment="Center">
-                    <Button Theme="{StaticResource SecondaryButton}" Content="Reset" Command="{Binding ResetCommand}"
-                            ToolTip.Tip="Restore this profile's last applied values. Sends nothing." />
+                    <Button Theme="{StaticResource SecondaryButton}" Content="{loc:Tr Reset_Content}" Command="{Binding ResetCommand}"
+                            ToolTip.Tip="{loc:Tr Reset_Tooltip}" />
                     <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Size.Divider}">
                         <Button Theme="{StaticResource PrimaryButton}" Classes="split"
                                 Content="{Binding ApplyAllLabel}" Command="{Binding ApplyAllCommand}"
                                 AutomationProperties.Name="{Binding ApplyAllLabel}" />
                         <Button Name="ApplyMenuButton" Theme="{StaticResource SplitMenuButton}"
-                                ToolTip.Tip="Send all settings again, even if unchanged"
-                                AutomationProperties.Name="More apply options">
+                                ToolTip.Tip="{loc:Tr ApplyMenu_Tooltip}"
+                                AutomationProperties.Name="{loc:Tr ApplyMenu_AutomationName}">
                             <Path Classes="icon small" Data="{StaticResource Icon.Chevron}" />
                             <Button.Flyout>
                                 <MenuFlyout Placement="TopEdgeAlignedRight">
-                                    <MenuItem Header="Send all lighting" Command="{Binding ApplyCommand}" />
-                                    <MenuItem Header="Send all performance" Command="{Binding SendAllPerformanceCommand}" />
+                                    <MenuItem Header="{loc:Tr ApplyMenu_SendAllLighting}" Command="{Binding ApplyCommand}" />
+                                    <MenuItem Header="{loc:Tr ApplyMenu_SendAllPerformance}" Command="{Binding SendAllPerformanceCommand}" />
                                 </MenuFlyout>
                             </Button.Flyout>
                         </Button>
@@ -236,8 +247,8 @@
                     <Grid RowDefinitions="Auto,*">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">
                             <StackPanel Spacing="{DynamicResource Space.Tight}">
-                                <TextBlock Classes="eyebrow" Text="LIVE PREVIEW" />
-                                <TextBlock Classes="h1" Text="Make it your light." TextWrapping="Wrap" />
+                                <TextBlock Classes="eyebrow" Text="{loc:Tr Preview_Eyebrow}" />
+                                <TextBlock Classes="h1" Text="{loc:Tr Preview_Heading}" TextWrapping="Wrap" />
                             </StackPanel>
                             <TextBlock Grid.Column="1" Classes="meta" Text="{Binding LightingSummary}"
                                        VerticalAlignment="Top" TextAlignment="Right" TextWrapping="Wrap" />
@@ -259,7 +270,7 @@
                             </controls:PulseDecorator>
 
                             <Viewbox Margin="{DynamicResource Space.Preview.Mouse}" MaxHeight="{DynamicResource Size.Preview.Max}"
-                                     Stretch="Uniform" AutomationProperties.Name="Cobra Stealth preview">
+                                     Stretch="Uniform" AutomationProperties.Name="{loc:Tr Preview_AutomationName}">
                                 <!-- Mockup viewBox: 13 9 242 435 -->
                                 <Canvas Width="242" Height="435">
                                     <Canvas Canvas.Left="-13" Canvas.Top="-9"
@@ -338,51 +349,51 @@
                                         <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}"
                                                 Clip="{StaticResource Geometry.Mouse.Shell}">
                                             <Button Theme="{StaticResource ButtonRegion}" Classes="region"
-                                                    Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="Left button"
-                                                    AutomationProperties.Name="Left button"
+                                                    Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Left}"
+                                                    AutomationProperties.Name="{loc:Tr Region_Left}"
                                                     PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
                                                     GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
                                                 <Path Data="{StaticResource Geometry.Region.Left}" />
                                             </Button>
                                             <Button Theme="{StaticResource ButtonRegion}" Classes="region"
-                                                    Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="Right button"
-                                                    AutomationProperties.Name="Right button"
+                                                    Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Right}"
+                                                    AutomationProperties.Name="{loc:Tr Region_Right}"
                                                     PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
                                                     GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
                                                 <Path Data="{StaticResource Geometry.Region.Right}" />
                                             </Button>
                                         </Canvas>
                                         <Button Theme="{StaticResource ButtonRegion}" Classes="region"
-                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="Wheel button"
-                                                AutomationProperties.Name="Wheel button"
+                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Wheel}"
+                                                AutomationProperties.Name="{loc:Tr Region_Wheel}"
                                                 PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
                                                 GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
                                             <Path Data="{StaticResource Geometry.Region.Wheel}" />
                                         </Button>
                                         <Button Theme="{StaticResource ButtonRegion}" Classes="region"
-                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="Upper button under wheel"
-                                                AutomationProperties.Name="Upper button under wheel"
+                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Upper}"
+                                                AutomationProperties.Name="{loc:Tr Region_Upper}"
                                                 PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
                                                 GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
                                             <Path Data="{StaticResource Geometry.Region.Upper}" />
                                         </Button>
                                         <Button Theme="{StaticResource ButtonRegion}" Classes="region"
-                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="Lower button under wheel"
-                                                AutomationProperties.Name="Lower button under wheel"
+                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Lower}"
+                                                AutomationProperties.Name="{loc:Tr Region_Lower}"
                                                 PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
                                                 GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
                                             <Path Data="{StaticResource Geometry.Region.Lower}" />
                                         </Button>
                                         <Button Theme="{StaticResource ButtonRegion}" Classes="region"
-                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="Front side button"
-                                                AutomationProperties.Name="Front side button"
+                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Front}"
+                                                AutomationProperties.Name="{loc:Tr Region_Front}"
                                                 PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
                                                 GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
                                             <Path Data="{StaticResource Geometry.Region.Front}" />
                                         </Button>
                                         <Button Theme="{StaticResource ButtonRegion}" Classes="region"
-                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="Rear side button"
-                                                AutomationProperties.Name="Rear side button"
+                                                Command="{Binding ButtonRegionSelectedCommand}" CommandParameter="{x:Static vm:ButtonRegion.Rear}"
+                                                AutomationProperties.Name="{loc:Tr Region_Rear}"
                                                 PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
                                                 GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
                                             <Path Data="{StaticResource Geometry.Region.Rear}" />
@@ -402,15 +413,15 @@
                 <!-- ======================================== Lighting -->
                 <Border Name="LightingCard" Classes="card">
                     <StackPanel Spacing="{DynamicResource Space.Section}">
-                        <TextBlock Classes="h2" Text="Lighting" />
+                        <TextBlock Classes="h2" Text="{loc:Tr Lighting_Heading}" />
 
                         <StackPanel Spacing="{DynamicResource Space.Field}">
-                            <TextBlock Classes="label" Text="Mode" />
+                            <TextBlock Classes="label" Text="{loc:Tr Mode_Label}" />
                             <ListBox Classes="modes" Theme="{StaticResource SegmentedControl}"
                                      ItemsSource="{Binding LightingModes}"
                                      SelectedItem="{Binding SelectedLightingMode, Mode=TwoWay}"
                                      IsEnabled="{Binding !IsBusy}"
-                                     AutomationProperties.Name="Lighting mode">
+                                     AutomationProperties.Name="{loc:Tr Mode_AutomationName}">
                                 <ListBox.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <UniformGrid Columns="4" ColumnSpacing="{DynamicResource Space.Tight}"
@@ -426,12 +437,12 @@
                         </StackPanel>
 
                         <StackPanel Spacing="{DynamicResource Space.Field}">
-                            <TextBlock Classes="label" Text="Direction" />
+                            <TextBlock Classes="label" Text="{loc:Tr Direction_Label}" />
                             <ListBox Classes="directions" Theme="{StaticResource SegmentedControl}"
                                      ItemsSource="{Binding LightingDirections}"
                                      SelectedItem="{Binding SelectedLightingDirection, Mode=TwoWay}"
                                      IsEnabled="{Binding CanAdjustDirection}"
-                                     AutomationProperties.Name="Lighting direction">
+                                     AutomationProperties.Name="{loc:Tr Direction_AutomationName}">
                                 <ListBox.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <UniformGrid Columns="2" ColumnSpacing="{DynamicResource Space.Tight}" />
@@ -444,38 +455,38 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                             <TextBlock Classes="note"
-                                       Text="Compare both choices in Wave or Marquee. Their physical directions are not yet verified." />
+                                       Text="{loc:Tr Direction_Note}" />
                         </StackPanel>
 
                         <StackPanel Spacing="{DynamicResource Space.Inline}">
-                            <TextBlock Classes="label" Text="Color" />
+                            <TextBlock Classes="label" Text="{loc:Tr Color_Label}" />
                             <StackPanel Spacing="{DynamicResource Space.Inline}" IsVisible="{Binding ShowsColorPicker}"
                                         IsEnabled="{Binding CanChooseColor}">
                                 <ColorSpectrum Name="LightingColorSpectrum" Components="SaturationValue" Shape="Box"
                                                Height="{DynamicResource Size.ColorSpectrum}"
                                                Color="{Binding SelectedColor, Mode=TwoWay}"
-                                               AutomationProperties.Name="Color saturation and brightness" />
+                                               AutomationProperties.Name="{loc:Tr ColorSpectrum_AutomationName}" />
                                 <ColorSlider ColorComponent="Component1" ColorModel="Hsva" Orientation="Horizontal"
                                              IsAlphaVisible="False"
                                              HsvColor="{Binding #LightingColorSpectrum.HsvColor, Mode=TwoWay}"
-                                             AutomationProperties.Name="Hue" />
+                                             AutomationProperties.Name="{loc:Tr Hue_AutomationName}" />
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.Inline}">
                                     <Border Classes="colorChip" Background="{Binding PreviewBrush}" />
                                     <TextBox Grid.Column="1" Classes="hex" Classes.invalid="{Binding IsHexInputInvalid}"
                                              Text="{Binding HexInput, Mode=TwoWay}"
-                                             AutomationProperties.Name="Hex color">
+                                             AutomationProperties.Name="{loc:Tr Hex_AutomationName}">
                                         <TextBox.InnerLeftContent>
-                                            <TextBlock Classes="inputPrefix" Text="HEX" />
+                                            <TextBlock Classes="inputPrefix" Text="{loc:Tr Hex_Prefix}" />
                                         </TextBox.InnerLeftContent>
                                     </TextBox>
                                 </Grid>
                                 <TextBlock Classes="note error" IsVisible="{Binding IsHexInputInvalid}"
-                                           Text="Enter six hex digits, for example #FFB400." />
+                                           Text="{loc:Tr Hex_Invalid}" />
                                 <ListBox Classes="swatches" Theme="{StaticResource SwatchList}"
                                          ItemsSource="{Binding ColorPresets}"
                                          SelectedItem="{Binding SelectedColorPreset, Mode=TwoWay}"
                                          HorizontalAlignment="Left"
-                                         AutomationProperties.Name="Preset colors">
+                                         AutomationProperties.Name="{loc:Tr Presets_AutomationName}">
                                     <ListBox.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <UniformGrid Columns="5" ColumnSpacing="{DynamicResource Space.Tight}"
@@ -496,7 +507,7 @@
 
                         <StackPanel Spacing="{DynamicResource Space.Field}">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">
-                                <TextBlock Classes="label" Text="Brightness" VerticalAlignment="Center" />
+                                <TextBlock Classes="label" Text="{loc:Tr Brightness_Label}" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1" Classes="value" Text="{Binding BrightnessDescription}"
                                            TextWrapping="Wrap" TextAlignment="Right" />
                             </Grid>
@@ -504,27 +515,27 @@
                                     TickPlacement="Outside" SmallChange="1" LargeChange="1"
                                     Value="{Binding Brightness, Mode=TwoWay}"
                                     IsEnabled="{Binding CanAdjustBrightness}"
-                                    AutomationProperties.Name="Lighting brightness" />
+                                    AutomationProperties.Name="{loc:Tr Brightness_AutomationName}" />
                         </StackPanel>
 
                         <StackPanel Spacing="{DynamicResource Space.Field}" IsVisible="{Binding ShowsSpeed}">
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="label" Text="Animation speed" VerticalAlignment="Center" />
+                                <TextBlock Classes="label" Text="{loc:Tr Speed_Label}" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1" Classes="value" Text="{Binding SpeedDescription}" />
                             </Grid>
                             <Slider Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"
                                     TickPlacement="Outside" SmallChange="1" LargeChange="1"
                                     Value="{Binding Speed, Mode=TwoWay}"
                                     IsEnabled="{Binding CanAdjustSpeed}"
-                                    AutomationProperties.Name="Lighting animation speed" />
+                                    AutomationProperties.Name="{loc:Tr Speed_AutomationName}" />
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Classes="rangeLabel" Text="Slow" />
-                                <TextBlock Grid.Column="1" Classes="rangeLabel" Text="Fast" />
+                                <TextBlock Classes="rangeLabel" Text="{loc:Tr Speed_Slow}" />
+                                <TextBlock Grid.Column="1" Classes="rangeLabel" Text="{loc:Tr Speed_Fast}" />
                             </Grid>
                         </StackPanel>
 
                         <TextBlock Classes="note"
-                                   Text="The selection starts with a sample color. Current mouse settings are not read automatically." />
+                                   Text="{loc:Tr Lighting_SampleNote}" />
                     </StackPanel>
                 </Border>
 
@@ -535,16 +546,16 @@
                           Container.Name="Performance" Container.Sizing="Width">
                         <StackPanel Name="DpiSection" Spacing="{DynamicResource Space.Toolbar}">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">
-                                <TextBlock Classes="h2" Text="DPI stages" />
+                                <TextBlock Classes="h2" Text="{loc:Tr Dpi_Heading}" />
                                 <TextBlock Grid.Column="1" Classes="note" VerticalAlignment="Center"
-                                           Text="Pick a stage, then drag to set its DPI" IsVisible="{Binding HasDpiStages}" />
+                                           Text="{loc:Tr Dpi_Hint}" IsVisible="{Binding HasDpiStages}" />
                             </Grid>
                             <StackPanel Spacing="{DynamicResource Space.Toolbar}" IsVisible="{Binding HasDpiStages}"
                                         IsEnabled="{Binding CanEditPerformance}">
                                 <ListBox Classes="stages" Theme="{StaticResource StageList}"
                                          ItemsSource="{Binding DpiStages}"
                                          SelectedItem="{Binding SelectedDpiStage, Mode=TwoWay}"
-                                         AutomationProperties.Name="DPI stages">
+                                         AutomationProperties.Name="{loc:Tr Dpi_Heading}">
                                     <ListBox.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <UniformGrid Columns="5" ColumnSpacing="{DynamicResource Space.Field}" />
@@ -556,12 +567,12 @@
                                                 <Grid ColumnDefinitions="*,Auto">
                                                     <TextBlock Classes="label" Text="{Binding ShortName}" />
                                                     <Ellipse Grid.Column="1" Classes="editMarker" IsVisible="{Binding HasEdits}"
-                                                             ToolTip.Tip="Edited; not sent yet" />
+                                                             ToolTip.Tip="{loc:Tr DpiStage_Edited}" />
                                                 </Grid>
                                                 <TextBlock Classes="stageValue" Text="{Binding Dpi}" />
                                                 <Border Classes="badge" HorizontalAlignment="Left"
                                                         IsVisible="{Binding $parent[ListBoxItem].IsSelected}">
-                                                    <TextBlock Text="Editing" />
+                                                    <TextBlock Text="{loc:Tr DpiStage_Editing}" />
                                                 </Border>
                                             </StackPanel>
                                         </DataTemplate>
@@ -574,7 +585,7 @@
                                             IsSnapToTickEnabled="True" SmallChange="100" LargeChange="1000"
                                             Value="{Binding SelectedDpiStage.Dpi, Mode=TwoWay}"
                                             IsEnabled="{Binding SelectedDpiStage, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                            AutomationProperties.Name="DPI for the selected stage" />
+                                            AutomationProperties.Name="{loc:Tr DpiSlider_AutomationName}" />
                                     <TextBlock Grid.Column="2" Classes="rangeLabel" Text="{Binding MaximumDpi}" />
                                 </Grid>
                             </StackPanel>
@@ -584,12 +595,12 @@
                         </StackPanel>
 
                         <StackPanel Name="PollingSection" Spacing="{DynamicResource Space.Toolbar}">
-                            <TextBlock Classes="h2" Text="Polling rate" />
+                            <TextBlock Classes="h2" Text="{loc:Tr Polling_Heading}" />
                             <ListBox Classes="rates" Theme="{StaticResource SegmentedControl}"
                                      ItemsSource="{Binding PollingRates}"
                                      SelectedItem="{Binding SelectedPollingRate, Mode=TwoWay}"
                                      IsEnabled="{Binding CanEditPerformance}"
-                                     AutomationProperties.Name="Polling rate">
+                                     AutomationProperties.Name="{loc:Tr Polling_Heading}">
                                 <ListBox.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <UniformGrid Columns="4" ColumnSpacing="{DynamicResource Space.Tight}" />
@@ -602,7 +613,7 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                             <TextBlock Classes="note"
-                                       Text="DPI starts with factory values and no polling rate is selected; the mouse's current values are not read. Apply sends edits to the selected mouse profile. Higher polling rates feel smoother but use more battery." />
+                                       Text="{loc:Tr Performance_Note}" />
                         </StackPanel>
                     </Grid>
                 </Border>

@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Device_Placeholder" xml:space="preserve">
+    <value>Connect your Cobra Stealth</value>
+  </data>
+  <data name="Device_AutomationName" xml:space="preserve">
+    <value>Mouse</value>
+  </data>
+  <data name="Profile_Label" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Profile_AutomationName" xml:space="preserve">
+    <value>Mouse profile</value>
+  </data>
+  <data name="Profile_Name" xml:space="preserve">
+    <value>Profile {0}</value>
+  </data>
+  <data name="Theme_SwitchToLight" xml:space="preserve">
+    <value>Switch to light theme</value>
+  </data>
+  <data name="Theme_SwitchToDark" xml:space="preserve">
+    <value>Switch to dark theme</value>
+  </data>
+  <data name="Refresh_Tooltip" xml:space="preserve">
+    <value>Refresh devices</value>
+  </data>
+  <data name="OpenSource_Content" xml:space="preserve">
+    <value>Open source</value>
+  </data>
+  <data name="OpenSource_Tooltip" xml:space="preserve">
+    <value>View the source code on GitHub</value>
+  </data>
+  <data name="OpenSource_AutomationName" xml:space="preserve">
+    <value>Open source: view the source code on GitHub</value>
+  </data>
+  <data name="Language_AutomationName" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Language_System" xml:space="preserve">
+    <value>System default</value>
+  </data>
+  <data name="Busy_AutomationName" xml:space="preserve">
+    <value>Working</value>
+  </data>
+  <data name="Note_SampleValues" xml:space="preserve">
+    <value>Settings aren&apos;t read from the mouse — what you see are sample values until you apply.</value>
+  </data>
+  <data name="Reset_Content" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Reset_Tooltip" xml:space="preserve">
+    <value>Restore this profile&apos;s last applied values. Sends nothing.</value>
+  </data>
+  <data name="ApplyMenu_Tooltip" xml:space="preserve">
+    <value>Send all settings again, even if unchanged</value>
+  </data>
+  <data name="ApplyMenu_AutomationName" xml:space="preserve">
+    <value>More apply options</value>
+  </data>
+  <data name="ApplyMenu_SendAllLighting" xml:space="preserve">
+    <value>Send all lighting</value>
+  </data>
+  <data name="ApplyMenu_SendAllPerformance" xml:space="preserve">
+    <value>Send all performance</value>
+  </data>
+  <data name="ApplyAll_NoChanges" xml:space="preserve">
+    <value>No changes</value>
+  </data>
+  <data name="ApplyAll_One" xml:space="preserve">
+    <value>Apply {0} change to Profile {1}</value>
+  </data>
+  <data name="ApplyAll_Other" xml:space="preserve">
+    <value>Apply {0} changes to Profile {1}</value>
+  </data>
+  <data name="Preview_Eyebrow" xml:space="preserve">
+    <value>LIVE PREVIEW</value>
+  </data>
+  <data name="Preview_Heading" xml:space="preserve">
+    <value>Make it your light.</value>
+  </data>
+  <data name="Preview_AutomationName" xml:space="preserve">
+    <value>Cobra Stealth preview</value>
+  </data>
+  <data name="Region_Left" xml:space="preserve">
+    <value>Left button</value>
+  </data>
+  <data name="Region_Right" xml:space="preserve">
+    <value>Right button</value>
+  </data>
+  <data name="Region_Wheel" xml:space="preserve">
+    <value>Wheel button</value>
+  </data>
+  <data name="Region_Upper" xml:space="preserve">
+    <value>Upper button under wheel</value>
+  </data>
+  <data name="Region_Lower" xml:space="preserve">
+    <value>Lower button under wheel</value>
+  </data>
+  <data name="Region_Front" xml:space="preserve">
+    <value>Front side button</value>
+  </data>
+  <data name="Region_Rear" xml:space="preserve">
+    <value>Rear side button</value>
+  </data>
+  <data name="Region_MappingUnsupported" xml:space="preserve">
+    <value>Button mapping is not supported yet</value>
+  </data>
+  <data name="Summary_ChooseMode" xml:space="preserve">
+    <value>Choose a lighting mode</value>
+  </data>
+  <data name="Summary_Off" xml:space="preserve">
+    <value>Off · lighting disabled</value>
+  </data>
+  <data name="Summary_Static" xml:space="preserve">
+    <value>Static · {0} · brightness {1}/{2}</value>
+  </data>
+  <data name="Summary_Breathing" xml:space="preserve">
+    <value>Breathing · {0} · speed {1}/{2}</value>
+  </data>
+  <data name="Summary_Multicolor" xml:space="preserve">
+    <value>{0} · multicolor · speed {1}/{2}</value>
+  </data>
+  <data name="Lighting_Heading" xml:space="preserve">
+    <value>Lighting</value>
+  </data>
+  <data name="Mode_Label" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="Mode_AutomationName" xml:space="preserve">
+    <value>Lighting mode</value>
+  </data>
+  <data name="Mode_Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Mode_Static" xml:space="preserve">
+    <value>Static</value>
+  </data>
+  <data name="Mode_Breathing" xml:space="preserve">
+    <value>Breathing</value>
+  </data>
+  <data name="Mode_Neon" xml:space="preserve">
+    <value>Neon</value>
+  </data>
+  <data name="Mode_CycleBreathing" xml:space="preserve">
+    <value>Cycle breathing</value>
+  </data>
+  <data name="Mode_Wave" xml:space="preserve">
+    <value>Wave</value>
+  </data>
+  <data name="Mode_MarqueeMixedColor" xml:space="preserve">
+    <value>Marquee mixed color</value>
+  </data>
+  <data name="Direction_Label" xml:space="preserve">
+    <value>Direction</value>
+  </data>
+  <data name="Direction_AutomationName" xml:space="preserve">
+    <value>Lighting direction</value>
+  </data>
+  <data name="Direction_Name" xml:space="preserve">
+    <value>Direction {0}</value>
+  </data>
+  <data name="Direction_Note" xml:space="preserve">
+    <value>Compare both choices in Wave or Marquee. Their physical directions are not yet verified.</value>
+  </data>
+  <data name="Color_Label" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="ColorSpectrum_AutomationName" xml:space="preserve">
+    <value>Color saturation and brightness</value>
+  </data>
+  <data name="Hue_AutomationName" xml:space="preserve">
+    <value>Hue</value>
+  </data>
+  <data name="Hex_AutomationName" xml:space="preserve">
+    <value>Hex color</value>
+  </data>
+  <data name="Hex_Prefix" xml:space="preserve">
+    <value>HEX</value>
+  </data>
+  <data name="Hex_Invalid" xml:space="preserve">
+    <value>Enter six hex digits, for example #FFB400.</value>
+  </data>
+  <data name="Presets_AutomationName" xml:space="preserve">
+    <value>Preset colors</value>
+  </data>
+  <data name="Color_Amber" xml:space="preserve">
+    <value>Amber</value>
+  </data>
+  <data name="Color_Orange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="Color_Red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Color_Pink" xml:space="preserve">
+    <value>Pink</value>
+  </data>
+  <data name="Color_Violet" xml:space="preserve">
+    <value>Violet</value>
+  </data>
+  <data name="Color_Blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Color_Cyan" xml:space="preserve">
+    <value>Cyan</value>
+  </data>
+  <data name="Color_Lime" xml:space="preserve">
+    <value>Lime</value>
+  </data>
+  <data name="Color_White" xml:space="preserve">
+    <value>White</value>
+  </data>
+  <data name="Color_Yellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="Brightness_Label" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="Brightness_AutomationName" xml:space="preserve">
+    <value>Lighting brightness</value>
+  </data>
+  <data name="Brightness_Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Brightness_SelectMode" xml:space="preserve">
+    <value>Select a mode</value>
+  </data>
+  <data name="Brightness_Fixed" xml:space="preserve">
+    <value>Fixed at maximum for this effect</value>
+  </data>
+  <data name="Speed_Label" xml:space="preserve">
+    <value>Animation speed</value>
+  </data>
+  <data name="Speed_AutomationName" xml:space="preserve">
+    <value>Lighting animation speed</value>
+  </data>
+  <data name="Speed_Slow" xml:space="preserve">
+    <value>Slow</value>
+  </data>
+  <data name="Speed_Fast" xml:space="preserve">
+    <value>Fast</value>
+  </data>
+  <data name="Speed_NoAnimation" xml:space="preserve">
+    <value>No animation in this mode</value>
+  </data>
+  <data name="Lighting_SampleNote" xml:space="preserve">
+    <value>The selection starts with a sample color. Current mouse settings are not read automatically.</value>
+  </data>
+  <data name="LightingDesc_ChooseProfile" xml:space="preserve">
+    <value>Choose a target profile.</value>
+  </data>
+  <data name="LightingDesc_ChooseMode" xml:space="preserve">
+    <value>Choose a lighting mode.</value>
+  </data>
+  <data name="LightingDesc_Off" xml:space="preserve">
+    <value>Turns off the lighting on profile {0}.</value>
+  </data>
+  <data name="LightingDesc_Static" xml:space="preserve">
+    <value>Applies your color and brightness to profile {0}.</value>
+  </data>
+  <data name="LightingDesc_Breathing" xml:space="preserve">
+    <value>Breathes your selected color on profile {0}.</value>
+  </data>
+  <data name="LightingDesc_Multicolor" xml:space="preserve">
+    <value>Applies this multicolor effect to profile {0}. The effect chooses its own colors.</value>
+  </data>
+  <data name="Dpi_Heading" xml:space="preserve">
+    <value>DPI stages</value>
+  </data>
+  <data name="Dpi_Hint" xml:space="preserve">
+    <value>Pick a stage, then drag to set its DPI</value>
+  </data>
+  <data name="DpiStage_Name" xml:space="preserve">
+    <value>DPI stage {0}</value>
+  </data>
+  <data name="DpiStage_ShortName" xml:space="preserve">
+    <value>Stage {0}</value>
+  </data>
+  <data name="DpiStage_Edited" xml:space="preserve">
+    <value>Edited; not sent yet</value>
+  </data>
+  <data name="DpiStage_Editing" xml:space="preserve">
+    <value>Editing</value>
+  </data>
+  <data name="DpiSlider_AutomationName" xml:space="preserve">
+    <value>DPI for the selected stage</value>
+  </data>
+  <data name="Polling_Heading" xml:space="preserve">
+    <value>Polling rate</value>
+  </data>
+  <data name="Performance_Note" xml:space="preserve">
+    <value>DPI starts with factory values and no polling rate is selected; the mouse&apos;s current values are not read. Apply sends edits to the selected mouse profile. Higher polling rates feel smoother but use more battery.</value>
+  </data>
+  <data name="Performance_SelectMouse" xml:space="preserve">
+    <value>Select a mouse to edit DPI stages and polling rate.</value>
+  </data>
+  <data name="Performance_Unsupported" xml:space="preserve">
+    <value>DPI stages and polling rate are not supported on this connection yet.</value>
+  </data>
+  <data name="Device_None" xml:space="preserve">
+    <value>No mouse</value>
+  </data>
+  <data name="Device_NoneSelected" xml:space="preserve">
+    <value>No mouse selected</value>
+  </data>
+  <data name="Device_LightingAvailable" xml:space="preserve">
+    <value>Lighting control available</value>
+  </data>
+  <data name="Device_NeedsCapture" xml:space="preserve">
+    <value>Detected · this connection still needs a lighting capture</value>
+  </data>
+  <data name="Battery_SelectMouse" xml:space="preserve">
+    <value>Select a mouse to read its battery.</value>
+  </data>
+  <data name="Battery_Waiting" xml:space="preserve">
+    <value>Waiting for battery report…</value>
+  </data>
+  <data name="Battery_Stopped" xml:space="preserve">
+    <value>Battery monitor stopped. Refresh devices to reconnect.</value>
+  </data>
+  <data name="Battery_Unavailable" xml:space="preserve">
+    <value>Battery unavailable: {0}</value>
+  </data>
+  <data name="Battery_Percent" xml:space="preserve">
+    <value>Battery: {0}%</value>
+  </data>
+  <data name="Battery_Asleep" xml:space="preserve">
+    <value>Asleep</value>
+  </data>
+  <data name="Status_Initial" xml:space="preserve">
+    <value>Refresh devices to find your Cobra Stealth.</value>
+  </data>
+  <data name="Status_Looking" xml:space="preserve">
+    <value>Looking for your mouse…</value>
+  </data>
+  <data name="Status_InspectWarning" xml:space="preserve">
+    <value>Some mouse interfaces could not be inspected. {0}</value>
+  </data>
+  <data name="Status_NoInterface" xml:space="preserve">
+    <value>No Cobra configuration interface found. Connect the mouse or receiver, then refresh.</value>
+  </data>
+  <data name="Status_Fa60Only" xml:space="preserve">
+    <value>Mouse detected. Lighting control currently uses the FA60 connection from the recorded capture.</value>
+  </data>
+  <data name="Status_Detected" xml:space="preserve">
+    <value>Mouse detected. Choose a profile to configure lighting or performance.</value>
+  </data>
+  <data name="Status_Reset" xml:space="preserve">
+    <value>Restored Profile {0} to its last applied values (sample values before the first Apply). Nothing was sent.</value>
+  </data>
+  <data name="Error_Format" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Error_Discovery" xml:space="preserve">
+    <value>Device discovery failed</value>
+  </data>
+  <data name="Error_Performance" xml:space="preserve">
+    <value>Could not finish applying performance settings</value>
+  </data>
+  <data name="Error_Lighting" xml:space="preserve">
+    <value>Could not apply lighting</value>
+  </data>
+  <data name="Error_PermissionsHint" xml:space="preserve">
+    <value>Check device permissions; on Linux, install the project&apos;s udev rule.</value>
+  </data>
+  <data name="Perf_Sel_Rate" xml:space="preserve">
+    <value>{0} Hz</value>
+  </data>
+  <data name="Perf_Sel_Dpi" xml:space="preserve">
+    <value>DPI stages</value>
+  </data>
+  <data name="Perf_Sel_Both" xml:space="preserve">
+    <value>DPI stages and {0} Hz polling</value>
+  </data>
+  <data name="Perf_Sending" xml:space="preserve">
+    <value>Sending {0} to profile {1}…</value>
+  </data>
+  <data name="Perf_Sent" xml:space="preserve">
+    <value>Sent {0} to profile {1}.</value>
+  </data>
+  <data name="Sel_Static" xml:space="preserve">
+    <value>{0}, {1}, brightness {2}/8, direction {3}</value>
+  </data>
+  <data name="Sel_Breathing" xml:space="preserve">
+    <value>{0}, {1}, speed {2}/8, direction {3}</value>
+  </data>
+  <data name="Sel_Animated" xml:space="preserve">
+    <value>{0}, speed {1}/8, direction {2}</value>
+  </data>
+  <data name="Sel_Plain" xml:space="preserve">
+    <value>{0}, direction {1}</value>
+  </data>
+  <data name="Lighting_Applying" xml:space="preserve">
+    <value>Applying {0} to profile {1}…</value>
+  </data>
+  <data name="Lighting_Sent" xml:space="preserve">
+    <value>Sent {0} to profile {1}. Check the lighting on your mouse.</value>
+  </data>
+  <data name="ApplyAll_LightingFailed" xml:space="preserve">
+    <value>Lighting was not applied; performance settings were not sent. {0}</value>
+  </data>
+  <data name="ApplyAll_PerfFailedAfterLighting" xml:space="preserve">
+    <value>Lighting was sent, but performance settings failed. {0}</value>
+  </data>
+  <data name="ApplyAll_PerfFailed" xml:space="preserve">
+    <value>Performance settings were not applied. {0}</value>
+  </data>
+</root>

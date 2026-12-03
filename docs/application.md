@@ -64,6 +64,26 @@ themes. The choice is saved to `settings.json` in the user's application data
 folder (`%APPDATA%\Rapture` on Windows, `~/.config/Rapture` on Linux). No device
 settings are stored there.
 
+## Language
+
+The app is available in English, Czech (Čeština) and Slovak (Slovenčina). The
+language picker in the top bar switches the whole UI immediately, without a
+restart, and sends nothing to the mouse. **System default** follows the
+operating system language when it is Czech or Slovak and uses English otherwise.
+An explicit choice is saved as `Language` (`"en"`, `"cs"` or `"sk"`) in
+`settings.json`; the system default is stored as no value.
+
+Texts live in `Rapture.Desktop/Localization/Strings.resx` (English, the neutral
+language), `Strings.cs.resx` and `Strings.sk.resx`. XAML uses
+`{loc:Tr Key}`; the view model reads texts through `ILocalizer`. To add a text,
+add the key to all three files. A test checks that every English key has a Czech
+and a Slovak text with the same `{0}` placeholders. Count-dependent texts use
+`_One`, `_Few` and `_Other` keys (Czech and Slovak need the `_Few` form for
+2–4). Brand and product names, DPI/Hz units, hex colors and device ids are not
+translated, and error details that come from the operating system or the device
+library stay as they are. The last status message is rebuilt in the new language
+when the language changes.
+
 The live preview approximates the selected effect: single-color modes tint the
 strip, ring and glow; multicolor effects show a rainbow; animated modes pulse
 at a rate based on speed. It is illustrative and does not reproduce the
@@ -178,7 +198,8 @@ lighting, and the rule itself have not yet been tested on Linux hardware.
 | `Rapture.Desktop` | Avalonia UI and view model with toolkit-generated commands and observable state |
 | `Rapture.Desktop/Themes` | Dark and light color tokens, brushes, sizes/spacing/radii tokens, icon geometries |
 | `Rapture.Desktop/Styles` | Control themes and styles (buttons, segmented controls, swatches, cards, DPI stages, preview, focus) |
-| `Rapture.Desktop/Controls`, `Converters`, `Services` | Preview pulse decorator, display converters, theme settings store |
+| `Rapture.Desktop/Controls`, `Converters`, `Services` | Preview pulse decorator, display converters, theme and language settings store |
+| `Rapture.Desktop/Localization` | `Strings*.resx` texts (en, cs, sk), `ILocalizer` and `LocalizationService`, plural rules, `{loc:Tr}` XAML extension |
 | `Rapture.Cli` | Read-only discovery and battery snapshot, offline preview, and explicit apply command |
 | `Rapture.Tests` | Capture-based packet checks, battery decoding/lifecycle, collection matching and view-model tests |
 

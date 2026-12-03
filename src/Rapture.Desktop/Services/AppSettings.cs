@@ -9,4 +9,7 @@ public sealed record AppSettings
 
     [JsonConverter(typeof(JsonStringEnumConverter<AppTheme>))]
     public AppTheme Theme { get; init; } = AppTheme.Dark;
+
+    // "en", "cs" or "sk". Null follows the operating system language.
+    public string? Language { get; init; }
 }

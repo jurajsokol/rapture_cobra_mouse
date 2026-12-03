@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
+using Rapture.Desktop.Localization;
 using Rapture.Desktop.Services;
 using Rapture.Desktop.ViewModels;
 using Rapture.Hid;
@@ -13,11 +14,19 @@ namespace Rapture.Desktop
     public partial class MainWindow : Window
     {
         private readonly MainWindowViewModel viewModel;
-        private string? focusedButtonRegion;
+        private ButtonRegion? focusedButtonRegion;
 
         public MainWindow()
-            : this(new MainWindowViewModel(new HidCobraDeviceService(), new JsonAppSettingsStore()))
+            : this(CreateViewModel())
         {
+        }
+
+        // Applies the saved language (or the system language) before the view model builds its texts.
+        private static MainWindowViewModel CreateViewModel()
+        {
+            JsonAppSettingsStore settingsStore = new();
+            LocalizationService.Instance.SetLanguage(settingsStore.Load().Language);
+            return new MainWindowViewModel(new HidCobraDeviceService(), settingsStore, LocalizationService.Instance);
         }
 
         public MainWindow(MainWindowViewModel viewModel)
@@ -54,7 +63,7 @@ namespace Rapture.Desktop
 
         private void OnButtonRegionPointerEntered(object? sender, PointerEventArgs e)
         {
-            if (sender is Button { CommandParameter: string region })
+            if (sender is Button { CommandParameter: ButtonRegion region })
             {
                 viewModel.HoveredButtonRegion = region;
             }
@@ -67,7 +76,7 @@ namespace Rapture.Desktop
 
         private void OnButtonRegionGotFocus(object? sender, RoutedEventArgs e)
         {
-            if (sender is Button { CommandParameter: string region })
+            if (sender is Button { CommandParameter: ButtonRegion region })
             {
                 focusedButtonRegion = region;
                 viewModel.HoveredButtonRegion = region;
