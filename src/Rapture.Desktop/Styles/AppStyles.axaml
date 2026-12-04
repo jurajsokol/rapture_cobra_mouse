@@ -8,6 +8,7 @@
     <StyleInclude Source="avares://Rapture.Desktop/Styles/Buttons.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/SegmentedControl.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/Cards.axaml" />
+    <StyleInclude Source="avares://Rapture.Desktop/Styles/UnsavedChanges.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/Sliders.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/Inputs.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/Swatches.axaml" />

@@ -77,17 +77,6 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
             </Style>
-            <Style Selector="^.split">
-                <Setter Property="CornerRadius" Value="{DynamicResource Radius.Split.Primary}" />
-            </Style>
-        </ControlTheme>
-
-        <!-- Second half of the split button: opens the force re-send menu. -->
-        <ControlTheme x:Key="SplitMenuButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-            <Setter Property="CornerRadius" Value="{DynamicResource Radius.Split.Menu}" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Width" Value="{DynamicResource Size.SplitMenuButton}" />
-            <Setter Property="Foreground" Value="{DynamicResource Brush.Icon}" />
         </ControlTheme>
 
         <!-- Square icon button (theme toggle, refresh). -->

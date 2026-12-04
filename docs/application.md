@@ -47,32 +47,23 @@ count badge when that page has unapplied changes. Below a window width of about
 are hidden. The last page shown is saved as `Page` in `settings.json`.
 Switching pages only changes the UI and sends nothing.
 
-### Apply, re-send and Reset
+### Apply and Reset
 
-The bottom bar belongs to the current page:
+Both pages share one **Apply N changes to Profile N** button. It sends pending
+lighting and performance edits to the selected profile, regardless of which page
+is visible. Lighting, DPI stages and polling rate count once each. The button
+reads **No changes** when nothing is pending, and is disabled when nothing is
+pending or while busy.
 
-- On **Lighting**, the primary button **Apply lighting to Profile N** sends the
-  complete lighting report (the same command as **Send all lighting**). It is
-  available whenever the connection supports lighting, because the app cannot
-  read the mouse's current lighting.
-- On **Performance**, **Apply performance to Profile N** sends edited DPI stages
-  and/or a changed polling rate; it reads **No performance changes** and is
-  disabled when there is nothing to send.
-- **Reset** restores only the current page's settings for the selected profile
-  to their last applied values (sample lighting, factory DPI and no polling rate
-  before the first Apply) and sends nothing.
+Apply sends changed lighting first, then edited DPI stages and/or a changed
+polling rate. If lighting fails, performance settings are not sent; the status
+line says which part failed and the failed edits stay pending. Lighting edits on
+a connection without lighting support do not count. There are no separate
+page-specific Apply buttons or re-send menu.
 
-The menu beside the primary button keeps everything else reachable. Its first
-item applies both pages' unapplied changes for the profile (lighting, DPI
-stages and polling rate count once each), so it reads **No changes**,
-**Apply 1 change to Profile N** or **Apply N changes to Profile N**. It sends
-dirty lighting first, then edited DPI stages and/or a changed polling rate. If
-lighting fails, performance settings are not sent; the status line says which
-part failed and the failed edits stay pending. Lighting edits on a connection
-without lighting support do not count. **Send all lighting** and **Send all
-performance** re-send settings even when nothing changed, for example after
-reconnecting the mouse; the latter sends all five DPI stages plus the selected
-polling rate (if one is chosen).
+**Reset** restores only the current page's settings for the selected profile
+to their last applied values (sample lighting, factory DPI and no polling rate
+before the first Apply) and sends nothing.
 
 An edit is compared with the last values applied to that mouse and profile in
 this session, or with the sample values before the first Apply. Edited DPI
@@ -243,11 +234,13 @@ stay read-only, with `[NotifyPropertyChangedFor]` on their source properties.
 The device collection keeps its stable get-only `ObservableCollection`
 reference. Service and lifetime fields are ordinary private implementation state.
 
-`[RelayCommand]` generates `RefreshCommand`, `ApplyCommand` (Send all lighting),
+`[RelayCommand]` generates `RefreshCommand`, `ApplyCommand` (lighting),
 `ApplyPerformanceCommand`, `SendAllPerformanceCommand`, `ApplyAllCommand`,
 `ResetCommand`, `ToggleThemeCommand`, `ButtonRegionSelectedCommand` and
-`ChoosePresetCommand`; XAML binds to those names. Async method names lose the
-`Async` suffix during command generation. `[NotifyCanExecuteChangedFor]` keeps
+`ChoosePresetCommand`. The shared Apply button binds to `ApplyAllCommand`;
+the individual send commands remain available as building blocks and for tests.
+Async method names lose the `Async` suffix during command generation.
+`[NotifyCanExecuteChangedFor]` keeps
 command availability synchronized with selection and busy state. Custom command
 classes and manual notification setters were removed.
 
@@ -265,7 +258,7 @@ classes and manual notification setters were removed.
   both report bytes for profiles 1–5, invalid profile rejection, separate session
   selections, command availability, and the profile snapshot during an update.
   Desktop tests cover change tracking per device and profile, Apply ordering and
-  failure handling, Send all re-sends, Reset, that switching profile, mouse or
+  failure handling, internal force re-sends, Reset, that switching profile, mouse or
   theme sends nothing, HEX input, and theme persistence in `settings.json`.
 - CLI preview prints the exact captured orange command bytes.
 - Read-only CLI discovery on Windows finds `1d57:fa60`, version

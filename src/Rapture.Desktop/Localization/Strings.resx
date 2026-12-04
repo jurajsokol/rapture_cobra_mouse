@@ -477,4 +477,43 @@
   <data name="Polling_Description_1000" xml:space="preserve">
     <value>Reports every {0} ms · smoothest tracking</value>
   </data>
+  <data name="Connection_Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="Connection_Disconnected" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="Unsaved_Lighting" xml:space="preserve">
+    <value>Unsaved lighting changes</value>
+  </data>
+  <data name="Unsaved_Performance" xml:space="preserve">
+    <value>Unsaved performance changes</value>
+  </data>
+  <data name="Unsaved_Apply" xml:space="preserve">
+    <value>Apply to {0}</value>
+  </data>
+  <data name="Unsaved_Prompt" xml:space="preserve">
+    <value>Apply changes to {0}?</value>
+  </data>
+  <data name="Unsaved_Saved" xml:space="preserve">
+    <value>✓ Saved to {0}</value>
+  </data>
+  <data name="Unsaved_SelectionHint" xml:space="preserve">
+    <value>Choose a profile to configure lighting or performance</value>
+  </data>
+  <data name="Unsaved_LeaveDetails" xml:space="preserve">
+    <value>You have unsaved changes. Apply saves changes from both pages before leaving.</value>
+  </data>
+  <data name="Unsaved_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Unsaved_Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="Unsaved_ApplyShort" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Unsaved_CannotApply" xml:space="preserve">
+    <value>Changes cannot be applied. Check the connection and colour value, or discard the changes.</value>
+  </data>
 </root>

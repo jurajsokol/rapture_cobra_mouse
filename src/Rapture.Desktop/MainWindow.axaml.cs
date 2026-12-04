@@ -15,6 +15,7 @@ namespace Rapture.Desktop
     {
         private readonly MainWindowViewModel viewModel;
         private ButtonRegion? focusedButtonRegion;
+        private bool canClose;
 
         public MainWindow()
             : this(CreateViewModel())
@@ -39,6 +40,7 @@ namespace Rapture.Desktop
             // Tunnel so Enter reaches the handler before the text box can mark it handled.
             AddHandler(KeyDownEvent, OnDpiInputKeyDown, RoutingStrategies.Tunnel);
             Opened += async (_, _) => await viewModel.RefreshAsync();
+            Closing += OnWindowClosing;
             Closed += (_, _) =>
             {
                 viewModel.PropertyChanged -= OnViewModelPropertyChanged;
@@ -51,6 +53,24 @@ namespace Rapture.Desktop
             if (e.PropertyName == nameof(MainWindowViewModel.IsDarkTheme))
             {
                 ApplyTheme();
+            }
+            if (e.PropertyName == nameof(MainWindowViewModel.IsConfirmationOpen) && viewModel.IsConfirmationOpen)
+            {
+                CancelLeaveButton.Focus();
+            }
+        }
+
+        private async void OnWindowClosing(object? sender, WindowClosingEventArgs e)
+        {
+            if (canClose || (!viewModel.HasUnsavedChanges && !viewModel.IsBusy))
+            {
+                return;
+            }
+            e.Cancel = true;
+            if (await viewModel.ResolveUnsavedChangesAsync())
+            {
+                canClose = true;
+                Avalonia.Threading.Dispatcher.UIThread.Post(Close);
             }
         }
 
@@ -66,6 +86,12 @@ namespace Rapture.Desktop
         // Enter in a DPI stage's number field commits it (focus leaving the field commits it too).
         private void OnDpiInputKeyDown(object? sender, KeyEventArgs e)
         {
+            if (viewModel.IsConfirmationOpen && e.Key == Key.Escape)
+            {
+                viewModel.ConfirmLeaveCommand.Execute(UnsavedChangesDecision.Cancel);
+                e.Handled = true;
+                return;
+            }
             if (e.Key == Key.Enter && e.Source is TextBox { DataContext: DpiStageViewModel stage } textBox &&
                 textBox.Classes.Contains("dpiInput"))
             {

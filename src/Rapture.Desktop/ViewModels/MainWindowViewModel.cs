@@ -212,6 +212,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(PerformancePendingText));
         OnPropertyChanged(nameof(ApplyLightingLabel));
         OnPropertyChanged(nameof(ApplyPerformanceLabel));
+        OnPropertyChanged(nameof(UnsavedChangesText));
+        OnPropertyChanged(nameof(ApplyPageLabel));
+        OnPropertyChanged(nameof(LeavePrompt));
+        OnPropertyChanged(nameof(SavedToastText));
+        OnPropertyChanged(nameof(ConnectionText));
     }
 
     private string GetProfileName(int number) => localizer.Format("Profile_Name", number);
@@ -320,6 +325,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     partial void OnSelectedPageChanged(AppPage value)
     {
+        HideSavedToast();
+        RefreshUnsavedState();
         AppSettings updated = appSettings with { Page = value };
         if (updated != appSettings)
         {
@@ -398,6 +405,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     partial void OnSelectedProfileChanged(MouseProfileOption? value)
     {
+        HideSavedToast();
+        OnPropertyChanged(nameof(ProfileSelection));
+        OnPropertyChanged(nameof(NeedsSelection));
+        OnPropertyChanged(nameof(ApplyPageLabel));
+        OnPropertyChanged(nameof(LeavePrompt));
         LoadPerformanceSelection();
         if (value is not null)
         {
@@ -529,6 +541,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         HasDpiEdits = DpiStages.Any(stage => stage.HasEdits);
         HighestStageDpi = DpiStages.Count > 0 ? DpiStages.Max(stage => stage.Dpi) : 0;
+        RefreshUnsavedState();
     }
 
     // ---------------------------------------------------------------- Lighting
@@ -650,6 +663,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     // Editable HEX field. Valid input (RgbColor.TryParse) updates SelectedColor immediately.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsHexInputInvalid))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyPageCommand))]
     private string hexInput = "#FFB400";
 
     public bool IsHexInputInvalid => !RgbColor.TryParse(HexInput, out _);
@@ -806,6 +820,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     partial void OnSelectedDeviceChanged(CobraDeviceInfo? value)
     {
+        HideSavedToast();
+        OnPropertyChanged(nameof(DeviceSelection));
+        OnPropertyChanged(nameof(NeedsSelection));
+        OnPropertyChanged(nameof(IsConnected));
+        OnPropertyChanged(nameof(ConnectionText));
         LoadPerformanceSelection();
         batteryLifetime?.Cancel();
         batteryLifetime?.Dispose();
@@ -884,6 +903,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(ApplyAllCommand))]
     [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyPageCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChangeProfileCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChangeDeviceCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RefreshSelectionCommand))]
+    [NotifyPropertyChangedFor(nameof(CanChangeSelection))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(CanChooseColor))]
     [NotifyPropertyChangedFor(nameof(CanAdjustBrightness))]
@@ -965,6 +989,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             SelectedProfile is not null && SelectedLightingMode is not null && SelectedLightingDirection is not null;
         HasPendingPollingRate = SelectedDevice is { SupportsDpi: true } device && SelectedProfile is { } selected &&
             GetPendingPollingRate(device, selected).HasValue;
+        RefreshUnsavedState();
     }
 
     // ---------------------------------------------------------------- Commands
@@ -1255,5 +1280,244 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         localizer.CultureChanged -= OnCultureChanged;
         lifetime.Cancel();
         batteryLifetime?.Dispose();
+    }
+
+    private TaskCompletionSource<UnsavedChangesDecision>? leaveCompletion;
+    private int toastVersion;
+
+    public Func<string, Task<UnsavedChangesDecision>>? ConfirmUnsavedChanges { get; set; }
+
+    public bool IsCurrentPageDirty => IsLightingPage ? IsLightingDirty : HasPerformancePending;
+    public bool HasUnsavedChanges => IsLightingDirty || HasPerformancePending;
+    public bool NeedsSelection => SelectedDevice is null || SelectedProfile is null;
+    public bool IsConnected => SelectedDevice is not null;
+    public string ConnectionText => localizer[IsConnected ? "Connection_Connected" : "Connection_Disconnected"];
+    public string UnsavedChangesText => localizer[IsLightingPage ? "Unsaved_Lighting" : "Unsaved_Performance"];
+    public string ApplyPageLabel => localizer.Format("Unsaved_Apply", SelectedProfile?.Name ?? "");
+    public string LeavePrompt => localizer.Format("Unsaved_Prompt", SelectedProfile?.Name ?? "");
+    public string SavedToastText => localizer.Format("Unsaved_Saved", SavedProfileName);
+
+    // The picker keeps the old selection until the leave decision has completed.
+    public MouseProfileOption? ProfileSelection
+    {
+        get => SelectedProfile;
+        set => ChangeProfileCommand.Execute(value);
+    }
+
+    public CobraDeviceInfo? DeviceSelection
+    {
+        get => SelectedDevice;
+        set => ChangeDeviceCommand.Execute(value);
+    }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ApplyPageCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChangeProfileCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ChangeDeviceCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RefreshSelectionCommand))]
+    [NotifyPropertyChangedFor(nameof(CanChangeSelection))]
+    private bool isResolvingChanges;
+
+    [ObservableProperty]
+    private bool isConfirmationOpen;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SavedToastText))]
+    private string savedProfileName = "";
+
+    [ObservableProperty]
+    private bool isSavedToastVisible;
+
+    [ObservableProperty]
+    private bool isSavedToastShown;
+
+    public bool CanChangeSelection => !IsBusy && !IsResolvingChanges;
+
+    private bool CanApplyPage() => !IsResolvingChanges && IsCurrentPageDirty &&
+        (IsLightingPage ? CanApply && !IsHexInputInvalid : CanApplyPerformance());
+
+    [RelayCommand(CanExecute = nameof(CanApplyPage))]
+    private async Task ApplyPageAsync()
+    {
+        if (!CanApplyPage())
+        {
+            return;
+        }
+        string profileName = SelectedProfile?.Name ?? "";
+        if (IsLightingPage)
+        {
+            await ApplyCommand.ExecuteAsync(null);
+        }
+        else
+        {
+            await ApplyPerformanceCommand.ExecuteAsync(null);
+        }
+        if (!HasError && !IsCurrentPageDirty)
+        {
+            _ = ShowSavedToastAsync(profileName);
+        }
+    }
+
+    private async Task ShowSavedToastAsync(string profileName)
+    {
+        int version = ++toastVersion;
+        SavedProfileName = profileName;
+        IsSavedToastVisible = true;
+        IsSavedToastShown = true;
+        try
+        {
+            await Task.Delay(1800, lifetime.Token);
+            if (version != toastVersion)
+            {
+                return;
+            }
+            IsSavedToastShown = false;
+            await Task.Delay(200, lifetime.Token);
+            if (version == toastVersion)
+            {
+                IsSavedToastVisible = false;
+            }
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+        {
+        }
+    }
+
+    private void HideSavedToast()
+    {
+        toastVersion++;
+        IsSavedToastShown = false;
+        IsSavedToastVisible = false;
+    }
+
+    [RelayCommand]
+    private void ConfirmLeave(UnsavedChangesDecision decision) => leaveCompletion?.TrySetResult(decision);
+
+    // A single prompt covers both pages. Failed writes leave the original selection and edits intact.
+    public async Task<bool> ResolveUnsavedChangesAsync()
+    {
+        if (IsBusy || IsResolvingChanges)
+        {
+            return false;
+        }
+        if (!HasUnsavedChanges)
+        {
+            return true;
+        }
+        IsResolvingChanges = true;
+        try
+        {
+            UnsavedChangesDecision decision;
+            if (ConfirmUnsavedChanges is not null)
+            {
+                decision = await ConfirmUnsavedChanges(SelectedProfile?.Name ?? "");
+            }
+            else
+            {
+                leaveCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                IsConfirmationOpen = true;
+                decision = await leaveCompletion.Task;
+                IsConfirmationOpen = false;
+            }
+            if (decision == UnsavedChangesDecision.Cancel)
+            {
+                return false;
+            }
+            if (decision == UnsavedChangesDecision.Apply)
+            {
+                if ((IsLightingDirty && (!CanApply || IsHexInputInvalid)) ||
+                    (HasPerformancePending && !CanApplyPerformance()))
+                {
+                    HasError = true;
+                    SetStatus(() => localizer["Unsaved_CannotApply"]);
+                    return false;
+                }
+                await ApplyAllCommand.ExecuteAsync(null);
+                return !HasError && !HasUnsavedChanges;
+            }
+            AppPage page = SelectedPage;
+            SelectedPage = AppPage.Lighting;
+            ResetCommand.Execute(null);
+            SelectedPage = AppPage.Performance;
+            ResetCommand.Execute(null);
+            SelectedPage = page;
+            return true;
+        }
+        finally
+        {
+            IsConfirmationOpen = false;
+            leaveCompletion = null;
+            IsResolvingChanges = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanChangeSelection))]
+    private async Task ChangeProfileAsync(MouseProfileOption? profile)
+    {
+        if (!CanChangeSelection)
+        {
+            return;
+        }
+        if (profile != SelectedProfile && await ResolveUnsavedChangesAsync())
+        {
+            SelectedProfile = profile;
+            RestoreAppliedSelection();
+        }
+        OnPropertyChanged(nameof(ProfileSelection));
+    }
+
+    [RelayCommand(CanExecute = nameof(CanChangeSelection))]
+    private async Task ChangeDeviceAsync(CobraDeviceInfo? device)
+    {
+        if (!CanChangeSelection)
+        {
+            return;
+        }
+        if (device != SelectedDevice && await ResolveUnsavedChangesAsync())
+        {
+            SelectedDevice = device;
+            RestoreAppliedSelection();
+        }
+        OnPropertyChanged(nameof(DeviceSelection));
+    }
+
+    [RelayCommand(CanExecute = nameof(CanChangeSelection))]
+    private async Task RefreshSelectionAsync()
+    {
+        if (await ResolveUnsavedChangesAsync())
+        {
+            await RefreshCommand.ExecuteAsync(null);
+            RestoreAppliedSelection();
+        }
+    }
+
+    private void RestoreAppliedSelection()
+    {
+        HideSavedToast();
+        if (SelectedProfile is { } profile)
+        {
+            LoadLightingSelection(GetLightingBaseline(profile.Number));
+            foreach (DpiStageViewModel stage in DpiStages)
+            {
+                stage.Reset();
+            }
+            int? appliedRate = SelectedDevice is { } device &&
+                appliedPollingRates.TryGetValue((device.DevicePath, profile.Number), out int rate) ? rate : null;
+            SelectedPollingRate = System.Linq.Enumerable.FirstOrDefault(PollingRates, option => option.RateHz == appliedRate);
+        }
+        UpdateChangeState();
+        HasError = false;
+    }
+
+    private void RefreshUnsavedState()
+    {
+        OnPropertyChanged(nameof(IsCurrentPageDirty));
+        OnPropertyChanged(nameof(HasUnsavedChanges));
+        OnPropertyChanged(nameof(UnsavedChangesText));
+        if (IsCurrentPageDirty)
+        {
+            HideSavedToast();
+        }
+        ApplyPageCommand.NotifyCanExecuteChanged();
     }
 }

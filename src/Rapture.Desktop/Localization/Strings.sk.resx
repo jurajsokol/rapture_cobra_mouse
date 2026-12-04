@@ -486,4 +486,43 @@
   <data name="Polling_Description_1000" xml:space="preserve">
     <value>Hlásenie každú {0} ms · najplynulejší pohyb</value>
   </data>
+  <data name="Connection_Connected" xml:space="preserve">
+    <value>Pripojené</value>
+  </data>
+  <data name="Connection_Disconnected" xml:space="preserve">
+    <value>Nepripojené</value>
+  </data>
+  <data name="Unsaved_Lighting" xml:space="preserve">
+    <value>Neuložené zmeny osvetlenia</value>
+  </data>
+  <data name="Unsaved_Performance" xml:space="preserve">
+    <value>Neuložené zmeny výkonu</value>
+  </data>
+  <data name="Unsaved_Apply" xml:space="preserve">
+    <value>Použiť na {0}</value>
+  </data>
+  <data name="Unsaved_Prompt" xml:space="preserve">
+    <value>Použiť zmeny na {0}?</value>
+  </data>
+  <data name="Unsaved_Saved" xml:space="preserve">
+    <value>✓ Uložené do {0}</value>
+  </data>
+  <data name="Unsaved_SelectionHint" xml:space="preserve">
+    <value>Vyberte profil na nastavenie osvetlenia alebo výkonu</value>
+  </data>
+  <data name="Unsaved_LeaveDetails" xml:space="preserve">
+    <value>Máte neuložené zmeny. Použiť pred odchodom uloží zmeny z oboch stránok.</value>
+  </data>
+  <data name="Unsaved_Cancel" xml:space="preserve">
+    <value>Zrušiť</value>
+  </data>
+  <data name="Unsaved_Discard" xml:space="preserve">
+    <value>Zahodiť</value>
+  </data>
+  <data name="Unsaved_ApplyShort" xml:space="preserve">
+    <value>Použiť</value>
+  </data>
+  <data name="Unsaved_CannotApply" xml:space="preserve">
+    <value>Zmeny nemožno použiť. Skontrolujte pripojenie a hodnotu farby alebo zmeny zahoďte.</value>
+  </data>
 </root>

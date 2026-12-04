@@ -43,4 +43,5 @@
     <Color x:Key="SystemAccentColorDark1">#2F5E0B</Color>
     <Color x:Key="SystemAccentColorDark2">#254A09</Color>
     <Color x:Key="SystemAccentColorDark3">#1A3506</Color>
+    <BoxShadows x:Key="Shadow.Floating">0 6 24 0 #300F172A</BoxShadows>
 </ResourceDictionary>

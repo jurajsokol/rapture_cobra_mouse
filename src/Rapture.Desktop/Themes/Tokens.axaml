@@ -9,8 +9,6 @@
     <CornerRadius x:Key="Radius.Pill">999</CornerRadius>
     <CornerRadius x:Key="Radius.Swatch">18</CornerRadius>
     <CornerRadius x:Key="Radius.SwatchRing">22</CornerRadius>
-    <CornerRadius x:Key="Radius.Split.Primary">10,0,0,10</CornerRadius>
-    <CornerRadius x:Key="Radius.Split.Menu">0,10,10,0</CornerRadius>
     <CornerRadius x:Key="Radius.ColorSpectrum">12</CornerRadius>
     <CornerRadius x:Key="Radius.Marker">4</CornerRadius>
     <CornerRadius x:Key="Radius.NavItem">12</CornerRadius>
@@ -96,7 +94,6 @@
     <x:Double x:Key="Size.ProfileSelector">140</x:Double>
     <x:Double x:Key="Size.BatteryText">260</x:Double>
     <x:Double x:Key="Size.DpiRangeLabel">44</x:Double>
-    <x:Double x:Key="Size.SplitMenuButton">40</x:Double>
     <x:Double x:Key="Size.Shell.Max">1480</x:Double>
     <x:Double x:Key="Size.Sidebar">240</x:Double>
     <x:Double x:Key="Size.NavItemMinHeight">56</x:Double>

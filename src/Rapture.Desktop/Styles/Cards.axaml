@@ -16,14 +16,6 @@
         <Setter Property="Padding" Value="{DynamicResource Space.Bar}" />
     </Style>
 
-    <!-- Bottom action bar, pinned outside the scroll area. -->
-    <Style Selector="Border.actionBar">
-        <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
-        <Setter Property="BorderThickness" Value="{DynamicResource Thickness.DividerTop}" />
-        <Setter Property="Padding" Value="{DynamicResource Space.Bar}" />
-    </Style>
-
     <!-- Notice shown instead of a control group that the device or mode does not support. -->
     <Style Selector="Border.notice">
         <Setter Property="Background" Value="{DynamicResource Brush.Background}" />

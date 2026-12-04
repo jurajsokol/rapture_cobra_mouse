@@ -157,4 +157,6 @@
 
     <StaticResource x:Key="SystemControlFocusVisualPrimaryBrush" ResourceKey="Brush.Focus.Ring" />
     <StaticResource x:Key="SystemControlFocusVisualSecondaryBrush" ResourceKey="Brush.Transparent" />
+    <SolidColorBrush x:Key="Brush.Connection.Connected" Color="#3BC46A" />
+    <BoxShadows x:Key="Shadow.Connection">0 0 6 2 #553BC46A</BoxShadows>
 </ResourceDictionary>
