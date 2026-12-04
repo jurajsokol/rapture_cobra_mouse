@@ -562,6 +562,10 @@
                                                             Content="{loc:Tr Direction_ReapplyDpiColor}"
                                                             Command="{Binding ApplyCommand}"
                                                             IsVisible="{Binding ShowsReapplyDpiColor}" />
+                                                    <Button Theme="{StaticResource SecondaryButton}"
+                                                            Content="{loc:Tr Dpi_EditWheelColors}"
+                                                            Command="{Binding OpenPerformanceCommand}"
+                                                            IsVisible="{Binding ShowsDpiColorEditorLink}" />
                                                 </StackPanel>
                                             </Border>
                                         </StackPanel>
@@ -636,8 +640,59 @@
                                                         <Border Classes="dpiRow">
                                                             <Grid ColumnDefinitions="Auto,Auto,*,Auto"
                                                                   ColumnSpacing="{DynamicResource Space.Toolbar}">
-                                                                <Ellipse Classes="stageDot"
-                                                                         Opacity="{Binding Number, Converter={StaticResource DpiStageOpacityConverter}}" />
+                                                                <Button Name="StageWheelColorButton" Theme="{StaticResource IconButton}"
+                                                                        AutomationProperties.Name="{Binding WheelColorName}"
+                                                                        ToolTip.Tip="{Binding WheelColorName}">
+                                                                    <Ellipse Classes="dpiColorSwatch" Fill="{Binding WheelColorBrush}" />
+                                                                    <Button.Flyout>
+                                                                        <Flyout Placement="BottomEdgeAlignedLeft">
+                                                                            <StackPanel DataContext="{Binding #StageWheelColorButton.DataContext}"
+                                                                                        x:DataType="vm:DpiStageViewModel"
+                                                                                        Spacing="{DynamicResource Space.Inline}">
+                                                                                <TextBlock Classes="label" Text="{Binding WheelColorName}" />
+                                                                                <Grid ColumnDefinitions="220,Auto" ColumnSpacing="{DynamicResource Space.Toolbar}">
+                                                                                    <StackPanel Spacing="{DynamicResource Space.Inline}">
+                                                                                        <ColorSpectrum Name="StageColorSpectrum" Components="SaturationValue" Shape="Box"
+                                                                                                       Height="{DynamicResource Size.ColorSpectrum}"
+                                                                                                       Color="{Binding PickerColor, Mode=TwoWay}"
+                                                                                                       AutomationProperties.Name="{loc:Tr ColorSpectrum_AutomationName}" />
+                                                                                        <ColorSlider ColorComponent="Component1" ColorModel="Hsva" Orientation="Horizontal"
+                                                                                                     IsAlphaVisible="False"
+                                                                                                     HsvColor="{Binding #StageColorSpectrum.HsvColor, Mode=TwoWay}"
+                                                                                                     AutomationProperties.Name="{loc:Tr Hue_AutomationName}" />
+                                                                                        <TextBox Classes="hex" Classes.invalid="{Binding IsWheelColorHexInvalid}"
+                                                                                                 Text="{Binding WheelColorHex, Mode=TwoWay}"
+                                                                                                 LostFocus="OnStageColorHexLostFocus"
+                                                                                                 AutomationProperties.Name="{loc:Tr Hex_AutomationName}">
+                                                                                            <TextBox.InnerLeftContent>
+                                                                                                <TextBlock Classes="inputPrefix" Text="{loc:Tr Hex_Prefix}" />
+                                                                                            </TextBox.InnerLeftContent>
+                                                                                        </TextBox>
+                                                                                        <TextBlock Classes="note error" Text="{loc:Tr Hex_Invalid}"
+                                                                                                   IsVisible="{Binding IsWheelColorHexInvalid}" />
+                                                                                    </StackPanel>
+                                                                                    <ListBox Grid.Column="1" Classes="swatches" Theme="{StaticResource SwatchList}"
+                                                                                             ItemsSource="{Binding ColorPresets}"
+                                                                                             SelectedItem="{Binding SelectedColorPreset, Mode=TwoWay}"
+                                                                                             VerticalAlignment="Top"
+                                                                                             AutomationProperties.Name="{loc:Tr Presets_AutomationName}">
+                                                                                        <ListBox.ItemsPanel>
+                                                                                            <ItemsPanelTemplate>
+                                                                                                <UniformGrid Columns="2" ColumnSpacing="{DynamicResource Space.Tight}"
+                                                                                                             RowSpacing="{DynamicResource Space.Tight}" />
+                                                                                            </ItemsPanelTemplate>
+                                                                                        </ListBox.ItemsPanel>
+                                                                                        <ListBox.ItemTemplate>
+                                                                                            <DataTemplate x:DataType="vm:ColorPresetOption">
+                                                                                                <Border Classes="swatch" Background="{Binding Brush}" />
+                                                                                            </DataTemplate>
+                                                                                        </ListBox.ItemTemplate>
+                                                                                    </ListBox>
+                                                                                </Grid>
+                                                                            </StackPanel>
+                                                                        </Flyout>
+                                                                    </Button.Flyout>
+                                                                </Button>
                                                                 <StackPanel Grid.Column="1" Orientation="Horizontal"
                                                                             Spacing="{DynamicResource Space.Field}">
                                                                     <TextBlock Classes="stageName" Text="{Binding ShortName}" />

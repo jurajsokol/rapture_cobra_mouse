@@ -56,8 +56,8 @@ public sealed class HidCobraDeviceService : ICobraDeviceService
         settingsController.ApplyPollingRateAsync(device, profile, rateHz, cancellationToken);
 
     public Task ApplyPerformanceAsync(CobraDeviceInfo device, int profile, IReadOnlyList<int>? dpiStages, int? rateHz,
-        CancellationToken cancellationToken = default) =>
-        settingsController.ApplyPerformanceAsync(device, profile, dpiStages, rateHz, cancellationToken);
+        CancellationToken cancellationToken = default, IReadOnlyList<RgbColor>? stageColors = null) =>
+        settingsController.ApplyPerformanceAsync(device, profile, dpiStages, rateHz, cancellationToken, stageColors);
 
     public IAsyncEnumerable<CobraBatteryStatus> WatchBatteryAsync(CobraDeviceInfo device,
         CancellationToken cancellationToken = default) => battery.WatchAsync(device, cancellationToken);

@@ -38,8 +38,12 @@ public sealed class CobraLightingController(
     }
 
     public Task ApplyPerformanceAsync(CobraDeviceInfo device, int profile, IReadOnlyList<int>? dpiStages, int? rateHz,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, IReadOnlyList<RgbColor>? stageColors = null)
     {
+        if (dpiStages is null && stageColors is not null)
+        {
+            throw new ArgumentException("Wheel colors require a complete DPI stage table.", nameof(stageColors));
+        }
         if ((dpiStages is not null && !device.SupportsDpi) || (rateHz.HasValue && !device.SupportsPollingRate))
         {
             throw new NotSupportedException("Performance settings are currently available on the FA60 connection.");
@@ -48,7 +52,7 @@ public sealed class CobraLightingController(
         List<byte[]> reports = new(2);
         if (dpiStages is not null)
         {
-            reports.Add(CobraDpiProtocol.CreateReport(profile, dpiStages));
+            reports.Add(CobraDpiProtocol.CreateReport(profile, dpiStages, stageColors));
         }
         if (rateHz is int rate)
         {

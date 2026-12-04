@@ -555,4 +555,10 @@
   <data name="Unsaved_CannotApply" xml:space="preserve">
     <value>Changes cannot be applied. Check the connection and colour value, or discard the changes.</value>
   </data>
+  <data name="DpiStage_WheelColor" xml:space="preserve">
+    <value>Stage {0} wheel color, {1}</value>
+  </data>
+  <data name="Dpi_EditWheelColors" xml:space="preserve">
+    <value>Edit DPI stage colors</value>
+  </data>
 </root>

@@ -9,6 +9,59 @@ public sealed class CobraDpiTests
     private static readonly CobraDeviceInfo capturedDevice = new("test-fa60", 0xfa60, 0x1101, 134);
 
     [Test]
+    public async Task ApplyingStageThreeWheelColorOnlyChangesItsRgbBytes()
+    {
+        List<string> actions = [];
+        CobraLightingController controller = new(_ => new RecordingConnection(actions), (_, _) => Task.CompletedTask);
+        StubCobraDeviceService service = new()
+        {
+            ApplyPerformanceWithColors = (device, profile, dpi, rate, colors, token) =>
+                controller.ApplyPerformanceAsync(device, profile, dpi, rate, token, colors)
+        };
+        using MainWindowViewModel viewModel = new(service)
+        {
+            SelectedDevice = capturedDevice,
+            SelectedPage = AppPage.Performance
+        };
+        DpiStageViewModel stage = viewModel.DpiStages[2];
+        stage.WheelColorHex = "#FFB400";
+        Assert.That(viewModel.HasDpiEdits, Is.True);
+        Assert.That(actions, Is.Empty);
+
+        viewModel.SelectedProfile = viewModel.Profiles[1];
+        Assert.That(viewModel.DpiStages[2].WheelColor, Is.EqualTo(new RgbColor(0, 0, 255)));
+        viewModel.SelectedProfile = viewModel.Profiles[0];
+        Assert.That(viewModel.DpiStages[2].WheelColor, Is.EqualTo(new RgbColor(255, 180, 0)));
+
+        await viewModel.ApplyPerformanceCommand.ExecuteAsync(null);
+
+        Assert.That(actions, Has.Count.EqualTo(3));
+        Assert.That(actions[0], Is.EqualTo("0C040105"));
+        Assert.That(actions[2], Is.EqualTo("dispose"));
+        byte[] report = Convert.FromHexString(actions[1]);
+        byte[] baseline = CobraDpiProtocol.CreateReport(1, CobraDpiProtocol.DefaultStages);
+        byte[] expected = (byte[])baseline.Clone();
+        expected[31] = 0xff;
+        expected[32] = 0xb4;
+        expected[33] = 0x00;
+        Assert.That(report, Is.EqualTo(expected));
+        Assert.That(viewModel.HasDpiEdits, Is.False);
+
+        stage.WheelColorHex = "#F";
+        Assert.That(stage.IsWheelColorHexInvalid, Is.True);
+        Assert.That(viewModel.HasDpiEdits, Is.False);
+        stage.WheelColorHex = "#0000FF";
+        viewModel.ResetCommand.Execute(null);
+        Assert.That(stage.WheelColorHex, Is.EqualTo("#FFB400"));
+        Assert.That(viewModel.HasDpiEdits, Is.False);
+        Assert.That(actions, Has.Count.EqualTo(3));
+
+        viewModel.DpiStages[0].Dpi = 900;
+        await viewModel.ApplyPerformanceCommand.ExecuteAsync(null);
+        Assert.That(Convert.FromHexString(actions[4])[31..34], Is.EqualTo(expected[31..34]));
+    }
+
+    [Test]
     public async Task SendsDpiThenPollingWithOnePreparationForTheSelectedProfile()
     {
         List<string> actions = [];

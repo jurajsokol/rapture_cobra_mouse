@@ -196,15 +196,30 @@ colors. The app uses that template with stage 3 as the starting stage.
 | 8–15, 16–23 | Eight sensitivity codes per axis from the table at `0x00416cb0`. The index is DPI / 100 − 1 through 5000 DPI and DPI / 200 − 1 above it |
 | 24–49 | One-based starting stage, eight RGB indicator colors, and trailing `03` |
 
-The independent app currently sends starting stage 3 and fixed indicator colors:
-red, green, blue, magenta and cyan for the five enabled stages. DPI indicator
-colors are separate from the RGB fields in the lighting report and are not
-editable in the current UI. On 2026-12-03 the user confirmed that the wheel
+The independent app sends starting stage 3 and allows editing the five enabled
+stage colors on the Performance page. The default palette is red, green, blue,
+magenta, and cyan. DPI indicator colors are separate from the RGB fields in
+the lighting report. On 2026-12-03 the user confirmed that the wheel
 illumination changes according to the selected DPI stage, after observing that
 general lighting changes left it blue. This manually confirms the wheel's role
 as a DPI-stage indicator. The app's blue stage-3 template is consistent with the
-initial observation. Custom indicator-color writes and the complete physical
-stage/color mapping still need separate validation.
+initial observation. On 2026-12-04 a profile-1 FA60 trial changed only stage 3's
+RGB bytes at offsets 31–33 from `00 00 FF` to `FF B4 00`, then restored them.
+Windows accepted all three writes. The original video shows the wheel turn
+amber around 37 seconds and return to blue around 45 seconds. The body stayed
+blue throughout. This visually confirms that the wheel uses the uploaded
+stage-3 color. The trial produced no usable USB trace. Custom colors in the
+body's DPI effects and the complete physical stage/color mapping remain
+unverified.
+
+A follow-up on the same connection and profile sent `FF B4 00`, `80 5A 00`,
+and `40 2D 00` to stage 3 for about eight seconds each before restoring blue.
+Only offsets 31–33 differed between the DPI payloads. The wheel looked the
+same yellow through all three steps in the recording and returned to blue
+after the restore. The app's encoder preserves the full RGB bytes. This
+trial establishes no visible brightness difference for these three inputs.
+The wheel's channel thresholds, hue mapping, and behavior for other values
+remain unverified.
 
 When both performance settings change, the app sends one preparation report,
 then DPI, then polling rate, with the vendor's 400 ms delays. This is based on

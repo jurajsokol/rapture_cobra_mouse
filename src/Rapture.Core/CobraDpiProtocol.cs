@@ -22,13 +22,19 @@ public static class CobraDpiProtocol
         94, 97, 99, 101, 104, 106, 108, 111, 113, 115
     ];
 
-    public static byte[] CreateReport(int profile, IReadOnlyList<int> stages)
+    public static byte[] CreateReport(int profile, IReadOnlyList<int> stages,
+        IReadOnlyList<RgbColor>? stageColors = null)
     {
         CobraLightingSettings.ValidateProfile(profile);
         ArgumentNullException.ThrowIfNull(stages);
         if (stages.Count != DefaultStages.Count)
         {
             throw new ArgumentException("The Cobra Stealth has five DPI stages.", nameof(stages));
+        }
+        stageColors ??= DefaultStageColors;
+        if (stageColors.Count != stages.Count)
+        {
+            throw new ArgumentException("Provide one wheel color for each DPI stage.", nameof(stageColors));
         }
 
         // The vendor's Stealth profile keeps slots 6–8 disabled at 5000 DPI.
@@ -61,7 +67,7 @@ public static class CobraDpiProtocol
                 highRangeMask |= (byte)(1 << index);
             }
             report[8 + index] = report[16 + index] = sensitivityCodes[codeIndex];
-            RgbColor color = DefaultStageColors[index];
+            RgbColor color = stageColors[index];
             int colorOffset = 25 + index * 3;
             report[colorOffset] = color.Red;
             report[colorOffset + 1] = color.Green;

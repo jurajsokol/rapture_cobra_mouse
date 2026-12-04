@@ -325,6 +325,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public bool IsLightingPage => SelectedPage == AppPage.Lighting;
     public bool IsPerformancePage => SelectedPage == AppPage.Performance;
 
+    [RelayCommand]
+    private void OpenPerformance() => SelectedPage = AppPage.Performance;
+
     partial void OnSelectedPageChanged(AppPage value)
     {
         HideSavedToast();
@@ -526,11 +529,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (!dpiSelections.TryGetValue(key, out IReadOnlyList<DpiStageViewModel>? stages))
         {
             stages = CobraDpiProtocol.DefaultStages
-                .Select((dpi, index) => new DpiStageViewModel(index + 1, dpi, localizer))
+                .Select((dpi, index) => new DpiStageViewModel(index + 1, dpi, localizer, ColorPresets))
                 .ToArray();
             foreach (DpiStageViewModel stage in stages)
             {
-                stage.PropertyChanged += (_, _) => UpdateDpiEdits();
+                stage.PropertyChanged += (_, args) =>
+                {
+                    if (args.PropertyName == nameof(DpiStageViewModel.HasEdits))
+                    {
+                        UpdateDpiEdits();
+                    }
+                };
             }
             dpiSelections[key] = stages;
         }
@@ -566,6 +575,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(CanChooseColor))]
+    [NotifyPropertyChangedFor(nameof(ShowsDpiColorEditorLink))]
     [NotifyPropertyChangedFor(nameof(CanAdjustBrightness))]
     [NotifyPropertyChangedFor(nameof(CanAdjustSpeed))]
     [NotifyPropertyChangedFor(nameof(CanAdjustDirection))]
@@ -633,6 +643,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public bool ShowsColorPicker => SelectedLightingMode?.SupportsColor == true;
     public bool ShowsSpeed => SelectedLightingMode?.SupportsSpeed == true;
     public bool ShowsReapplyDpiColor => !IsLightingDirty && IsPreviewDirectionReversed &&
+        SelectedLightingMode?.Mode is CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi;
+
+    public bool ShowsDpiColorEditorLink =>
         SelectedLightingMode?.Mode is CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi;
     public string SpeedDescription => SelectedLightingMode?.SupportsSpeed == true
         ? $"{Speed} / {CobraLightingSettings.MaximumSpeed}"
@@ -1102,7 +1115,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         IReadOnlyList<DpiStageViewModel> stages = DpiStages;
-        int[]? dpiValues = sendAll || HasDpiEdits ? stages.Select(stage => stage.Dpi).ToArray() : null;
+        bool sendDpi = sendAll || HasDpiEdits;
+        int[]? dpiValues = sendDpi ? stages.Select(stage => stage.Dpi).ToArray() : null;
+        RgbColor[]? stageColors = sendDpi ? stages.Select(stage => stage.WheelColor).ToArray() : null;
         int? rateHz = sendAll ? SelectedPollingRate?.RateHz : GetPendingPollingRate(device, profile);
         Func<string> selection = () => dpiValues is null ? localizer.Format("Perf_Sel_Rate", rateHz) :
             rateHz.HasValue ? localizer.Format("Perf_Sel_Both", rateHz) : localizer["Perf_Sel_Dpi"];
@@ -1111,12 +1126,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         SetStatus(() => localizer.Format("Perf_Sending", selection(), profile.Number));
         try
         {
-            await devices.ApplyPerformanceAsync(device, profile.Number, dpiValues, rateHz, lifetime.Token);
-            if (dpiValues is not null)
+            await devices.ApplyPerformanceAsync(device, profile.Number, dpiValues, rateHz, lifetime.Token, stageColors);
+            if (dpiValues is not null && stageColors is not null)
             {
                 for (int index = 0; index < dpiValues.Length; index++)
                 {
-                    stages[index].MarkApplied(dpiValues[index]);
+                    stages[index].MarkApplied(dpiValues[index], stageColors[index]);
                 }
                 UpdateDpiEdits();
             }

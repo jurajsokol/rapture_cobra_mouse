@@ -30,7 +30,8 @@ In both DPI modes, **Cycle DPI colors** steps through the DPI palette and
 each selected color in and out. After switching DPI stages, click **Use current
 wheel color** to reapply an already saved effect. The preview approximates the timing and uses
 the default DPI palette, with stage 3 blue as the single-color sample. The FA60
-test used the existing DPI color table. Custom stage color writes remain unverified.
+body-lighting test used the existing DPI color table. How these effects respond
+to custom stage colors remains unverified.
 
 **Direction** defaults to value 1. In Wave, it travels **Left to right**. In
 Marquee mixed color, it means **Start on right**, followed by a return pass from
@@ -141,10 +142,12 @@ persistence after app exit or reconnect still require manual checks.
 
 On FA60, the **Performance** page lets you edit five DPI stages and choose a
 polling rate of 125, 250, 500, or 1000 Hz (a report every 8, 4, 2 or 1 ms). Each
-stage has its own row with a slider and a number field; a **Stage overview**
-chart compares the stages. Apply sends edited performance settings to the
-selected mouse profile. DPI edits send the full set of five stages. Changing
-only the polling rate sends only the polling rate report.
+stage has its own row with a wheel color swatch, a slider, and a number field.
+Select a swatch to edit the stage color with the spectrum, presets, or HEX
+field. The **Stage overview** chart compares the stages. Apply sends the full
+set of five DPI values and wheel colors when any stage is edited. Changing
+only the polling rate sends only the polling rate report. Reset restores the
+last applied values for that profile in the current session.
 
 The editor remembers selections per device and profile for the session. It
 starts with 800, 1200, 2000, 3200, and 5000 DPI and no polling rate selected.
@@ -152,12 +155,11 @@ The DPI sliders use 100 DPI steps through 5000, then 200 DPI steps
 through 10000. A number typed into a stage's field is applied when you press
 Enter or leave the field; it snaps to the nearest of those steps (halfway goes
 up) and is clamped to 100–10000, and text that is not a number restores the
-current value. The app cannot read back either setting. DPI writes use the vendor
-profile's indicator color and stage template, including starting stage 3.
-The wheel light indicates the selected DPI stage, manually confirmed by the
-user on 2026-12-03. It is separate from the general lighting effects; custom
-DPI indicator colors are not yet exposed in the app.
-Both commands still need hardware validation.
+current value. The app cannot read back these settings. The editor starts with
+the vendor wheel colors, and DPI writes use the vendor's stage template,
+including starting stage 3. A custom stage-3 wheel color was verified on FA60.
+The Lighting page links to this editor in both DPI effects. Custom colors in
+the body effects still need hardware validation.
 
 The FA61 connection can be discovered but Apply is disabled for it until its
 lighting traffic is validated. The first implementation also requires the

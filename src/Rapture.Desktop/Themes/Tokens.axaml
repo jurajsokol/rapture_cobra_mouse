@@ -99,7 +99,7 @@
     <x:Double x:Key="Size.NavItemMinHeight">56</x:Double>
     <x:Double x:Key="Size.NavIcon">20</x:Double>
     <x:Double x:Key="Size.CountBadge">20</x:Double>
-    <x:Double x:Key="Size.DpiDot">10</x:Double>
+    <x:Double x:Key="Size.DpiColorSwatch">20</x:Double>
     <x:Double x:Key="Size.DpiStageLabel">64</x:Double>
     <x:Double x:Key="Size.DpiInput">120</x:Double>
     <x:Double x:Key="Size.DpiChart">120</x:Double>

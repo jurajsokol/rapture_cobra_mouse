@@ -564,4 +564,10 @@
   <data name="Unsaved_CannotApply" xml:space="preserve">
     <value>Změny nelze použít. Zkontrolujte připojení a hodnotu barvy nebo změny zahoďte.</value>
   </data>
+  <data name="DpiStage_WheelColor" xml:space="preserve">
+    <value>Barva kolečka pro stupeň {0}, {1}</value>
+  </data>
+  <data name="Dpi_EditWheelColors" xml:space="preserve">
+    <value>Upravit barvy stupňů DPI</value>
+  </data>
 </root>
