@@ -239,8 +239,8 @@ public sealed class LightingPreview : Panel
             double duration = CycleMode switch
             {
                 CobraLightingMode.CycleBreathing => breathingColors.Length * recordedBreathSeconds,
-                CobraLightingMode.StaticDpi => CobraDpiProtocol.DefaultStageColors.Count * staticDpiPreviewHoldSeconds,
-                CobraLightingMode.BreathingDpi => CobraDpiProtocol.DefaultStageColors.Count * recordedBreathSeconds,
+                CobraLightingMode.StaticDpi => CobraDpiProtocol.DefaultEnabledStageCount * staticDpiPreviewHoldSeconds,
+                CobraLightingMode.BreathingDpi => CobraDpiProtocol.DefaultEnabledStageCount * recordedBreathSeconds,
                 CobraLightingMode.Wave => recordedWaveSeconds,
                 CobraLightingMode.MarqueeMixedColor => recordedMarqueeSeconds,
                 _ => recordedNeonSeconds
@@ -331,10 +331,11 @@ public sealed class LightingPreview : Panel
     {
         double progress = time / (breathes ? recordedBreathSeconds : staticDpiPreviewHoldSeconds);
         int colorIndex = (int)progress;
-        IReadOnlyList<RgbColor> palette = CobraDpiProtocol.DefaultStageColors;
         // The app cannot read the wheel color that the mouse samples when applying the effect.
-        int paletteIndex = IsDirectionReversed ? CobraDpiProtocol.DefaultStartingStage - 1 : colorIndex % palette.Count;
-        RgbColor color = palette[paletteIndex];
+        int paletteIndex = IsDirectionReversed
+            ? CobraDpiProtocol.DefaultStartingStage - 1
+            : colorIndex % CobraDpiProtocol.DefaultEnabledStageCount;
+        RgbColor color = CobraDpiProtocol.DefaultStageColors[paletteIndex];
         byte intensity = breathes ? GetBreathingIntensity(progress - colorIndex) : byte.MaxValue;
         return Color.FromArgb(intensity, color.Red, color.Green, color.Blue);
     }

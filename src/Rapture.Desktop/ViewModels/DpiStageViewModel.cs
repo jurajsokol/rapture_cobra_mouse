@@ -31,12 +31,15 @@ public sealed partial class DpiStageViewModel : ObservableObject
         this.localizer = localizer;
         ColorPresets = colorPresets ?? [];
         wheelColor = appliedWheelColor = CobraDpiProtocol.DefaultStageColors[number - 1];
+        isStageEnabled = appliedIsStageEnabled = !CanToggleEnabled;
     }
 
     public int Number { get; }
     public string Name => localizer.Format("DpiStage_Name", Number);
     public string ShortName => localizer.Format("DpiStage_ShortName", Number);
     public string InputName => localizer.Format("DpiStage_InputName", Number);
+    public string EnableName => localizer.Format("DpiStage_Enable", Number);
+    public bool CanToggleEnabled => Number > CobraDpiProtocol.DefaultEnabledStageCount;
     public string WheelColorName => localizer.Format("DpiStage_WheelColor", Number,
         SelectedColorPreset?.Name ?? WheelColor.ToString());
     public IReadOnlyList<ColorPresetOption> ColorPresets { get; }
@@ -47,6 +50,7 @@ public sealed partial class DpiStageViewModel : ObservableObject
         OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(ShortName));
         OnPropertyChanged(nameof(InputName));
+        OnPropertyChanged(nameof(EnableName));
         OnPropertyChanged(nameof(WheelColorName));
     }
 
@@ -75,9 +79,18 @@ public sealed partial class DpiStageViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasEdits))]
     private RgbColor appliedWheelColor;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasEdits))]
+    private bool isStageEnabled;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasEdits))]
+    private bool appliedIsStageEnabled;
+
     public IBrush WheelColorBrush => SelectedColorPreset?.Brush ??
         new SolidColorBrush(Color.FromRgb(WheelColor.Red, WheelColor.Green, WheelColor.Blue));
-    public bool HasEdits => Dpi != AppliedDpi || WheelColor != AppliedWheelColor;
+    public bool HasEdits => Dpi != AppliedDpi || WheelColor != AppliedWheelColor ||
+        IsStageEnabled != AppliedIsStageEnabled;
 
     public ColorPresetOption? SelectedColorPreset
     {
@@ -120,10 +133,11 @@ public sealed partial class DpiStageViewModel : ObservableObject
         DpiInput = text ?? "";
     }
 
-    public void MarkApplied(int value, RgbColor color)
+    public void MarkApplied(int value, RgbColor color, bool enabled)
     {
         AppliedDpi = value;
         AppliedWheelColor = color;
+        AppliedIsStageEnabled = enabled;
     }
 
     // Restores the last applied stage settings. Sends nothing.
@@ -131,6 +145,7 @@ public sealed partial class DpiStageViewModel : ObservableObject
     {
         Dpi = AppliedDpi;
         WheelColor = AppliedWheelColor;
+        IsStageEnabled = AppliedIsStageEnabled;
     }
 
     // The supported DPI value nearest to the given one: 100 DPI steps through 5000, then 200 DPI

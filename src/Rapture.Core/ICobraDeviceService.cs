@@ -12,5 +12,6 @@ public interface ICobraDeviceService
     Task ApplyPollingRateAsync(CobraDeviceInfo device, int profile, int rateHz,
         CancellationToken cancellationToken = default);
     Task ApplyPerformanceAsync(CobraDeviceInfo device, int profile, IReadOnlyList<int>? dpiStages, int? rateHz,
-        CancellationToken cancellationToken = default, IReadOnlyList<RgbColor>? stageColors = null);
+        CancellationToken cancellationToken = default, IReadOnlyList<RgbColor>? stageColors = null,
+        byte enabledStageMask = CobraDpiProtocol.DefaultEnabledStageMask);
 }

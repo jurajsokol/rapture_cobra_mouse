@@ -309,6 +309,9 @@
   <data name="Dpi_Heading" xml:space="preserve">
     <value>DPI stages</value>
   </data>
+  <data name="DpiStage_Enable" xml:space="preserve">
+    <value>Enable DPI stage {0}</value>
+  </data>
   <data name="Dpi_Hint" xml:space="preserve">
     <value>Values snap to 100 DPI steps, 200 above 5000</value>
   </data>

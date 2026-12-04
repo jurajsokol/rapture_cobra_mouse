@@ -312,6 +312,9 @@
   <data name="Dpi_Heading" xml:space="preserve">
     <value>Stupně DPI</value>
   </data>
+  <data name="DpiStage_Enable" xml:space="preserve">
+    <value>Povolit stupeň DPI {0}</value>
+  </data>
   <data name="Dpi_Hint" xml:space="preserve">
     <value>Hodnoty se zaokrouhlují po 100 DPI, nad 5000 po 200</value>
   </data>

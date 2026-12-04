@@ -22,7 +22,7 @@ public class ApplyAllTests
         Assert.That(log.Calls, Is.EqualTo(new[] { "lighting", "performance" }));
         Assert.That(log.Lighting[0].Color, Is.EqualTo(new RgbColor(0, 255, 0)));
         Assert.That(log.Performance[0].Profile, Is.EqualTo(1));
-        Assert.That(log.Performance[0].DpiStages, Is.EqualTo(new[] { 1000, 1200, 2000, 3200, 5000 }));
+        Assert.That(log.Performance[0].DpiStages, Is.EqualTo(new[] { 1000, 1200, 2000, 3200, 5000, 5000, 5000, 5000 }));
         Assert.That(log.Performance[0].RateHz, Is.EqualTo(1000));
         Assert.That(viewModel.HasError, Is.False);
         Assert.That(viewModel.Status, Does.Contain("#00FF00").And.Contain("1000 Hz"));

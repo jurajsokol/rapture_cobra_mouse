@@ -15,7 +15,7 @@ internal sealed class StubCobraDeviceService : ICobraDeviceService
 
     public Func<CobraDeviceInfo, int, IReadOnlyList<int>?, int?, CancellationToken, Task> ApplyPerformance { get; set; } =
         (_, _, _, _, _) => Task.CompletedTask;
-    public Func<CobraDeviceInfo, int, IReadOnlyList<int>?, int?, IReadOnlyList<RgbColor>?, CancellationToken, Task>?
+    public Func<CobraDeviceInfo, int, IReadOnlyList<int>?, int?, IReadOnlyList<RgbColor>?, byte, CancellationToken, Task>?
         ApplyPerformanceWithColors { get; set; }
 
     public Task<CobraDiscovery> DiscoverAsync(CancellationToken cancellationToken = default) =>
@@ -47,7 +47,8 @@ internal sealed class StubCobraDeviceService : ICobraDeviceService
         ApplyPerformanceAsync(device, profile, null, rateHz, cancellationToken);
 
     public Task ApplyPerformanceAsync(CobraDeviceInfo device, int profile, IReadOnlyList<int>? dpiStages, int? rateHz,
-        CancellationToken cancellationToken = default, IReadOnlyList<RgbColor>? stageColors = null) =>
-        ApplyPerformanceWithColors?.Invoke(device, profile, dpiStages, rateHz, stageColors, cancellationToken) ??
+        CancellationToken cancellationToken = default, IReadOnlyList<RgbColor>? stageColors = null,
+        byte enabledStageMask = CobraDpiProtocol.DefaultEnabledStageMask) =>
+        ApplyPerformanceWithColors?.Invoke(device, profile, dpiStages, rateHz, stageColors, enabledStageMask, cancellationToken) ??
         ApplyPerformance(device, profile, dpiStages, rateHz, cancellationToken);
 }

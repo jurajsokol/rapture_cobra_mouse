@@ -143,7 +143,8 @@ public class ChangeTrackingTests
 
         viewModel.DpiStages[3].Dpi = 3400;
 
-        Assert.That(viewModel.DpiStages.Select(stage => stage.HasEdits), Is.EqualTo(new[] { false, false, false, true, false }));
+        Assert.That(viewModel.DpiStages.Select(stage => stage.HasEdits),
+            Is.EqualTo(new[] { false, false, false, true, false, false, false, false }));
         Assert.That(viewModel.SelectedDpiStage, Is.SameAs(viewModel.DpiStages[0]));
     }
 }

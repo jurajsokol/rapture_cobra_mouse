@@ -675,7 +675,13 @@
                                                                 </Button>
                                                                 <StackPanel Grid.Column="1" Orientation="Horizontal"
                                                                             Spacing="{DynamicResource Space.Field}">
-                                                                    <TextBlock Classes="stageName" Text="{Binding ShortName}" />
+                                                                    <TextBlock Classes="stageName" Text="{Binding ShortName}"
+                                                                               IsVisible="{Binding !CanToggleEnabled}" />
+                                                                    <CheckBox Content="{Binding ShortName}"
+                                                                              IsVisible="{Binding CanToggleEnabled}"
+                                                                              IsChecked="{Binding IsStageEnabled, Mode=TwoWay}"
+                                                                              AutomationProperties.Name="{Binding EnableName}"
+                                                                              ToolTip.Tip="{Binding EnableName}" />
                                                                     <Ellipse Classes="editMarker" IsVisible="{Binding HasEdits}"
                                                                              ToolTip.Tip="{loc:Tr DpiStage_Edited}" />
                                                                 </StackPanel>
@@ -704,7 +710,7 @@
 
                                             <StackPanel Spacing="{DynamicResource Space.Inline}">
                                                 <TextBlock Classes="label" Text="{loc:Tr Dpi_Overview}" />
-                                                <ItemsControl ItemsSource="{Binding DpiStages}"
+                                                <ItemsControl ItemsSource="{Binding EnabledDpiStages}"
                                                               Height="{DynamicResource Size.DpiChart}">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate>
@@ -713,7 +719,8 @@
                                                     </ItemsControl.ItemsPanel>
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate x:DataType="vm:DpiStageViewModel">
-                                                            <StackPanel Spacing="{DynamicResource Space.Field}" VerticalAlignment="Bottom">
+                                                            <StackPanel Spacing="{DynamicResource Space.Field}" VerticalAlignment="Bottom"
+                                                                        ToolTip.Tip="{Binding Name}">
                                                                 <TextBlock Classes="dpiBarValue" Text="{Binding Dpi}" />
                                                                 <Border Classes="dpiBar"
                                                                         Opacity="{Binding Number, Converter={StaticResource DpiStageOpacityConverter}}">

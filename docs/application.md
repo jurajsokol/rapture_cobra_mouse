@@ -139,17 +139,20 @@ The five-profile range and profile bytes come from static vendor
 analysis; existing USB captures cover only profile 1. Active-profile behavior and
 persistence after app exit or reconnect still require manual checks.
 
-On FA60, the **Performance** page lets you edit five DPI stages and choose a
+On FA60, the **Performance** page lets you edit eight DPI stages and choose a
 polling rate of 125, 250, 500, or 1000 Hz (a report every 8, 4, 2 or 1 ms). Each
 stage has its own row with a wheel color swatch, a slider, and a number field.
 Select a swatch to choose Off, Red, Green, Blue, Yellow, Magenta, Cyan, or
-White for the wheel. The **Stage overview** chart compares the stages. Apply
-sends the full set of five DPI values and wheel colors when any stage is edited. Changing
+White for the wheel. Use the checkboxes beside stages 6–8 to include them in
+the DPI cycle. The **Stage overview** chart compares enabled stages. Apply
+sends all eight DPI values and wheel colors and the enable mask when any
+stage is edited. Changing
 only the polling rate sends only the polling rate report. Reset restores the
 last applied values for that profile in the current session.
 
 The editor remembers selections per device and profile for the session. It
-starts with 800, 1200, 2000, 3200, and 5000 DPI and no polling rate selected.
+starts with 800, 1200, 2000, 3200, and 5000 DPI for the first five stages,
+5000 DPI for each disabled extra stage, and no polling rate selected.
 The DPI sliders use 100 DPI steps through 5000, then 200 DPI steps
 through 10000. A number typed into a stage's field is applied when you press
 Enter or leave the field; it snaps to the nearest of those steps (halfway goes
@@ -157,6 +160,8 @@ up) and is clamped to 100–10000, and text that is not a number restores the
 current value. The app cannot read back these settings. The editor starts with
 the vendor wheel colors, and DPI writes use the vendor's stage template,
 including starting stage 3. A custom stage-3 wheel color was verified on FA60.
+Stages 6–8 have been verified in the app and report encoding. Physical
+cycling through them still needs a hardware test.
 The Lighting page links to this editor in both DPI effects. Custom colors in
 the body effects still need hardware validation.
 

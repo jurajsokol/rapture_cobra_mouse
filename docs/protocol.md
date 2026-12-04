@@ -195,14 +195,21 @@ colors. The app uses that template with stage 3 as the starting stage.
 
 | Bytes | Contents |
 | --- | --- |
-| 0–5 | `04 32`, one-based profile number, two template bytes (`08 08`), and the enabled-stage mask (`1F`) |
+| 0–5 | `04 32`, one-based profile number, two template bytes (`08 08`), and the enabled-stage mask (`1F` by default, `FF` with all eight enabled) |
 | 6–7 | Identical high-range masks. A bit is set for a stage above 5000 DPI |
 | 8–15, 16–23 | Eight sensitivity codes per axis from the table at `0x00416cb0`. The index is DPI / 100 − 1 through 5000 DPI and DPI / 200 − 1 above it |
 | 24–49 | One-based starting stage, eight RGB indicator colors, and trailing `03` |
 
-The independent app sends starting stage 3 and allows editing the five enabled
-stage colors on the Performance page. The default palette is red, green, blue,
-magenta, and cyan. DPI indicator colors are separate from the RGB fields in
+The installed `wirelessdpipage.xml` hides the `ver_dpi_6` through `ver_dpi_8`
+rows. The builder still reads the eight flags at profile offsets `+0x904`
+through `+0x920` and sets bits 0–7 when their values equal 1. Bits `20`, `40`,
+and `80` (hex) enable stages 6–8 independently. Each slot carries a sensitivity
+code for both axes and its RGB color even when disabled.
+
+The independent app sends starting stage 3 and exposes all eight values and
+colors on the Performance page, with checkboxes for stages 6–8. The first
+five default colors are red, green, blue, magenta, and cyan. DPI indicator
+colors are separate from the RGB fields in
 the lighting report. On 2026-12-03 the user confirmed that the wheel
 illumination changes according to the selected DPI stage, after observing that
 general lighting changes left it blue. This manually confirms the wheel's role
@@ -238,9 +245,15 @@ hues are consistent with one on/off decision per channel (`00` off, any
 nonzero value on). Cyan at low channel values and independent brightness
 response have yet to be verified.
 
-When both performance settings change, the app sends one preparation report,
-then DPI, then polling rate, with the vendor's 400 ms delays. This is based on
-the vendor application and has yet to be verified on a physical mouse.
+The vendor worker may send only DPI after the shared `0C 04 <profile> 05`
+preparation report and a 400 ms delay. Its DPI builder sleeps another
+400 ms after a successful send. When both performance settings change, the
+app sends one preparation report, then DPI, then polling rate, with those
+delays. The USB capture verifies the preparation report for lighting, and the
+local stage-3 trial log records the corresponding DPI writes. The eight-stage
+encoding and Apply sequence are covered by offline tests. Physical cycling
+through stages 6–8 and the combined DPI and polling sequence still need
+hardware verification.
 
 ### Macros
 

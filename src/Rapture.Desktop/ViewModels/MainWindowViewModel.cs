@@ -374,7 +374,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 return localizer["Nav_PerformanceUnsupported"];
             }
 
-            string stages = localizer.FormatCount("Nav_DpiStages", DpiStages.Count, DpiStages.Count);
+            int enabledCount = EnabledDpiStages.Count;
+            string stages = localizer.FormatCount("Nav_DpiStages", enabledCount, enabledCount);
             return SelectedPollingRate is { } rate ? $"{stages} · {rate.Name}" : stages;
         }
     }
@@ -460,6 +461,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(SendAllPerformanceCommand))]
     private IReadOnlyList<DpiStageViewModel> dpiStages = [];
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PerformancePageSummary))]
+    private IReadOnlyList<DpiStageViewModel> enabledDpiStages = [];
+
     // The highest DPI among the stages; the stage overview scales its bars to it.
     [ObservableProperty]
     private int highestStageDpi;
@@ -525,6 +530,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     partial void OnDpiStagesChanged(IReadOnlyList<DpiStageViewModel> value)
     {
         SelectedDpiStage = value.FirstOrDefault();
+        UpdateEnabledDpiStages();
     }
 
     private void LoadPerformanceSelection()
@@ -547,6 +553,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 stage.PropertyChanged += (_, args) =>
                 {
+                    if (!ReferenceEquals(DpiStages, stages))
+                    {
+                        return;
+                    }
+                    if (args.PropertyName == nameof(DpiStageViewModel.IsStageEnabled))
+                    {
+                        UpdateEnabledDpiStages();
+                    }
                     if (args.PropertyName == nameof(DpiStageViewModel.HasEdits))
                     {
                         UpdateDpiEdits();
@@ -563,9 +577,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private void UpdateDpiEdits()
     {
         HasDpiEdits = DpiStages.Any(stage => stage.HasEdits);
-        HighestStageDpi = DpiStages.Count > 0 ? DpiStages.Max(stage => stage.Dpi) : 0;
+        HighestStageDpi = EnabledDpiStages.Count > 0 ? EnabledDpiStages.Max(stage => stage.Dpi) : 0;
         RefreshUnsavedState();
     }
+
+    private void UpdateEnabledDpiStages() =>
+        EnabledDpiStages = DpiStages.Where(stage => stage.IsStageEnabled).ToArray();
 
     // ---------------------------------------------------------------- Lighting
 
@@ -1106,7 +1123,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private bool CanSendAllPerformance() => CanEditPerformance && DpiStages.Count > 0;
 
-    // Force re-send: all five DPI stages and the selected polling rate (if one is chosen), even when
+    // Force re-send: the full DPI table and the selected polling rate (if one is chosen), even when
     // unchanged, for example after reconnecting the mouse.
     [RelayCommand(CanExecute = nameof(CanSendAllPerformance))]
     private Task SendAllPerformanceAsync() => SendPerformanceAsync(sendAll: true);
@@ -1123,6 +1140,18 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         bool sendDpi = sendAll || HasDpiEdits;
         int[]? dpiValues = sendDpi ? stages.Select(stage => stage.Dpi).ToArray() : null;
         RgbColor[]? stageColors = sendDpi ? stages.Select(stage => stage.WheelColor).ToArray() : null;
+        byte enabledStageMask = CobraDpiProtocol.DefaultEnabledStageMask;
+        if (sendDpi)
+        {
+            enabledStageMask = 0;
+            foreach (DpiStageViewModel stage in stages)
+            {
+                if (stage.IsStageEnabled)
+                {
+                    enabledStageMask |= (byte)(1 << (stage.Number - 1));
+                }
+            }
+        }
         int? rateHz = sendAll ? SelectedPollingRate?.RateHz : GetPendingPollingRate(device, profile);
         Func<string> selection = () => dpiValues is null ? localizer.Format("Perf_Sel_Rate", rateHz) :
             rateHz.HasValue ? localizer.Format("Perf_Sel_Both", rateHz) : localizer["Perf_Sel_Dpi"];
@@ -1131,12 +1160,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         SetStatus(() => localizer.Format("Perf_Sending", selection(), profile.Number));
         try
         {
-            await devices.ApplyPerformanceAsync(device, profile.Number, dpiValues, rateHz, lifetime.Token, stageColors);
+            await devices.ApplyPerformanceAsync(device, profile.Number, dpiValues, rateHz, lifetime.Token, stageColors,
+                enabledStageMask);
             if (dpiValues is not null && stageColors is not null)
             {
                 for (int index = 0; index < dpiValues.Length; index++)
                 {
-                    stages[index].MarkApplied(dpiValues[index], stageColors[index]);
+                    stages[index].MarkApplied(dpiValues[index], stageColors[index],
+                        (enabledStageMask & (1 << index)) != 0);
                 }
                 UpdateDpiEdits();
             }

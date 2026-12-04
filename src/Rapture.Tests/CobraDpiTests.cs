@@ -15,8 +15,8 @@ public sealed class CobraDpiTests
         CobraLightingController controller = new(_ => new RecordingConnection(actions), (_, _) => Task.CompletedTask);
         StubCobraDeviceService service = new()
         {
-            ApplyPerformanceWithColors = (device, profile, dpi, rate, colors, token) =>
-                controller.ApplyPerformanceAsync(device, profile, dpi, rate, token, colors)
+            ApplyPerformanceWithColors = (device, profile, dpi, rate, colors, mask, token) =>
+                controller.ApplyPerformanceAsync(device, profile, dpi, rate, token, colors, mask)
         };
         using MainWindowViewModel viewModel = new(service)
         {
@@ -61,6 +61,70 @@ public sealed class CobraDpiTests
         viewModel.DpiStages[0].Dpi = 900;
         await viewModel.ApplyPerformanceCommand.ExecuteAsync(null);
         Assert.That(Convert.FromHexString(actions[4])[31..34], Is.EqualTo(expected[31..34]));
+    }
+
+    [Test]
+    public async Task ExtraStagesUseIndependentEnableBitsAndKeepTheAppliedTable()
+    {
+        List<string> actions = [];
+        CobraLightingController controller = new(_ => new RecordingConnection(actions), (_, _) => Task.CompletedTask);
+        StubCobraDeviceService service = new()
+        {
+            ApplyPerformanceWithColors = (device, profile, dpi, rate, colors, mask, token) =>
+                controller.ApplyPerformanceAsync(device, profile, dpi, rate, token, colors, mask)
+        };
+        using MainWindowViewModel viewModel = new(service)
+        {
+            SelectedDevice = capturedDevice,
+            SelectedPage = AppPage.Performance
+        };
+        viewModel.SelectedProfile = viewModel.Profiles[1];
+        IReadOnlyList<DpiStageViewModel> stages = viewModel.DpiStages;
+        Assert.That(stages, Has.Count.EqualTo(8));
+        Assert.That(viewModel.EnabledDpiStages.Select(stage => stage.Number), Is.EqualTo(new[] { 1, 2, 3, 4, 5 }));
+        stages[0].Dpi = 900;
+        stages[1].WheelColor = new RgbColor(255, 255, 0);
+        stages[5].Dpi = 5200;
+        stages[6].Dpi = 4900;
+        stages[7].Dpi = 10000;
+        stages[7].WheelColor = new RgbColor(0, 255, 255);
+        await viewModel.ApplyPageCommand.ExecuteAsync(null);
+
+        Assert.That(actions[0], Is.EqualTo("0C040205"));
+        byte[] expected = Convert.FromHexString(
+            "04320208081FA0A0" + "141B2E49733B7173" + "141B2E49733B7173" +
+            "03" + "FF0000FFFF000000FFFF00FF00FFFFFF00FFFF800000FFFF" + "03");
+        Assert.That(Convert.FromHexString(actions[1]), Is.EqualTo(expected));
+
+        byte[] enableBits = [0x20, 0x40, 0x80];
+        for (int index = 0; index < enableBits.Length; index++)
+        {
+            actions.Clear();
+            stages[5 + index].IsStageEnabled = true;
+            Assert.That(actions, Is.Empty);
+            Assert.That(viewModel.HasDpiEdits, Is.True);
+            Assert.That(viewModel.EnabledDpiStages, Has.Count.EqualTo(6 + index));
+
+            await viewModel.ApplyPageCommand.ExecuteAsync(null);
+
+            expected[5] |= enableBits[index];
+            Assert.That(actions, Is.EqualTo(new[] { "0C040205", Convert.ToHexString(expected), "dispose" }));
+            Assert.That(viewModel.HasDpiEdits, Is.False);
+        }
+
+        stages[6].IsStageEnabled = false;
+        viewModel.ResetCommand.Execute(null);
+        Assert.That(stages[6].IsStageEnabled, Is.True);
+        viewModel.SelectedProfile = viewModel.Profiles[0];
+        Assert.That(viewModel.EnabledDpiStages, Has.Count.EqualTo(5));
+        viewModel.SelectedProfile = viewModel.Profiles[1];
+        Assert.That(viewModel.EnabledDpiStages, Has.Count.EqualTo(8));
+
+        actions.Clear();
+        stages[6].IsStageEnabled = false;
+        await viewModel.ApplyPageCommand.ExecuteAsync(null);
+        expected[5] = 0xbf;
+        Assert.That(actions, Is.EqualTo(new[] { "0C040205", Convert.ToHexString(expected), "dispose" }));
     }
 
     [Test]
@@ -120,10 +184,10 @@ public sealed class CobraDpiTests
 
         await viewModel.ApplyPerformanceCommand.ExecuteAsync(null);
 
-        Assert.That(sent[0], Is.EqualTo((1, new[] { 900, 1200, 2000, 3200, 5000 }, (int?)250)));
+        Assert.That(sent[0], Is.EqualTo((1, new[] { 900, 1200, 2000, 3200, 5000, 5000, 5000, 5000 }, (int?)250)));
         Assert.That(viewModel.ApplyPerformanceCommand.CanExecute(null), Is.False);
         viewModel.DpiStages[0].Dpi = 1000;
         await viewModel.ApplyPerformanceCommand.ExecuteAsync(null);
-        Assert.That(sent[1], Is.EqualTo((1, new[] { 1000, 1200, 2000, 3200, 5000 }, (int?)null)));
+        Assert.That(sent[1], Is.EqualTo((1, new[] { 1000, 1200, 2000, 3200, 5000, 5000, 5000, 5000 }, (int?)null)));
     }
 }

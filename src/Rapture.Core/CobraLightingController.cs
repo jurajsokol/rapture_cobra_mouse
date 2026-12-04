@@ -38,11 +38,12 @@ public sealed class CobraLightingController(
     }
 
     public Task ApplyPerformanceAsync(CobraDeviceInfo device, int profile, IReadOnlyList<int>? dpiStages, int? rateHz,
-        CancellationToken cancellationToken = default, IReadOnlyList<RgbColor>? stageColors = null)
+        CancellationToken cancellationToken = default, IReadOnlyList<RgbColor>? stageColors = null,
+        byte enabledStageMask = CobraDpiProtocol.DefaultEnabledStageMask)
     {
-        if (dpiStages is null && stageColors is not null)
+        if (dpiStages is null && (stageColors is not null || enabledStageMask != CobraDpiProtocol.DefaultEnabledStageMask))
         {
-            throw new ArgumentException("Wheel colors require a complete DPI stage table.", nameof(stageColors));
+            throw new ArgumentException("Stage colors and enable flags require DPI values.", nameof(dpiStages));
         }
         if ((dpiStages is not null && !device.SupportsDpi) || (rateHz.HasValue && !device.SupportsPollingRate))
         {
@@ -52,7 +53,7 @@ public sealed class CobraLightingController(
         List<byte[]> reports = new(2);
         if (dpiStages is not null)
         {
-            reports.Add(CobraDpiProtocol.CreateReport(profile, dpiStages, stageColors));
+            reports.Add(CobraDpiProtocol.CreateReport(profile, dpiStages, stageColors, enabledStageMask));
         }
         if (rateHz is int rate)
         {
