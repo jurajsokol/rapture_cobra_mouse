@@ -93,6 +93,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             new(1, GetDirectionName(1))
         ]);
 
+        PollingRates = CobraPollingRateProtocol.Rates
+            .Select(rate => new PollingRateOption(rate, GetPollingRateDescription(rate)))
+            .ToArray();
+
         // The language names are not translated; each language is shown in its own language.
         Languages = Array.AsReadOnly<LanguageOption>(
         [
@@ -112,6 +116,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         // The app has already applied the saved language before it creates this view model.
         string? savedLanguage = SupportedLanguages.IsSupported(appSettings.Language) ? appSettings.Language : null;
         selectedLanguage = Languages.Single(language => language.Code == savedLanguage);
+        selectedPage = Enum.IsDefined(appSettings.Page) ? appSettings.Page : AppPage.Lighting;
 #pragma warning restore MVVMTK0034
 
         SetStatus(() => localizer["Status_Initial"]);
@@ -167,6 +172,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             preset.Name = localizer[preset.ResourceKey];
         }
+        foreach (PollingRateOption rate in PollingRates)
+        {
+            rate.Description = GetPollingRateDescription(rate.RateHz);
+        }
         Languages[0].Name = localizer["Language_System"];
         foreach (IReadOnlyList<DpiStageViewModel> stages in dpiSelections.Values)
         {
@@ -197,9 +206,19 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(BatteryDescription));
         OnPropertyChanged(nameof(BatteryShortText));
         OnPropertyChanged(nameof(ApplyAllLabel));
+        OnPropertyChanged(nameof(LightingPageSummary));
+        OnPropertyChanged(nameof(PerformancePageSummary));
+        OnPropertyChanged(nameof(LightingPendingText));
+        OnPropertyChanged(nameof(PerformancePendingText));
+        OnPropertyChanged(nameof(ApplyLightingLabel));
+        OnPropertyChanged(nameof(ApplyPerformanceLabel));
     }
 
     private string GetProfileName(int number) => localizer.Format("Profile_Name", number);
+
+    // For example "Reports every 8 ms · fewest reports". The interval follows from the rate.
+    private string GetPollingRateDescription(int rateHz) =>
+        localizer.Format($"Polling_Description_{rateHz}", 1000 / rateHz);
 
     private string GetDirectionName(int value)
     {
@@ -273,6 +292,86 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         IsDarkTheme = !IsDarkTheme;
     }
 
+    // ---------------------------------------------------------------- Pages
+
+    // The sidebar page shown in the main area. Switching pages only changes the UI; it sends nothing.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedPageIndex))]
+    [NotifyPropertyChangedFor(nameof(IsLightingPage))]
+    [NotifyPropertyChangedFor(nameof(IsPerformancePage))]
+    [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
+    private AppPage selectedPage;
+
+    // The sidebar list's selected index. Indexes that are not pages are ignored.
+    public int SelectedPageIndex
+    {
+        get => (int)SelectedPage;
+        set
+        {
+            if (Enum.IsDefined((AppPage)value))
+            {
+                SelectedPage = (AppPage)value;
+            }
+        }
+    }
+
+    public bool IsLightingPage => SelectedPage == AppPage.Lighting;
+    public bool IsPerformancePage => SelectedPage == AppPage.Performance;
+
+    partial void OnSelectedPageChanged(AppPage value)
+    {
+        AppSettings updated = appSettings with { Page = value };
+        if (updated != appSettings)
+        {
+            appSettings = updated;
+            settingsStore.Save(updated);
+        }
+    }
+
+    // Sidebar summary, for example "Breathing · #FFB400".
+    public string LightingPageSummary => SelectedLightingMode switch
+    {
+        null => localizer["Summary_ChooseMode"],
+        { SupportsColor: true } mode => $"{mode.Name} · {HexColor}",
+        { } mode => mode.Name
+    };
+
+    // Sidebar summary, for example "5 stages · 1000 Hz".
+    public string PerformancePageSummary
+    {
+        get
+        {
+            if (SelectedDevice is null)
+            {
+                return localizer["Device_NoneSelected"];
+            }
+            if (DpiStages.Count == 0)
+            {
+                return localizer["Nav_PerformanceUnsupported"];
+            }
+
+            string stages = localizer.FormatCount("Nav_DpiStages", DpiStages.Count, DpiStages.Count);
+            return SelectedPollingRate is { } rate ? $"{stages} · {rate.Name}" : stages;
+        }
+    }
+
+    // Unapplied changes per page; together they make up PendingChangeCount.
+    public int LightingPendingCount => HasPendingLighting ? 1 : 0;
+    public int PerformancePendingCount => (HasDpiEdits ? 1 : 0) + (HasPendingPollingRate ? 1 : 0);
+    public bool HasLightingPending => LightingPendingCount > 0;
+    public bool HasPerformancePending => PerformancePendingCount > 0;
+    public string LightingPendingText => localizer.FormatCount("PendingChanges", LightingPendingCount, LightingPendingCount);
+    public string PerformancePendingText =>
+        localizer.FormatCount("PendingChanges", PerformancePendingCount, PerformancePendingCount);
+
+    // Primary button of the lighting page (ApplyCommand sends the complete lighting report).
+    public string ApplyLightingLabel => localizer.Format("ApplyLighting_Label", SelectedProfile?.Number.ToString() ?? "");
+
+    // Primary button of the performance page (ApplyPerformanceCommand sends only changed settings).
+    public string ApplyPerformanceLabel => HasPerformancePending
+        ? localizer.Format("ApplyPerformance_Label", SelectedProfile?.Number.ToString() ?? "")
+        : localizer["ApplyPerformance_NoChanges"];
+
     // ---------------------------------------------------------------- Profile
 
     [ObservableProperty]
@@ -283,6 +382,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(LightingDescription))]
     [NotifyPropertyChangedFor(nameof(CanEditPerformance))]
     [NotifyPropertyChangedFor(nameof(ApplyAllLabel))]
+    [NotifyPropertyChangedFor(nameof(ApplyLightingLabel))]
+    [NotifyPropertyChangedFor(nameof(ApplyPerformanceLabel))]
     private MouseProfileOption? selectedProfile;
 
     partial void OnSelectedProfileChanging(MouseProfileOption? value)
@@ -316,18 +417,23 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     // ---------------------------------------------------------------- Performance
 
-    public IReadOnlyList<PollingRateOption> PollingRates { get; } =
-        CobraPollingRateProtocol.Rates.Select(rate => new PollingRateOption(rate)).ToArray();
+    public IReadOnlyList<PollingRateOption> PollingRates { get; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyPerformanceCommand))]
+    [NotifyPropertyChangedFor(nameof(PerformancePageSummary))]
     private PollingRateOption? selectedPollingRate;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDpiStages))]
     [NotifyPropertyChangedFor(nameof(IsPerformanceUnavailable))]
+    [NotifyPropertyChangedFor(nameof(PerformancePageSummary))]
     [NotifyCanExecuteChangedFor(nameof(SendAllPerformanceCommand))]
     private IReadOnlyList<DpiStageViewModel> dpiStages = [];
+
+    // The highest DPI among the stages; the stage overview scales its bars to it.
+    [ObservableProperty]
+    private int highestStageDpi;
 
     // The stage the DPI slider edits.
     [ObservableProperty]
@@ -340,6 +446,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(PendingChangeCount))]
     [NotifyPropertyChangedFor(nameof(HasPendingChanges))]
     [NotifyPropertyChangedFor(nameof(ApplyAllLabel))]
+    [NotifyPropertyChangedFor(nameof(PerformancePendingCount))]
+    [NotifyPropertyChangedFor(nameof(HasPerformancePending))]
+    [NotifyPropertyChangedFor(nameof(PerformancePendingText))]
+    [NotifyPropertyChangedFor(nameof(ApplyPerformanceLabel))]
     private bool hasDpiEdits;
 
     // True when the selected polling rate differs from the last one applied to this device and profile.
@@ -350,6 +460,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(PendingChangeCount))]
     [NotifyPropertyChangedFor(nameof(HasPendingChanges))]
     [NotifyPropertyChangedFor(nameof(ApplyAllLabel))]
+    [NotifyPropertyChangedFor(nameof(PerformancePendingCount))]
+    [NotifyPropertyChangedFor(nameof(HasPerformancePending))]
+    [NotifyPropertyChangedFor(nameof(PerformancePendingText))]
+    [NotifyPropertyChangedFor(nameof(ApplyPerformanceLabel))]
     private bool hasPendingPollingRate;
 
     public bool CanEditPerformance =>
@@ -411,7 +525,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         SelectedPollingRate = pollingRateSelections.GetValueOrDefault(key);
     }
 
-    private void UpdateDpiEdits() => HasDpiEdits = DpiStages.Any(stage => stage.HasEdits);
+    private void UpdateDpiEdits()
+    {
+        HasDpiEdits = DpiStages.Any(stage => stage.HasEdits);
+        HighestStageDpi = DpiStages.Count > 0 ? DpiStages.Max(stage => stage.Dpi) : 0;
+    }
 
     // ---------------------------------------------------------------- Lighting
 
@@ -445,6 +563,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(ShowsUnlitPreview))]
     [NotifyPropertyChangedFor(nameof(IsPreviewPulsing))]
     [NotifyPropertyChangedFor(nameof(PreviewCycleMode))]
+    [NotifyPropertyChangedFor(nameof(LightingPageSummary))]
     private LightingModeOption? selectedLightingMode;
 
     partial void OnSelectedLightingModeChanged(LightingModeOption? value)
@@ -522,6 +641,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(MousePreviewBrush))]
     [NotifyPropertyChangedFor(nameof(SelectedColorPreset))]
     [NotifyPropertyChangedFor(nameof(LightingSummary))]
+    [NotifyPropertyChangedFor(nameof(LightingPageSummary))]
     private Color selectedColor = Color.FromRgb(255, 180, 0);
 
     public string HexColor => $"#{SelectedColor.R:X2}{SelectedColor.G:X2}{SelectedColor.B:X2}";
@@ -648,6 +768,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(SelectedDeviceName))]
     [NotifyPropertyChangedFor(nameof(SelectedDeviceId))]
     [NotifyPropertyChangedFor(nameof(SupportsLighting))]
+    [NotifyPropertyChangedFor(nameof(PerformancePageSummary))]
     private CobraDeviceInfo? selectedDevice;
 
     public string SelectedDeviceName =>
@@ -794,6 +915,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(PendingChangeCount))]
     [NotifyPropertyChangedFor(nameof(HasPendingChanges))]
     [NotifyPropertyChangedFor(nameof(ApplyAllLabel))]
+    [NotifyPropertyChangedFor(nameof(LightingPendingCount))]
+    [NotifyPropertyChangedFor(nameof(HasLightingPending))]
+    [NotifyPropertyChangedFor(nameof(LightingPendingText))]
     private bool hasPendingLighting;
 
     // Number of reports Apply will send: lighting, DPI stages and polling rate count once each.
@@ -1064,10 +1188,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
-    private bool CanReset() => !IsBusy && (IsLightingDirty || HasDpiEdits || HasPendingPollingRate);
+    private bool CanReset() => !IsBusy && (IsPerformancePage
+        ? HasDpiEdits || HasPendingPollingRate
+        : IsLightingDirty);
 
-    // Restores the current profile's editor to its last applied values (or the sample defaults
-    // before the first Apply). Sends nothing.
+    // Restores the selected page's settings for the current profile to their last applied values (or
+    // the sample and factory values before the first Apply). The other page is left alone. Sends nothing.
     [RelayCommand(CanExecute = nameof(CanReset))]
     private void Reset()
     {
@@ -1076,21 +1202,30 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
-        LoadLightingSelection(GetLightingBaseline(profile.Number));
-        foreach (DpiStageViewModel stage in DpiStages)
+        string statusKey;
+        if (IsPerformancePage)
         {
-            stage.Reset();
+            foreach (DpiStageViewModel stage in DpiStages)
+            {
+                stage.Reset();
+            }
+            if (SelectedDevice is { SupportsDpi: true } device)
+            {
+                int? appliedRate = appliedPollingRates.TryGetValue((device.DevicePath, profile.Number), out int rate)
+                    ? rate
+                    : null;
+                SelectedPollingRate = PollingRates.FirstOrDefault(option => option.RateHz == appliedRate);
+            }
+            statusKey = "Status_ResetPerformance";
         }
-        if (SelectedDevice is { SupportsDpi: true } device)
+        else
         {
-            int? appliedRate = appliedPollingRates.TryGetValue((device.DevicePath, profile.Number), out int rate)
-                ? rate
-                : null;
-            SelectedPollingRate = PollingRates.FirstOrDefault(option => option.RateHz == appliedRate);
+            LoadLightingSelection(GetLightingBaseline(profile.Number));
+            statusKey = "Status_ResetLighting";
         }
         UpdateChangeState();
         HasError = false;
-        SetStatus(() => localizer.Format("Status_Reset", profile.Number));
+        SetStatus(() => localizer.Format(statusKey, profile.Number));
     }
 
     [RelayCommand]

@@ -51,17 +51,14 @@
   <data name="Busy_AutomationName" xml:space="preserve">
     <value>Pracuji</value>
   </data>
-  <data name="Note_SampleValues" xml:space="preserve">
-    <value>Nastavení se z myši nečtou — dokud je neodešlete, vidíte pouze ukázkové hodnoty.</value>
-  </data>
   <data name="Reset_Content" xml:space="preserve">
     <value>Vrátit zpět</value>
   </data>
   <data name="Reset_Tooltip" xml:space="preserve">
-    <value>Obnoví naposledy použité hodnoty tohoto profilu. Nic neodesílá.</value>
+    <value>Obnoví nastavení této stránky na naposledy použité hodnoty profilu. Nic neodesílá.</value>
   </data>
   <data name="ApplyMenu_Tooltip" xml:space="preserve">
-    <value>Odeslat znovu všechna nastavení, i když se nezměnila</value>
+    <value>Použít všechny změny nebo znovu odeslat nastavení, i když se nezměnila</value>
   </data>
   <data name="ApplyMenu_AutomationName" xml:space="preserve">
     <value>Další možnosti použití</value>
@@ -261,9 +258,6 @@
   <data name="Speed_NoAnimation" xml:space="preserve">
     <value>V tomto režimu bez animace</value>
   </data>
-  <data name="Lighting_SampleNote" xml:space="preserve">
-    <value>Výběr začíná ukázkovou barvou. Aktuální nastavení myši se nečtou automaticky.</value>
-  </data>
   <data name="LightingDesc_ChooseProfile" xml:space="preserve">
     <value>Vyberte cílový profil.</value>
   </data>
@@ -286,7 +280,7 @@
     <value>Stupně DPI</value>
   </data>
   <data name="Dpi_Hint" xml:space="preserve">
-    <value>Vyberte stupeň a přetažením nastavte jeho DPI</value>
+    <value>Hodnoty se zaokrouhlují po 100 DPI, nad 5000 po 200</value>
   </data>
   <data name="DpiStage_Name" xml:space="preserve">
     <value>Stupeň DPI {0}</value>
@@ -296,12 +290,6 @@
   </data>
   <data name="DpiStage_Edited" xml:space="preserve">
     <value>Upraveno; zatím neodesláno</value>
-  </data>
-  <data name="DpiStage_Editing" xml:space="preserve">
-    <value>Upravuje se</value>
-  </data>
-  <data name="DpiSlider_AutomationName" xml:space="preserve">
-    <value>DPI vybraného stupně</value>
   </data>
   <data name="Polling_Heading" xml:space="preserve">
     <value>Frekvence pollingu</value>
@@ -363,9 +351,6 @@
   <data name="Status_Detected" xml:space="preserve">
     <value>Myš byla nalezena. Vyberte profil pro nastavení osvětlení nebo výkonu.</value>
   </data>
-  <data name="Status_Reset" xml:space="preserve">
-    <value>Profil {0} byl obnoven na naposledy použité hodnoty (před prvním použitím na ukázkové hodnoty). Nic nebylo odesláno.</value>
-  </data>
   <data name="Error_Format" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
@@ -422,5 +407,83 @@
   </data>
   <data name="ApplyAll_PerfFailed" xml:space="preserve">
     <value>Nastavení výkonu nebyla použita. {0}</value>
+  </data>
+  <data name="Nav_AutomationName" xml:space="preserve">
+    <value>Sekce</value>
+  </data>
+  <data name="Page_Lighting" xml:space="preserve">
+    <value>Osvětlení</value>
+  </data>
+  <data name="Page_Performance" xml:space="preserve">
+    <value>Výkon</value>
+  </data>
+  <data name="Page_LightingSubtitle" xml:space="preserve">
+    <value>Vyberte režim a barvu. Náhled změny ukáže hned.</value>
+  </data>
+  <data name="Page_PerformanceSubtitle" xml:space="preserve">
+    <value>Stupně DPI a frekvence pollingu. DPI začíná na továrních hodnotách.</value>
+  </data>
+  <data name="Nav_DpiStages_One" xml:space="preserve">
+    <value>{0} stupeň</value>
+  </data>
+  <data name="Nav_DpiStages_Few" xml:space="preserve">
+    <value>{0} stupně</value>
+  </data>
+  <data name="Nav_DpiStages_Other" xml:space="preserve">
+    <value>{0} stupňů</value>
+  </data>
+  <data name="Nav_PerformanceUnsupported" xml:space="preserve">
+    <value>Toto připojení nepodporuje</value>
+  </data>
+  <data name="PendingChanges_One" xml:space="preserve">
+    <value>{0} změna zatím nebyla použita</value>
+  </data>
+  <data name="PendingChanges_Few" xml:space="preserve">
+    <value>{0} změny zatím nebyly použity</value>
+  </data>
+  <data name="PendingChanges_Other" xml:space="preserve">
+    <value>{0} změn zatím nebylo použito</value>
+  </data>
+  <data name="ApplyLighting_Label" xml:space="preserve">
+    <value>Použít osvětlení na profil {0}</value>
+  </data>
+  <data name="ApplyPerformance_Label" xml:space="preserve">
+    <value>Použít výkon na profil {0}</value>
+  </data>
+  <data name="ApplyPerformance_NoChanges" xml:space="preserve">
+    <value>Žádné změny výkonu</value>
+  </data>
+  <data name="Note_Lighting" xml:space="preserve">
+    <value>Osvětlení se z myši nečte — dokud ho nepoužijete, zobrazená barva je jen ukázka.</value>
+  </data>
+  <data name="Status_ResetLighting" xml:space="preserve">
+    <value>Osvětlení profilu {0} bylo obnoveno na naposledy použité hodnoty (před prvním použitím na ukázkové hodnoty). Nic nebylo odesláno.</value>
+  </data>
+  <data name="Status_ResetPerformance" xml:space="preserve">
+    <value>Stupně DPI a frekvence pollingu profilu {0} byly obnoveny na naposledy použité hodnoty (před prvním použitím na tovární DPI bez vybrané frekvence). Nic nebylo odesláno.</value>
+  </data>
+  <data name="DpiStage_InputName" xml:space="preserve">
+    <value>Hodnota stupně DPI {0}</value>
+  </data>
+  <data name="Dpi_Unit" xml:space="preserve">
+    <value>DPI</value>
+  </data>
+  <data name="Dpi_Overview" xml:space="preserve">
+    <value>Přehled stupňů</value>
+  </data>
+  <data name="Polling_Intro" xml:space="preserve">
+    <value>Jak často myš hlásí počítači svou polohu.</value>
+  </data>
+  <data name="Polling_Description_125" xml:space="preserve">
+    <value>Hlášení každých {0} ms · nejméně aktualizací</value>
+  </data>
+  <data name="Polling_Description_250" xml:space="preserve">
+    <value>Hlášení každé {0} ms</value>
+  </data>
+  <data name="Polling_Description_500" xml:space="preserve">
+    <value>Hlášení každé {0} ms · vyvážené</value>
+  </data>
+  <data name="Polling_Description_1000" xml:space="preserve">
+    <value>Hlášení každou {0} ms · nejplynulejší pohyb</value>
   </data>
 </root>

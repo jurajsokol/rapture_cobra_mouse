@@ -37,27 +37,48 @@ selector and are not saved to disk. New sessions start with sample defaults for
 all five profiles. The selector identifies the target for a lighting update; it
 does not read or confirm the mouse's active profile.
 
+### Pages
+
+The left sidebar has two pages, **Lighting** (live preview and lighting
+controls) and **Performance** (DPI stages and polling rate). Each entry shows a
+short summary, for example *Breathing · #FFB400* or *5 stages · 1000 Hz*, and a
+count badge when that page has unapplied changes. Below a window width of about
+900 px the sidebar becomes a row of page tabs above the page and the summaries
+are hidden. The last page shown is saved as `Page` in `settings.json`.
+Switching pages only changes the UI and sends nothing.
+
 ### Apply, re-send and Reset
 
-The bottom bar shows how many unsent edits the selected profile has. Lighting,
-DPI stages and polling rate count once each, so the primary button reads
-**No changes**, **Apply 1 change to Profile N** or **Apply N changes to Profile N**.
+The bottom bar belongs to the current page:
+
+- On **Lighting**, the primary button **Apply lighting to Profile N** sends the
+  complete lighting report (the same command as **Send all lighting**). It is
+  available whenever the connection supports lighting, because the app cannot
+  read the mouse's current lighting.
+- On **Performance**, **Apply performance to Profile N** sends edited DPI stages
+  and/or a changed polling rate; it reads **No performance changes** and is
+  disabled when there is nothing to send.
+- **Reset** restores only the current page's settings for the selected profile
+  to their last applied values (sample lighting, factory DPI and no polling rate
+  before the first Apply) and sends nothing.
+
+The menu beside the primary button keeps everything else reachable. Its first
+item applies both pages' unapplied changes for the profile (lighting, DPI
+stages and polling rate count once each), so it reads **No changes**,
+**Apply 1 change to Profile N** or **Apply N changes to Profile N**. It sends
+dirty lighting first, then edited DPI stages and/or a changed polling rate. If
+lighting fails, performance settings are not sent; the status line says which
+part failed and the failed edits stay pending. Lighting edits on a connection
+without lighting support do not count. **Send all lighting** and **Send all
+performance** re-send settings even when nothing changed, for example after
+reconnecting the mouse; the latter sends all five DPI stages plus the selected
+polling rate (if one is chosen).
+
 An edit is compared with the last values applied to that mouse and profile in
 this session, or with the sample values before the first Apply. Edited DPI
 stages show a small marker.
 
-Apply sends dirty lighting first, then edited DPI stages and/or a changed polling
-rate. If lighting fails, performance settings are not sent; the status line
-says which part failed and the failed edits stay pending. Lighting edits on a
-connection without lighting support do not count.
-
-The menu beside Apply re-sends settings even when nothing changed, for example
-after reconnecting the mouse: **Send all lighting** sends the complete lighting
-report, and **Send all performance** sends all five DPI stages plus the selected
-polling rate (if one is chosen). **Reset** restores the profile's last applied
-values (sample values before the first Apply) and sends nothing.
-
-Switching profile, mouse or theme only changes the editor or UI and sends nothing.
+Switching profile, mouse, page or theme only changes the editor or UI and sends nothing.
 The theme button in the top bar switches between dark (default) and light
 themes. The choice is saved to `settings.json` in the user's application data
 folder (`%APPDATA%\Rapture` on Windows, `~/.config/Rapture` on Linux). No device
@@ -116,16 +137,20 @@ hardware validation. The five-profile range and profile bytes come from static v
 analysis; existing USB captures cover only profile 1. Active-profile behavior and
 persistence after app exit or reconnect still require manual checks.
 
-On FA60, the **DPI stages** and **Polling rate** sections let you edit five DPI
-stages and choose a polling rate of 125, 250, 500, or 1000 Hz. Pick a stage card,
-then drag the slider to set its DPI. Apply sends edited performance settings
-to the selected mouse profile. DPI edits send the full set of five stages.
-Changing only the polling rate sends only the polling rate report.
+On FA60, the **Performance** page lets you edit five DPI stages and choose a
+polling rate of 125, 250, 500, or 1000 Hz (a report every 8, 4, 2 or 1 ms). Each
+stage has its own row with a slider and a number field; a **Stage overview**
+chart compares the stages. Apply sends edited performance settings to the
+selected mouse profile. DPI edits send the full set of five stages. Changing
+only the polling rate sends only the polling rate report.
 
 The editor remembers selections per device and profile for the session. It
 starts with 800, 1200, 2000, 3200, and 5000 DPI and no polling rate selected.
-The DPI slider uses 100 DPI steps through 5000, then 200 DPI steps
-through 10000. The app cannot read back either setting. DPI writes use the vendor
+The DPI sliders use 100 DPI steps through 5000, then 200 DPI steps
+through 10000. A number typed into a stage's field is applied when you press
+Enter or leave the field; it snaps to the nearest of those steps (halfway goes
+up) and is clamped to 100–10000, and text that is not a number restores the
+current value. The app cannot read back either setting. DPI writes use the vendor
 profile's indicator color and stage template, including starting stage 3.
 The wheel light indicates the selected DPI stage, manually confirmed by the
 user on 2026-12-03. It is separate from the general lighting effects; custom

@@ -9,5 +9,8 @@
     <!-- Battery outline on a 22 x 12 grid; the level fill comes from BatteryLevelToIconConverter. -->
     <StreamGeometry x:Key="Icon.Battery.Outline">M2.5,0.5 H16.5 A2,2 0 0 1 18.5,2.5 V9.5 A2,2 0 0 1 16.5,11.5 H2.5 A2,2 0 0 1 0.5,9.5 V2.5 A2,2 0 0 1 2.5,0.5 Z</StreamGeometry>
     <StreamGeometry x:Key="Icon.Battery.Terminal">M19.5,4 H20.5 A1,1 0 0 1 21.5,5 V7 A1,1 0 0 1 20.5,8 H19.5 Z</StreamGeometry>
+    <!-- Sidebar page icons: a light bulb (Lighting) and a gauge (Performance). -->
+    <StreamGeometry x:Key="Icon.Page.Lighting">M9,18 H15 M10,21 H14 M12,3 A6,6 0 0 0 8.4,13.8 C9.2,14.4 9.5,15.2 9.5,16 H14.5 C14.5,15.2 14.8,14.4 15.6,13.8 A6,6 0 0 0 12,3 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Page.Performance">M12,14 L16,10 M3.3,17 A9,9 0 1 1 20.7,17 M13.5,14 A1.5,1.5 0 1 1 10.5,14 A1.5,1.5 0 1 1 13.5,14 Z</StreamGeometry>
     <StreamGeometry x:Key="Icon.Logo">M24,14 A10,10 0 1 1 4,14 A10,10 0 1 1 24,14 Z</StreamGeometry>
 </ResourceDictionary>

@@ -75,6 +75,60 @@
         <Setter Property="Fill" Value="{DynamicResource Brush.Warning}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <!-- One DPI stage row on the performance page: dot, name, slider and number field. -->
+    <Style Selector="Border.dpiRow">
+        <Setter Property="Background" Value="{DynamicResource Brush.Background}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.DpiRow}" />
+        <Setter Property="Padding" Value="{DynamicResource Space.DpiRow}" />
+    </Style>
+    <Style Selector="Ellipse.stageDot">
+        <Setter Property="Width" Value="{DynamicResource Size.DpiDot}" />
+        <Setter Property="Height" Value="{DynamicResource Size.DpiDot}" />
+        <Setter Property="Fill" Value="{DynamicResource Brush.Accent}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.stageName">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MinWidth" Value="{DynamicResource Size.DpiStageLabel}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Number field beside each stage slider. The panel surface sets it off from the row. -->
+    <Style Selector="TextBox.dpiInput">
+        <Setter Property="Width" Value="{DynamicResource Size.DpiInput}" />
+        <Setter Property="MinHeight" Value="{DynamicResource Size.ControlHeight}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Heading}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Hex}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextAlignment" Value="Right" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MaxLength" Value="6" />
+    </Style>
+    <Style Selector="TextBox.dpiInput:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
+    </Style>
+    <Style Selector="TextBox.dpiInput:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
+    </Style>
+
+    <!-- Stage overview bar chart. -->
+    <Style Selector="Border.dpiBar">
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.DpiBar}" />
+        <Setter Property="MaxWidth" Value="{DynamicResource Size.DpiBar.Max}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="TextBlock.dpiBarValue">
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Heading}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Value}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
     <Style Selector="TextBlock.stageValue">
         <Setter Property="FontFamily" Value="{DynamicResource Font.Heading}" />
         <Setter Property="FontSize" Value="{DynamicResource FontSize.Stage}" />

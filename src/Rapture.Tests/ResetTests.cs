@@ -21,6 +21,8 @@ public class ResetTests
         viewModel.SelectedPollingRate = viewModel.PollingRates[0];
 
         viewModel.ResetCommand.Execute(null);
+        viewModel.SelectedPage = AppPage.Performance;
+        viewModel.ResetCommand.Execute(null);
 
         Assert.That(log.Calls, Is.Empty);
         Assert.That(viewModel.SelectedLightingMode?.Mode, Is.EqualTo(CobraLightingMode.Breathing));
@@ -52,6 +54,8 @@ public class ResetTests
         viewModel.DpiStages[0].Dpi = 700;
         viewModel.SelectedPollingRate = viewModel.PollingRates[0];
         viewModel.ResetCommand.Execute(null);
+        viewModel.SelectedPage = AppPage.Performance;
+        viewModel.ResetCommand.Execute(null);
 
         Assert.That(log.Calls, Has.Count.EqualTo(callsAfterApply));
         Assert.That(viewModel.HexColor, Is.EqualTo("#3B82F6"));
@@ -59,6 +63,52 @@ public class ResetTests
         Assert.That(viewModel.DpiStages[0].Dpi, Is.EqualTo(400));
         Assert.That(viewModel.SelectedPollingRate?.RateHz, Is.EqualTo(1000));
         Assert.That(viewModel.PendingChangeCount, Is.Zero);
+    }
+
+    [Test]
+    public void OnlyResetsTheSelectedPage()
+    {
+        DeviceCallLog log = new();
+        using MainWindowViewModel viewModel = new(log.CreateService()) { SelectedDevice = supportedDevice };
+        viewModel.ChoosePresetCommand.Execute("#123456");
+        viewModel.DpiStages[1].Dpi = 1500;
+        viewModel.SelectedPollingRate = viewModel.PollingRates[0];
+
+        viewModel.ResetCommand.Execute(null);
+
+        Assert.That(viewModel.HexColor, Is.EqualTo("#FFB400"));
+        Assert.That(viewModel.DpiStages[1].Dpi, Is.EqualTo(1500));
+        Assert.That(viewModel.SelectedPollingRate?.RateHz, Is.EqualTo(125));
+        Assert.That(viewModel.Status, Does.Contain("lighting"));
+
+        viewModel.ChoosePresetCommand.Execute("#123456");
+        viewModel.SelectedPage = AppPage.Performance;
+        viewModel.ResetCommand.Execute(null);
+
+        Assert.That(viewModel.HexColor, Is.EqualTo("#123456"));
+        Assert.That(viewModel.DpiStages[1].Dpi, Is.EqualTo(1200));
+        Assert.That(viewModel.SelectedPollingRate, Is.Null);
+        Assert.That(viewModel.Status, Does.Contain("DPI stages and polling rate"));
+        Assert.That(log.Calls, Is.Empty);
+    }
+
+    [Test]
+    public void AvailabilityFollowsTheSelectedPage()
+    {
+        using MainWindowViewModel viewModel = new(new StubCobraDeviceService()) { SelectedDevice = supportedDevice };
+        viewModel.DpiStages[0].Dpi = 900;
+
+        Assert.That(viewModel.ResetCommand.CanExecute(null), Is.False, "Lighting has no edits.");
+
+        viewModel.SelectedPage = AppPage.Performance;
+        Assert.That(viewModel.ResetCommand.CanExecute(null), Is.True);
+
+        viewModel.ChoosePresetCommand.Execute("#FF0000");
+        viewModel.ResetCommand.Execute(null);
+        Assert.That(viewModel.ResetCommand.CanExecute(null), Is.False);
+
+        viewModel.SelectedPage = AppPage.Lighting;
+        Assert.That(viewModel.ResetCommand.CanExecute(null), Is.True);
     }
 
     [Test]

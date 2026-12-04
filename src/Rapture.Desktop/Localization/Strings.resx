@@ -51,17 +51,14 @@
   <data name="Busy_AutomationName" xml:space="preserve">
     <value>Working</value>
   </data>
-  <data name="Note_SampleValues" xml:space="preserve">
-    <value>Settings aren&apos;t read from the mouse — what you see are sample values until you apply.</value>
-  </data>
   <data name="Reset_Content" xml:space="preserve">
     <value>Reset</value>
   </data>
   <data name="Reset_Tooltip" xml:space="preserve">
-    <value>Restore this profile&apos;s last applied values. Sends nothing.</value>
+    <value>Restore this page's settings to the profile's last applied values. Sends nothing.</value>
   </data>
   <data name="ApplyMenu_Tooltip" xml:space="preserve">
-    <value>Send all settings again, even if unchanged</value>
+    <value>Apply all changes, or send settings again even if unchanged</value>
   </data>
   <data name="ApplyMenu_AutomationName" xml:space="preserve">
     <value>More apply options</value>
@@ -258,9 +255,6 @@
   <data name="Speed_NoAnimation" xml:space="preserve">
     <value>No animation in this mode</value>
   </data>
-  <data name="Lighting_SampleNote" xml:space="preserve">
-    <value>The selection starts with a sample color. Current mouse settings are not read automatically.</value>
-  </data>
   <data name="LightingDesc_ChooseProfile" xml:space="preserve">
     <value>Choose a target profile.</value>
   </data>
@@ -283,7 +277,7 @@
     <value>DPI stages</value>
   </data>
   <data name="Dpi_Hint" xml:space="preserve">
-    <value>Pick a stage, then drag to set its DPI</value>
+    <value>Values snap to 100 DPI steps, 200 above 5000</value>
   </data>
   <data name="DpiStage_Name" xml:space="preserve">
     <value>DPI stage {0}</value>
@@ -293,12 +287,6 @@
   </data>
   <data name="DpiStage_Edited" xml:space="preserve">
     <value>Edited; not sent yet</value>
-  </data>
-  <data name="DpiStage_Editing" xml:space="preserve">
-    <value>Editing</value>
-  </data>
-  <data name="DpiSlider_AutomationName" xml:space="preserve">
-    <value>DPI for the selected stage</value>
   </data>
   <data name="Polling_Heading" xml:space="preserve">
     <value>Polling rate</value>
@@ -360,9 +348,6 @@
   <data name="Status_Detected" xml:space="preserve">
     <value>Mouse detected. Choose a profile to configure lighting or performance.</value>
   </data>
-  <data name="Status_Reset" xml:space="preserve">
-    <value>Restored Profile {0} to its last applied values (sample values before the first Apply). Nothing was sent.</value>
-  </data>
   <data name="Error_Format" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
@@ -419,5 +404,77 @@
   </data>
   <data name="ApplyAll_PerfFailed" xml:space="preserve">
     <value>Performance settings were not applied. {0}</value>
+  </data>
+  <data name="Nav_AutomationName" xml:space="preserve">
+    <value>Sections</value>
+  </data>
+  <data name="Page_Lighting" xml:space="preserve">
+    <value>Lighting</value>
+  </data>
+  <data name="Page_Performance" xml:space="preserve">
+    <value>Performance</value>
+  </data>
+  <data name="Page_LightingSubtitle" xml:space="preserve">
+    <value>Pick a mode and color. The preview shows changes straight away.</value>
+  </data>
+  <data name="Page_PerformanceSubtitle" xml:space="preserve">
+    <value>DPI stages and polling rate. DPI starts at factory values.</value>
+  </data>
+  <data name="Nav_DpiStages_One" xml:space="preserve">
+    <value>{0} stage</value>
+  </data>
+  <data name="Nav_DpiStages_Other" xml:space="preserve">
+    <value>{0} stages</value>
+  </data>
+  <data name="Nav_PerformanceUnsupported" xml:space="preserve">
+    <value>Not supported on this connection</value>
+  </data>
+  <data name="PendingChanges_One" xml:space="preserve">
+    <value>{0} change not applied yet</value>
+  </data>
+  <data name="PendingChanges_Other" xml:space="preserve">
+    <value>{0} changes not applied yet</value>
+  </data>
+  <data name="ApplyLighting_Label" xml:space="preserve">
+    <value>Apply lighting to Profile {0}</value>
+  </data>
+  <data name="ApplyPerformance_Label" xml:space="preserve">
+    <value>Apply performance to Profile {0}</value>
+  </data>
+  <data name="ApplyPerformance_NoChanges" xml:space="preserve">
+    <value>No performance changes</value>
+  </data>
+  <data name="Note_Lighting" xml:space="preserve">
+    <value>Lighting isn't read from the mouse — the color shown is a sample until you apply.</value>
+  </data>
+  <data name="Status_ResetLighting" xml:space="preserve">
+    <value>Restored Profile {0}'s lighting to its last applied values (sample values before the first Apply). Nothing was sent.</value>
+  </data>
+  <data name="Status_ResetPerformance" xml:space="preserve">
+    <value>Restored Profile {0}'s DPI stages and polling rate to their last applied values (factory DPI and no polling rate before the first Apply). Nothing was sent.</value>
+  </data>
+  <data name="DpiStage_InputName" xml:space="preserve">
+    <value>DPI stage {0} value</value>
+  </data>
+  <data name="Dpi_Unit" xml:space="preserve">
+    <value>DPI</value>
+  </data>
+  <data name="Dpi_Overview" xml:space="preserve">
+    <value>Stage overview</value>
+  </data>
+  <data name="Polling_Intro" xml:space="preserve">
+    <value>How often the mouse reports its position to the PC.</value>
+  </data>
+  <data name="Polling_Description_125" xml:space="preserve">
+    <value>Reports every {0} ms · fewest updates</value>
+  </data>
+  <data name="Polling_Description_250" xml:space="preserve">
+    <value>Reports every {0} ms</value>
+  </data>
+  <data name="Polling_Description_500" xml:space="preserve">
+    <value>Reports every {0} ms · balanced</value>
+  </data>
+  <data name="Polling_Description_1000" xml:space="preserve">
+    <value>Reports every {0} ms · smoothest tracking</value>
   </data>
 </root>

@@ -13,6 +13,8 @@
     <StyleInclude Source="avares://Rapture.Desktop/Styles/Swatches.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/Pills.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/DpiStage.axaml" />
+    <StyleInclude Source="avares://Rapture.Desktop/Styles/PollingRate.axaml" />
+    <StyleInclude Source="avares://Rapture.Desktop/Styles/Navigation.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/ColorPicker.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/Preview.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/Focus.axaml" />

@@ -1,0 +1,99 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!--
+            One polling rate card with a radio indicator. Cards use ListBox selection (radio semantics,
+            arrow-key navigation and an empty selection until a rate is chosen).
+        -->
+        <ControlTheme x:Key="RateCard" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="{DynamicResource Brush.Background}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource Radius.Rate}" />
+            <Setter Property="Padding" Value="{DynamicResource Space.Rate}" />
+            <Setter Property="MinHeight" Value="{DynamicResource Size.RateMinHeight}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Panel>
+                        <Border Name="PART_FocusRing"
+                                Margin="{DynamicResource Space.FocusOffset}"
+                                BorderThickness="{DynamicResource Thickness.Focus}"
+                                BorderBrush="{DynamicResource Brush.Focus.Ring}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                IsVisible="False"
+                                IsHitTestVisible="False" />
+                        <Border Name="PART_Card"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Toolbar}">
+                                <ContentPresenter Name="PART_ContentPresenter"
+                                                  Foreground="{TemplateBinding Foreground}"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                <Border Name="PART_Indicator" Grid.Column="1"
+                                        Width="{DynamicResource Size.RateIndicator}"
+                                        Height="{DynamicResource Size.RateIndicator}"
+                                        CornerRadius="{DynamicResource Radius.RateIndicator}"
+                                        BorderThickness="{DynamicResource Thickness.RateIndicator}"
+                                        BorderBrush="{DynamicResource Brush.Border.Strong}"
+                                        VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#PART_Card">
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Text.Muted}" />
+            </Style>
+            <!-- Selected: tinted surface, accent outline and a filled radio ring (not color alone). -->
+            <Style Selector="^:selected /template/ Border#PART_Card">
+                <Setter Property="Background" Value="{DynamicResource Brush.Dpi.Selected}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+            </Style>
+            <Style Selector="^:selected /template/ Border#PART_Indicator">
+                <Setter Property="BorderThickness" Value="{DynamicResource Thickness.RateIndicator.Selected}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+            </Style>
+            <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="RateList" TargetType="ListBox">
+            <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="ItemContainerTheme" Value="{StaticResource RateCard}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="ListBox">
+                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="{DynamicResource Opacity.Disabled}" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="TextBlock.rateName">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.rateDescription">
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+</Styles>

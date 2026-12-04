@@ -46,7 +46,12 @@ public class ResourceParityTests
         Dictionary<string, string> english = Load("en");
         Dictionary<string, string> translated = Load(language);
 
-        Assert.That(translated.Keys.Except(english.Keys), Is.EqualTo(new[] { "ApplyAll_Few" }));
+        string[] fewForms = english.Keys
+            .Where(key => key.EndsWith("_Other", StringComparison.Ordinal))
+            .Select(key => key[..^"_Other".Length] + "_Few")
+            .ToArray();
+
+        Assert.That(translated.Keys.Except(english.Keys), Is.EquivalentTo(fewForms));
     }
 
     [TestCase("cs")]
@@ -60,8 +65,22 @@ public class ResourceParityTests
         {
             Assert.That(GetPlaceholders(translated[key]), Is.EqualTo(GetPlaceholders(text)), key);
         }
-        Assert.That(GetPlaceholders(translated["ApplyAll_Few"]),
-            Is.EqualTo(GetPlaceholders(english["ApplyAll_Other"])));
+        foreach (string key in english.Keys.Where(key => key.EndsWith("_Other", StringComparison.Ordinal)))
+        {
+            string fewKey = key[..^"_Other".Length] + "_Few";
+            Assert.That(GetPlaceholders(translated[fewKey]), Is.EqualTo(GetPlaceholders(english[key])), fewKey);
+        }
+    }
+
+    [Test]
+    public void EveryPollingRateHasADescription()
+    {
+        Dictionary<string, string> english = Load("en");
+
+        foreach (int rate in CobraPollingRateProtocol.Rates)
+        {
+            Assert.That(english.ContainsKey($"Polling_Description_{rate}"), Is.True, $"Polling_Description_{rate}");
+        }
     }
 
     [Test]

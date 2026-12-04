@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Rapture.Desktop.ViewModels;
 
 namespace Rapture.Desktop.Services;
 
@@ -12,4 +13,8 @@ public sealed record AppSettings
 
     // "en", "cs" or "sk". Null follows the operating system language.
     public string? Language { get; init; }
+
+    // The sidebar page shown when the app opens.
+    [JsonConverter(typeof(JsonStringEnumConverter<AppPage>))]
+    public AppPage Page { get; init; } = AppPage.Lighting;
 }
