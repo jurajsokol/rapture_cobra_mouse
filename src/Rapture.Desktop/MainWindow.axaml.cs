@@ -1,13 +1,10 @@
-using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
-using Rapture.Desktop.Localization;
-using Rapture.Desktop.Services;
 using Rapture.Desktop.ViewModels;
-using Rapture.Hid;
+using System.ComponentModel;
 
 namespace Rapture.Desktop
 {
@@ -16,19 +13,6 @@ namespace Rapture.Desktop
         private readonly MainWindowViewModel viewModel;
         private ButtonRegion? focusedButtonRegion;
         private bool canClose;
-
-        public MainWindow()
-            : this(CreateViewModel())
-        {
-        }
-
-        // Applies the saved language (or the system language) before the view model builds its texts.
-        private static MainWindowViewModel CreateViewModel()
-        {
-            JsonAppSettingsStore settingsStore = new();
-            LocalizationService.Instance.SetLanguage(settingsStore.Load().Language);
-            return new MainWindowViewModel(new HidCobraDeviceService(), settingsStore, LocalizationService.Instance);
-        }
 
         public MainWindow(MainWindowViewModel viewModel)
         {
