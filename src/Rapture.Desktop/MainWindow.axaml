@@ -57,7 +57,7 @@
                 </ItemsPanelTemplate>
             </Setter>
         </Style>
-        <Style Selector="ScrollViewer#LightingControlsScroller">
+        <Style Selector="Border#LightingCard">
             <Setter Property="Grid.Column" Value="1" />
         </Style>
         <Style Selector="Border#PollingCard">
@@ -99,7 +99,10 @@
             <Style Selector="Border#PreviewCard">
                 <Setter Property="Grid.ColumnSpan" Value="2" />
             </Style>
-            <Style Selector="ScrollViewer#LightingControlsScroller">
+            <Style Selector="Grid#LightingCards">
+                <Setter Property="RowSpacing" Value="{DynamicResource Space.Gap}" />
+            </Style>
+            <Style Selector="Border#LightingCard">
                 <Setter Property="Grid.Row" Value="1" />
                 <Setter Property="Grid.Column" Value="0" />
                 <Setter Property="Grid.ColumnSpan" Value="2" />
@@ -118,9 +121,6 @@
             <Setter Property="MaxHeight" Value="340" />
         </Style>
         <ContainerQuery Name="Page" Query="max-width:880">
-            <Style Selector="ScrollViewer#LightingControlsScroller">
-                <Setter Property="Grid.RowSpan" Value="1" />
-            </Style>
             <Style Selector="Viewbox#PreviewIllustration">
                 <Setter Property="MaxHeight" Value="160" />
             </Style>
@@ -286,7 +286,9 @@
                     <Panel Margin="{DynamicResource Space.Page}" Container.Name="Page" Container.Sizing="Width">
 
                         <!-- ======================================== Lighting page -->
-                        <Grid RowDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding IsLightingPage}">
+                        <ScrollViewer Name="LightingPageScroller" IsVisible="{Binding IsLightingPage}" Background="Transparent"
+                                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,0,0,96">
                             <StackPanel Spacing="{DynamicResource Space.PageHead}">
                                 <TextBlock Classes="pageTitle" Text="{loc:Tr Page_Lighting}" />
                                 <TextBlock Classes="pageSubtitle" Text="{loc:Tr Page_LightingSubtitle}" />
@@ -295,8 +297,8 @@
                                 <TextBlock Classes="note" Text="{loc:Tr Unsaved_SelectionHint}" />
                             </Border>
                             <TextBlock Grid.Row="2" Classes="note error" Margin="0,16,0,0" Text="{Binding Status}" IsVisible="{Binding HasError}" />
-                            <Grid Grid.Row="3" ColumnDefinitions="1.25*,*" RowDefinitions="Auto,*" Margin="0,16,0,0"
-                                  ColumnSpacing="{DynamicResource Space.Gap}" RowSpacing="{DynamicResource Space.Gap}">
+                            <Grid Name="LightingCards" Grid.Row="3" ColumnDefinitions="1.25*,*" RowDefinitions="Auto,Auto"
+                                  Margin="0,16,0,0" ColumnSpacing="{DynamicResource Space.Gap}">
 
                                 <!-- ==================== Live preview -->
                                 <Border Name="PreviewCard" Classes="card" VerticalAlignment="Top">
@@ -464,8 +466,7 @@
                                 </Border>
 
                                 <!-- ==================== Lighting -->
-                                <ScrollViewer Name="LightingControlsScroller" Grid.RowSpan="2" HorizontalScrollBarVisibility="Disabled">
-                                <Border Name="LightingCard" Classes="card" Margin="0,0,0,96">
+                                <Border Name="LightingCard" Classes="card" VerticalAlignment="Top">
                                     <StackPanel Spacing="{DynamicResource Space.Section}">
                                         <TextBlock Classes="h2" Text="{loc:Tr Lighting_Heading}" />
 
@@ -600,9 +601,9 @@
 
                                     </StackPanel>
                                 </Border>
-                                </ScrollViewer>
                             </Grid>
                         </Grid>
+                        </ScrollViewer>
 
                         <!-- ======================================== Performance page -->
                         <ScrollViewer IsVisible="{Binding IsPerformancePage}" HorizontalScrollBarVisibility="Disabled">
