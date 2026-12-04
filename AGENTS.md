@@ -7,6 +7,8 @@
 - Never use `var` in C#; always declare variables with an explicit type.
 - In constructors, use `this.` when assigning a field or property from a parameter
   with the same name, for example `this.device = device;`.
+- Use dependency injection where appropriate. Prefer constructor injection for
+  services that need to be shared, replaced in tests, or managed by the application.
 - Generate MVVM commands with CommunityToolkit.Mvvm source-generator attributes
   such as `[RelayCommand]`, including for asynchronous commands, instead of
   writing custom command classes or manually initializing commands.

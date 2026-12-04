@@ -96,7 +96,7 @@
         </ContainerQuery>
         <!-- When the two cards of a page no longer fit side by side they stack (mockup flex-wrap). -->
         <ContainerQuery Name="Page" Query="max-width:880">
-            <Style Selector="Border#PreviewCard">
+            <Style Selector="Border#PreviewCard, Border#PreviewCardGlow">
                 <Setter Property="Grid.ColumnSpan" Value="2" />
             </Style>
             <Style Selector="Grid#LightingCards">
@@ -303,8 +303,9 @@
 
                         <!-- ======================================== Lighting page -->
                         <ScrollViewer Name="LightingPageScroller" IsVisible="{Binding IsLightingPage}" Background="Transparent"
-                                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,0,0,96">
+                                      Margin="-12,0,-12,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <!-- Leave room for the glow beyond the card edges while keeping the page content aligned. -->
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" Margin="12,0,12,96">
                             <StackPanel Spacing="{DynamicResource Space.PageHead}">
                                 <TextBlock Classes="pageTitle" Text="{loc:Tr Page_Lighting}" />
                                 <TextBlock Classes="pageSubtitle" Text="{loc:Tr Page_LightingSubtitle}" />
@@ -317,6 +318,11 @@
                                   Margin="0,16,0,0" ColumnSpacing="{DynamicResource Space.Gap}">
 
                                 <!-- ==================== Live preview -->
+                                <Border Name="PreviewCardGlow" Classes="previewCardGlow" VerticalAlignment="Top"
+                                        Height="{Binding #PreviewCard.Bounds.Height}"
+                                        BorderBrush="{Binding #MouseLightingPreview.StripBrush}"
+                                        Opacity="{Binding #MousePreviewHalo.Opacity}"
+                                        IsVisible="{Binding !IsPreviewOff}" />
                                 <Border Name="PreviewCard" Classes="card" VerticalAlignment="Top">
                                     <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{DynamicResource Space.Toolbar}">
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">
@@ -335,7 +341,7 @@
                                                                   IsDirectionReversed="{Binding IsPreviewDirectionReversed}"
                                                                   SelectedBrush="{Binding MousePreviewBrush}">
                                             <!-- Keep the circular halo outside the illustration's narrow Viewbox to avoid clipping. -->
-                                            <controls:PulseDecorator IsPulsing="{Binding IsPreviewPulsing}"
+                                            <controls:PulseDecorator Name="MousePreviewHalo" IsPulsing="{Binding IsPreviewPulsing}"
                                                                      PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
                                                                      MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}"
                                                                      Width="{Binding #PreviewIllustration.Bounds.Height}"

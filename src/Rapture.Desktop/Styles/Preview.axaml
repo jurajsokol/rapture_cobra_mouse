@@ -98,6 +98,15 @@
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
+    <Style Selector="Border.previewCardGlow">
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Card}" />
+        <Setter Property="BorderThickness" Value="4" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Effect">
+            <BlurEffect Radius="10" />
+        </Setter>
+    </Style>
+
     <!-- Top bar indicators. -->
     <Style Selector="Path.logo">
         <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
