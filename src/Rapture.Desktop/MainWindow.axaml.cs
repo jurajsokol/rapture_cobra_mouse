@@ -102,14 +102,6 @@ namespace Rapture.Desktop
             }
         }
 
-        private void OnStageColorHexLostFocus(object? sender, RoutedEventArgs e)
-        {
-            if (sender is TextBox { DataContext: DpiStageViewModel stage })
-            {
-                stage.RestoreWheelColorHex();
-            }
-        }
-
         private void OnButtonRegionPointerEntered(object? sender, PointerEventArgs e)
         {
             if (sender is Button { CommandParameter: ButtonRegion region })

@@ -573,4 +573,10 @@
   <data name="Dpi_EditWheelColors" xml:space="preserve">
     <value>Upraviť farby stupňov DPI</value>
   </data>
+  <data name="Color_Green" xml:space="preserve">
+    <value>Zelená</value>
+  </data>
+  <data name="Color_Magenta" xml:space="preserve">
+    <value>Purpurová</value>
+  </data>
 </root>

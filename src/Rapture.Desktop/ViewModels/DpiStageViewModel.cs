@@ -31,14 +31,14 @@ public sealed partial class DpiStageViewModel : ObservableObject
         this.localizer = localizer;
         ColorPresets = colorPresets ?? [];
         wheelColor = appliedWheelColor = CobraDpiProtocol.DefaultStageColors[number - 1];
-        wheelColorHex = wheelColor.ToString();
     }
 
     public int Number { get; }
     public string Name => localizer.Format("DpiStage_Name", Number);
     public string ShortName => localizer.Format("DpiStage_ShortName", Number);
     public string InputName => localizer.Format("DpiStage_InputName", Number);
-    public string WheelColorName => localizer.Format("DpiStage_WheelColor", Number, WheelColor);
+    public string WheelColorName => localizer.Format("DpiStage_WheelColor", Number,
+        SelectedColorPreset?.Name ?? WheelColor.ToString());
     public IReadOnlyList<ColorPresetOption> ColorPresets { get; }
 
     // Call after the language changes so the bound names are read again.
@@ -66,7 +66,6 @@ public sealed partial class DpiStageViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasEdits))]
-    [NotifyPropertyChangedFor(nameof(PickerColor))]
     [NotifyPropertyChangedFor(nameof(WheelColorBrush))]
     [NotifyPropertyChangedFor(nameof(WheelColorName))]
     [NotifyPropertyChangedFor(nameof(SelectedColorPreset))]
@@ -76,45 +75,29 @@ public sealed partial class DpiStageViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasEdits))]
     private RgbColor appliedWheelColor;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsWheelColorHexInvalid))]
-    private string wheelColorHex;
-
-    public Color PickerColor
-    {
-        get => Color.FromRgb(WheelColor.Red, WheelColor.Green, WheelColor.Blue);
-        set => WheelColor = new RgbColor(value.R, value.G, value.B);
-    }
-
-    public IBrush WheelColorBrush => new SolidColorBrush(PickerColor);
-    public bool IsWheelColorHexInvalid => !RgbColor.TryParse(WheelColorHex, out _);
+    public IBrush WheelColorBrush => SelectedColorPreset?.Brush ??
+        new SolidColorBrush(Color.FromRgb(WheelColor.Red, WheelColor.Green, WheelColor.Blue));
     public bool HasEdits => Dpi != AppliedDpi || WheelColor != AppliedWheelColor;
 
     public ColorPresetOption? SelectedColorPreset
     {
-        get => ColorPresets.FirstOrDefault(preset =>
-            string.Equals(preset.Hex, WheelColor.ToString(), StringComparison.OrdinalIgnoreCase));
+        get
+        {
+            RgbColor shown = new(
+                WheelColor.Red == 0 ? (byte)0 : byte.MaxValue,
+                WheelColor.Green == 0 ? (byte)0 : byte.MaxValue,
+                WheelColor.Blue == 0 ? (byte)0 : byte.MaxValue);
+            string hex = shown.ToString();
+            return ColorPresets.FirstOrDefault(preset => preset.Hex == hex);
+        }
         set
         {
-            if (value is not null && RgbColor.TryParse(value.Hex, out RgbColor color))
+            if (value is not null && ColorPresets.Contains(value) && RgbColor.TryParse(value.Hex, out RgbColor color))
             {
                 WheelColor = color;
-                RestoreWheelColorHex();
             }
         }
     }
-
-    partial void OnWheelColorChanged(RgbColor value) => WheelColorHex = value.ToString();
-
-    partial void OnWheelColorHexChanged(string value)
-    {
-        if (RgbColor.TryParse(value, out RgbColor color))
-        {
-            WheelColor = color;
-        }
-    }
-
-    public void RestoreWheelColorHex() => WheelColorHex = WheelColor.ToString();
 
     // Text of the stage's number field. A committed number snaps to the nearest DPI value the mouse
     // supports; text that is not a number is replaced by the current DPI.
@@ -148,7 +131,6 @@ public sealed partial class DpiStageViewModel : ObservableObject
     {
         Dpi = AppliedDpi;
         WheelColor = AppliedWheelColor;
-        RestoreWheelColorHex();
     }
 
     // The supported DPI value nearest to the given one: 100 DPI steps through 5000, then 200 DPI

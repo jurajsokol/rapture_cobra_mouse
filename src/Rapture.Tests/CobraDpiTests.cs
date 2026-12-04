@@ -24,14 +24,18 @@ public sealed class CobraDpiTests
             SelectedPage = AppPage.Performance
         };
         DpiStageViewModel stage = viewModel.DpiStages[2];
-        stage.WheelColorHex = "#FFB400";
+        Assert.That(stage.ColorPresets.Select(preset => preset.Hex), Is.EqualTo(new[]
+        {
+            "#000000", "#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FFFFFF"
+        }));
+        stage.SelectedColorPreset = stage.ColorPresets.Single(preset => preset.Hex == "#FFFF00");
         Assert.That(viewModel.HasDpiEdits, Is.True);
         Assert.That(actions, Is.Empty);
 
         viewModel.SelectedProfile = viewModel.Profiles[1];
         Assert.That(viewModel.DpiStages[2].WheelColor, Is.EqualTo(new RgbColor(0, 0, 255)));
         viewModel.SelectedProfile = viewModel.Profiles[0];
-        Assert.That(viewModel.DpiStages[2].WheelColor, Is.EqualTo(new RgbColor(255, 180, 0)));
+        Assert.That(viewModel.DpiStages[2].WheelColor, Is.EqualTo(new RgbColor(255, 255, 0)));
 
         await viewModel.ApplyPerformanceCommand.ExecuteAsync(null);
 
@@ -42,17 +46,15 @@ public sealed class CobraDpiTests
         byte[] baseline = CobraDpiProtocol.CreateReport(1, CobraDpiProtocol.DefaultStages);
         byte[] expected = (byte[])baseline.Clone();
         expected[31] = 0xff;
-        expected[32] = 0xb4;
+        expected[32] = 0xff;
         expected[33] = 0x00;
         Assert.That(report, Is.EqualTo(expected));
         Assert.That(viewModel.HasDpiEdits, Is.False);
 
-        stage.WheelColorHex = "#F";
-        Assert.That(stage.IsWheelColorHexInvalid, Is.True);
-        Assert.That(viewModel.HasDpiEdits, Is.False);
-        stage.WheelColorHex = "#0000FF";
+        stage.SelectedColorPreset = stage.ColorPresets.Single(preset => preset.Hex == "#000000");
+        Assert.That(stage.WheelColor, Is.EqualTo(new RgbColor(0, 0, 0)));
         viewModel.ResetCommand.Execute(null);
-        Assert.That(stage.WheelColorHex, Is.EqualTo("#FFB400"));
+        Assert.That(stage.SelectedColorPreset?.Hex, Is.EqualTo("#FFFF00"));
         Assert.That(viewModel.HasDpiEdits, Is.False);
         Assert.That(actions, Has.Count.EqualTo(3));
 

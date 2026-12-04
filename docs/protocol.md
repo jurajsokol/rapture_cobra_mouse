@@ -225,6 +225,19 @@ trial establishes no visible brightness difference for these three inputs.
 The wheel's channel thresholds, hue mapping, and behavior for other values
 remain unverified.
 
+In a subsequent visual check, the user saw the expected red, green, blue, and
+off for `#FF0000`, `#00FF00`, `#0000FF`, and `#000000`. The wheel showed the same
+greenish yellow for `#FF0100`, `#01FF00`, `#FF1000`, `#FF4000`, `#FF8000`,
+`#FFB400`, and `#FFB401`. Red and green each contributed at `01` in these mixes.
+The user reported the same blue hue for `#000001` and `#0000FF`, and the same
+magenta for `#FF0001`, `#FF0040`, and `#FF00FF`. In a repeat from known
+preceding colors, `#FFB400` looked yellow and `#FFB401` looked white both after
+yellow and after white. `#FFB440` and `#FFB4FF` also looked white. This
+supersedes the initial observation that `#FFB401` looked yellow. The tested
+hues are consistent with one on/off decision per channel (`00` off, any
+nonzero value on). Cyan at low channel values and independent brightness
+response have yet to be verified.
+
 When both performance settings change, the app sends one preparation report,
 then DPI, then polling rate, with the vendor's 400 ms delays. This is based on
 the vendor application and has yet to be verified on a physical mouse.

@@ -142,9 +142,9 @@ persistence after app exit or reconnect still require manual checks.
 On FA60, the **Performance** page lets you edit five DPI stages and choose a
 polling rate of 125, 250, 500, or 1000 Hz (a report every 8, 4, 2 or 1 ms). Each
 stage has its own row with a wheel color swatch, a slider, and a number field.
-Select a swatch to edit the stage color with the spectrum, presets, or HEX
-field. The **Stage overview** chart compares the stages. Apply sends the full
-set of five DPI values and wheel colors when any stage is edited. Changing
+Select a swatch to choose Off, Red, Green, Blue, Yellow, Magenta, Cyan, or
+White for the wheel. The **Stage overview** chart compares the stages. Apply
+sends the full set of five DPI values and wheel colors when any stage is edited. Changing
 only the polling rate sends only the polling rate report. Reset restores the
 last applied values for that profile in the current session.
 

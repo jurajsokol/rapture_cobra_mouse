@@ -28,6 +28,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     // Status texts are rebuilt from these when the language changes.
     private Func<string>? statusFactory;
     private Func<string>? batteryStatusFactory;
+    private readonly IReadOnlyList<ColorPresetOption> wheelColorPresets;
     private readonly Dictionary<int, CobraLightingSettings> profileSelections = [];
     private readonly Dictionary<(string DevicePath, int Profile), CobraLightingSettings> appliedLighting = [];
     private readonly Dictionary<(string DevicePath, int Profile), PollingRateOption> pollingRateSelections = [];
@@ -74,6 +75,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             CreateColorPreset("Color_Lime", "#9BE15D"),
             CreateColorPreset("Color_White", "#FFFFFF"),
             CreateColorPreset("Color_Yellow", "#FFFF00")
+        ]);
+        wheelColorPresets = Array.AsReadOnly<ColorPresetOption>(
+        [
+            CreateColorPreset("Mode_Off", "#000000"),
+            CreateColorPreset("Color_Red", "#FF0000"),
+            CreateColorPreset("Color_Green", "#00FF00"),
+            CreateColorPreset("Color_Blue", "#0000FF"),
+            CreateColorPreset("Color_Yellow", "#FFFF00"),
+            CreateColorPreset("Color_Magenta", "#FF00FF"),
+            CreateColorPreset("Color_Cyan", "#00FFFF"),
+            CreateColorPreset("Color_White", "#FFFFFF")
         ]);
 
         LightingModes = Array.AsReadOnly<LightingModeOption>(
@@ -170,7 +182,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             mode.Name = GetLightingModeName(mode.Mode);
         }
         RefreshDirectionNames();
-        foreach (ColorPresetOption preset in ColorPresets)
+        foreach (ColorPresetOption preset in ColorPresets.Concat(wheelColorPresets))
         {
             preset.Name = localizer[preset.ResourceKey];
         }
@@ -529,7 +541,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (!dpiSelections.TryGetValue(key, out IReadOnlyList<DpiStageViewModel>? stages))
         {
             stages = CobraDpiProtocol.DefaultStages
-                .Select((dpi, index) => new DpiStageViewModel(index + 1, dpi, localizer, ColorPresets))
+                .Select((dpi, index) => new DpiStageViewModel(index + 1, dpi, localizer, wheelColorPresets))
                 .ToArray();
             foreach (DpiStageViewModel stage in stages)
             {

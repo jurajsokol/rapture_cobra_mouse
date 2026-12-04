@@ -564,4 +564,10 @@
   <data name="Dpi_EditWheelColors" xml:space="preserve">
     <value>Edit DPI stage colors</value>
   </data>
+  <data name="Color_Green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="Color_Magenta" xml:space="preserve">
+    <value>Magenta</value>
+  </data>
 </root>
