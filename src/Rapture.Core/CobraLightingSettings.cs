@@ -59,8 +59,6 @@ public sealed record CobraLightingSettings
     // The vendor speed slider is inverted in byte 4 of the lighting report.
     public byte ReportSpeed => (byte)(9 - Speed);
 
-    // Both DPI modes carry the stored brightness, including Breathing (DPI).
-    public byte ReportBrightness => Mode is CobraLightingMode.Off or CobraLightingMode.Static or
-        CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi
-        ? (byte)Brightness : (byte)MaximumBrightness;
+    // Wave showed no visible brightness change. Keep the vendor's value for that effect.
+    public byte ReportBrightness => (byte)(Mode == CobraLightingMode.Wave ? MaximumBrightness : Brightness);
 }

@@ -15,7 +15,7 @@ namespace Rapture.Desktop.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject, IDisposable
 {
-    private const double minimumStaticPreviewOpacity = 0.35;
+    private const double minimumPreviewOpacity = 0.35;
     private static readonly RgbColor sampleColor = new(255, 180, 0);
 
     private readonly ICobraDeviceService devices;
@@ -588,7 +588,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(LightingSummary))]
     [NotifyPropertyChangedFor(nameof(MousePreviewBrush))]
     [NotifyPropertyChangedFor(nameof(IsPreviewOff))]
-    [NotifyPropertyChangedFor(nameof(ShowsUnlitPreview))]
     [NotifyPropertyChangedFor(nameof(IsPreviewPulsing))]
     [NotifyPropertyChangedFor(nameof(PreviewCycleMode))]
     [NotifyPropertyChangedFor(nameof(PreviewCycleOpacity))]
@@ -652,11 +651,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         : localizer["Speed_NoAnimation"];
     public string BrightnessDescription => SelectedLightingMode?.Mode switch
     {
-        _ when SelectedLightingMode?.SupportsBrightness == true =>
-            $"{Brightness} / {CobraLightingSettings.MaximumBrightness}",
         CobraLightingMode.Off => localizer["Brightness_Off"],
+        CobraLightingMode.Wave => localizer["Brightness_Fixed"],
         null => localizer["Brightness_SelectMode"],
-        _ => localizer["Brightness_Fixed"]
+        _ => $"{Brightness} / {CobraLightingSettings.MaximumBrightness}"
     };
     public string LightingDescription => SelectedProfile is null
         ? localizer["LightingDesc_ChooseProfile"]
@@ -741,11 +739,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     // ---------------------------------------------------------------- Live preview
 
     // The low setting remains lit; interpolate the levels in between.
-    private double previewBrightness => minimumStaticPreviewOpacity + (1 - minimumStaticPreviewOpacity) *
+    private double previewBrightness => minimumPreviewOpacity + (1 - minimumPreviewOpacity) *
         (Brightness - CobraLightingSettings.MinimumBrightness) /
         (CobraLightingSettings.MaximumBrightness - CobraLightingSettings.MinimumBrightness);
 
-    public IBrush MousePreviewBrush => SelectedLightingMode?.Mode == CobraLightingMode.Static
+    public IBrush MousePreviewBrush => SelectedLightingMode?.SupportsColor == true
         ? new SolidColorBrush(SelectedColor, previewBrightness) : PreviewBrush;
 
     public bool IsPreviewOff => SelectedLightingMode?.Mode is null or CobraLightingMode.Off;
@@ -756,11 +754,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             SelectedLightingMode.Mode,
         _ => null
     };
-    public double PreviewCycleOpacity => SelectedLightingMode?.Mode is CobraLightingMode.StaticDpi or
-        CobraLightingMode.BreathingDpi ? previewBrightness : 1;
+    public double PreviewCycleOpacity => PreviewCycleMode is not null &&
+        SelectedLightingMode?.SupportsBrightness == true ? previewBrightness : 1;
     public bool IsPreviewDirectionReversed => SelectedLightingDirection?.Value == 0;
-    public bool ShowsUnlitPreview => IsPreviewOff || SelectedLightingMode?.SupportsBrightness == true ||
-        PreviewCycleMode is CobraLightingMode.CycleBreathing or CobraLightingMode.MarqueeMixedColor;
     public bool IsPreviewPulsing => SelectedLightingMode?.Mode == CobraLightingMode.Breathing;
 
     public string LightingSummary => SelectedLightingMode?.Mode switch
@@ -769,13 +765,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         CobraLightingMode.Off => localizer["Summary_Off"],
         CobraLightingMode.Static => localizer.Format("Summary_Static", HexColor, Brightness,
             CobraLightingSettings.MaximumBrightness),
-        CobraLightingMode.Breathing => localizer.Format("Summary_Breathing", HexColor, Speed,
-            CobraLightingSettings.MaximumSpeed),
+        CobraLightingMode.Breathing => localizer.Format("Summary_Breathing", HexColor, Brightness, Speed),
         CobraLightingMode.StaticDpi => localizer.Format("Summary_ModeBrightness", SelectedLightingMode.Name, Brightness),
-        CobraLightingMode.BreathingDpi => localizer.Format("Summary_ModeBrightnessSpeed", SelectedLightingMode.Name,
-            Brightness, Speed),
-        _ => localizer.Format("Summary_Multicolor", SelectedLightingMode.Name, Speed,
-            CobraLightingSettings.MaximumSpeed)
+        CobraLightingMode.Wave => localizer.Format("Summary_ModeSpeed", SelectedLightingMode.Name, Speed),
+        _ => localizer.Format("Summary_ModeBrightnessSpeed", SelectedLightingMode.Name, Brightness, Speed)
     };
 
     // The mouse button region under the pointer or keyboard focus in the preview.
@@ -1171,12 +1164,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             CobraLightingMode.Static =>
                 localizer.Format("Sel_Static", mode.Name, color, settings.Brightness, settings.Direction),
             CobraLightingMode.Breathing =>
-                localizer.Format("Sel_Breathing", mode.Name, color, settings.Speed, settings.Direction),
+                localizer.Format("Sel_Breathing", mode.Name, color, settings.Brightness, settings.Speed, settings.Direction),
             CobraLightingMode.StaticDpi =>
                 localizer.Format("Sel_Brightness", mode.Name, settings.Brightness, GetDpiDirectionName(settings.Direction)),
             CobraLightingMode.BreathingDpi => localizer.Format("Sel_BrightnessSpeed", mode.Name, settings.Brightness,
                 settings.Speed, GetDpiDirectionName(settings.Direction)),
-            _ when mode.SupportsSpeed => localizer.Format("Sel_Animated", mode.Name, settings.Speed, settings.Direction),
+            CobraLightingMode.Wave => localizer.Format("Sel_Speed", mode.Name, settings.Speed, settings.Direction),
+            _ when mode.SupportsSpeed => localizer.Format("Sel_Animated", mode.Name, settings.Brightness,
+                settings.Speed, settings.Direction),
             _ => localizer.Format("Sel_Plain", mode.Name, settings.Direction)
         };
         IsBusy = true;

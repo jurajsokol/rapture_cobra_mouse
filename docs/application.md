@@ -17,10 +17,9 @@ click the primary Apply button in the bottom bar. Modes are Off,
 Static, Breathing, Neon, Cycle breathing, Static (DPI), Breathing (DPI), Wave,
 and Marquee mixed color.
 Static and Breathing use the color picker (saturation/brightness area, hue slider
-and HEX field) or the preset swatches. Static also offers
-eight brightness levels (1–8), as do both DPI modes. The other animated modes
-send fixed brightness 8. Breathing, Neon, Cycle
-breathing, Breathing (DPI), Wave, and Marquee mixed color offer an **Animation
+and HEX field) or the preset swatches. Seven modes offer a **Brightness** slider
+with levels 1–8. Off disables the effect, and Wave uses fixed brightness.
+Breathing, Neon, Cycle breathing, Breathing (DPI), Wave, and Marquee mixed color offer an **Animation
 speed** slider with eight steps (1 slow, 8 fast). Brightness and speed selections
 are retained when switching modes. Edits take effect on Apply.
 
@@ -264,8 +263,7 @@ classes and manual notification setters were removed.
   report sequencing, invalid battery data, timeout/cancellation/disconnect cleanup,
   matching monitor collections to the correct mouse, selection changes, listener
   restart, and toolkit-generated view-model state. Lighting tests additionally
-  check all nine mode IDs, eight Static brightness levels, stored brightness for
-  both DPI modes, fixed brightness for the other animations, inverted speed
+  check all nine mode IDs, the eight brightness values and Wave's fixed value, inverted speed
   encoding, invalid settings, both direction encodings with preserved report sequencing, and
   mode/brightness/speed/direction selection through Apply. Profile tests check
   both report bytes for profiles 1–5, invalid profile rejection, separate session

@@ -355,8 +355,7 @@
                                                                        Height="{DynamicResource Size.Mouse.Height}" />
                                                             <Path Classes="mousePanel" Data="{StaticResource Geometry.Mouse.Panel}" />
                                                             <Path Classes="seam" Data="{StaticResource Geometry.Mouse.Seams}" />
-                                                            <Path Classes="strip unlit" Data="{StaticResource Geometry.Mouse.Strip}"
-                                                                  IsVisible="{Binding ShowsUnlitPreview}" />
+                                                            <Path Classes="strip unlit" Data="{StaticResource Geometry.Mouse.Strip}" />
                                                             <controls:PulseDecorator IsPulsing="{Binding IsPreviewPulsing}"
                                                                                      PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
                                                                                      MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}">
@@ -387,7 +386,7 @@
 
                                                         <!-- Back ring (stroke centered on r = 21 around 134,350) -->
                                                         <Ellipse Classes="ring unlit" Canvas.Left="111" Canvas.Top="327" Width="46" Height="46"
-                                                                 IsVisible="{Binding ShowsUnlitPreview}" IsHitTestVisible="False" />
+                                                                 IsHitTestVisible="False" />
                                                         <controls:PulseDecorator IsPulsing="{Binding IsPreviewPulsing}"
                                                                                  PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
                                                                                  MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}"

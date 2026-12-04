@@ -20,8 +20,7 @@ public sealed partial class LightingModeOption : ObservableObject, IEquatable<Li
     private string name;
 
     public bool SupportsColor => Mode is CobraLightingMode.Static or CobraLightingMode.Breathing;
-    public bool SupportsBrightness => Mode is CobraLightingMode.Static or CobraLightingMode.StaticDpi or
-        CobraLightingMode.BreathingDpi;
+    public bool SupportsBrightness => Mode is not (CobraLightingMode.Off or CobraLightingMode.Wave);
     public bool SupportsSpeed => Mode is CobraLightingMode.Breathing or CobraLightingMode.Neon or
         CobraLightingMode.CycleBreathing or CobraLightingMode.BreathingDpi or CobraLightingMode.Wave or
         CobraLightingMode.MarqueeMixedColor;

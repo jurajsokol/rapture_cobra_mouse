@@ -41,9 +41,15 @@ public class LightingViewModelTests
             await viewModel.ApplyCommand.ExecuteAsync(null);
             Assert.That(sent[^1], Is.EqualTo(new CobraLightingSettings(mode.Mode, new RgbColor(10, 20, 30), 3, 6)));
             Assert.That(viewModel.Status, Does.Contain(mode.Name));
-            if (mode.SupportsBrightness)
+            if (mode.Mode is not (CobraLightingMode.Off or CobraLightingMode.Wave))
             {
                 Assert.That(viewModel.Status, Does.Contain("brightness 3/8"));
+                Assert.That(viewModel.LightingSummary, Does.Contain("brightness 3/8"));
+            }
+            else
+            {
+                Assert.That(viewModel.Status, Does.Not.Contain("brightness"));
+                Assert.That(viewModel.LightingSummary, Does.Not.Contain("brightness"));
             }
             if (mode.SupportsSpeed)
             {
@@ -70,8 +76,8 @@ public class LightingViewModelTests
         {
             viewModel.SelectedLightingMode = mode;
             Assert.That(viewModel.CanChooseColor, Is.EqualTo(mode.Mode is CobraLightingMode.Static or CobraLightingMode.Breathing));
-            Assert.That(viewModel.CanAdjustBrightness, Is.EqualTo(mode.Mode is CobraLightingMode.Static or
-                CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi));
+            Assert.That(viewModel.CanAdjustBrightness,
+                Is.EqualTo(mode.Mode is not (CobraLightingMode.Off or CobraLightingMode.Wave)));
             Assert.That(viewModel.CanAdjustSpeed, Is.EqualTo(mode.Mode is CobraLightingMode.Breathing or
                 CobraLightingMode.Neon or CobraLightingMode.CycleBreathing or CobraLightingMode.Wave or
                 CobraLightingMode.BreathingDpi or CobraLightingMode.MarqueeMixedColor));
@@ -81,13 +87,38 @@ public class LightingViewModelTests
         Assert.That(notifications, Does.Contain(nameof(viewModel.BrightnessDescription)));
         Assert.That(notifications, Does.Contain(nameof(viewModel.CanAdjustSpeed)));
         Assert.That(notifications, Does.Contain(nameof(viewModel.SpeedDescription)));
-        Assert.That(viewModel.BrightnessDescription, Does.Contain("Fixed at maximum"));
+        Assert.That(viewModel.BrightnessDescription, Is.EqualTo("2 / 8"));
         Assert.That(viewModel.SpeedDescription, Is.EqualTo("5 / 8"));
+
+        viewModel.SelectedLightingMode = viewModel.LightingModes.Single(mode => mode.Mode == CobraLightingMode.Wave);
+        Assert.That(viewModel.BrightnessDescription, Is.EqualTo("Fixed in this mode"));
+        Assert.That(viewModel.CanAdjustSpeed, Is.True);
 
         viewModel.SelectedLightingMode = viewModel.LightingModes.Single(mode => mode.Mode == CobraLightingMode.Static);
         Assert.That(viewModel.Brightness, Is.EqualTo(2));
         Assert.That(viewModel.CanAdjustSpeed, Is.False);
         Assert.That(viewModel.Speed, Is.EqualTo(5));
+    }
+
+    [TestCase(CobraLightingMode.Neon, true)]
+    [TestCase(CobraLightingMode.CycleBreathing, true)]
+    [TestCase(CobraLightingMode.Wave, false)]
+    [TestCase(CobraLightingMode.MarqueeMixedColor, true)]
+    public void MulticolorPreviewFollowsModeBrightness(CobraLightingMode mode, bool dims)
+    {
+        using MainWindowViewModel viewModel = new(new StubCobraDeviceService());
+        viewModel.SelectedLightingMode = viewModel.LightingModes.Single(option => option.Mode == mode);
+        Rapture.Desktop.Controls.LightingPreview preview = new() { CycleMode = viewModel.PreviewCycleMode };
+
+        viewModel.Brightness = CobraLightingSettings.MinimumBrightness;
+        preview.CycleOpacity = viewModel.PreviewCycleOpacity;
+        Assert.That(preview.SolidBrush?.Opacity, dims ? Is.InRange(0.01, 0.99) : Is.EqualTo(1));
+        Assert.That(preview.StripBrush?.Opacity, Is.EqualTo(preview.SolidBrush?.Opacity));
+
+        viewModel.Brightness = CobraLightingSettings.MaximumBrightness;
+        preview.CycleOpacity = viewModel.PreviewCycleOpacity;
+        Assert.That(preview.SolidBrush?.Opacity, Is.EqualTo(1));
+        Assert.That(preview.StripBrush?.Opacity, Is.EqualTo(1));
     }
 
     [TestCase(CobraLightingMode.StaticDpi, "holding each color steady")]

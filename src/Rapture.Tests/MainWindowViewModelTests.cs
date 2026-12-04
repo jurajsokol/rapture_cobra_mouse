@@ -87,12 +87,12 @@ public class MainWindowViewModelTests
         Assert.That(viewModel.HexColor, Is.EqualTo("#010203"));
     }
 
-    [Test]
-    public void StaticBrightnessDimsTheMousePreviewAndPreservesTheSelectedColor()
+    [TestCase(CobraLightingMode.Static)]
+    [TestCase(CobraLightingMode.Breathing)]
+    public void SolidColorBrightnessDimsTheMousePreviewAndPreservesTheSelectedColor(CobraLightingMode mode)
     {
         using MainWindowViewModel viewModel = new(new StubCobraDeviceService());
-        LightingModeOption breathing = viewModel.SelectedLightingMode!;
-        viewModel.SelectedLightingMode = viewModel.LightingModes.Single(mode => mode.Mode == CobraLightingMode.Static);
+        viewModel.SelectedLightingMode = viewModel.LightingModes.Single(option => option.Mode == mode);
         viewModel.ChoosePresetCommand.Execute("#FFB400");
         List<string?> notifications = [];
         viewModel.PropertyChanged += (_, args) => notifications.Add(args.PropertyName);
@@ -112,7 +112,7 @@ public class MainWindowViewModelTests
         viewModel.Brightness = CobraLightingSettings.MinimumBrightness;
         Assert.That(viewModel.PreviewBrush.Opacity, Is.EqualTo(1));
         notifications.Clear();
-        viewModel.SelectedLightingMode = breathing;
+        viewModel.SelectedLightingMode = viewModel.LightingModes.Single(option => option.Mode == CobraLightingMode.Off);
         Assert.That(viewModel.MousePreviewBrush.Opacity, Is.EqualTo(1));
         Assert.That(notifications, Does.Contain(nameof(viewModel.MousePreviewBrush)));
     }

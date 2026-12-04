@@ -124,16 +124,16 @@
     <value>Statické · {0} · jas {1}/{2}</value>
   </data>
   <data name="Summary_Breathing" xml:space="preserve">
-    <value>Dýchání · {0} · rychlost {1}/{2}</value>
+    <value>Dýchání · {0} · jas {1}/8 · rychlost {2}/8</value>
   </data>
   <data name="Summary_ModeBrightness" xml:space="preserve">
     <value>{0} · jas {1}/8</value>
   </data>
+  <data name="Summary_ModeSpeed" xml:space="preserve">
+    <value>{0} · rychlost {1}/8</value>
+  </data>
   <data name="Summary_ModeBrightnessSpeed" xml:space="preserve">
     <value>{0} · jas {1}/8 · rychlost {2}/8</value>
-  </data>
-  <data name="Summary_Multicolor" xml:space="preserve">
-    <value>{0} · vícebarevné · rychlost {1}/{2}</value>
   </data>
   <data name="Lighting_Heading" xml:space="preserve">
     <value>Osvětlení</value>
@@ -258,11 +258,11 @@
   <data name="Brightness_Off" xml:space="preserve">
     <value>Vypnuto</value>
   </data>
+  <data name="Brightness_Fixed" xml:space="preserve">
+    <value>V tomto režimu je jas pevný</value>
+  </data>
   <data name="Brightness_SelectMode" xml:space="preserve">
     <value>Vyberte režim</value>
-  </data>
-  <data name="Brightness_Fixed" xml:space="preserve">
-    <value>U tohoto efektu pevně na maximu</value>
   </data>
   <data name="Speed_Label" xml:space="preserve">
     <value>Rychlost animace</value>
@@ -418,7 +418,7 @@
     <value>{0}, {1}, jas {2}/8, směr {3}</value>
   </data>
   <data name="Sel_Breathing" xml:space="preserve">
-    <value>{0}, {1}, rychlost {2}/8, směr {3}</value>
+    <value>{0}, {1}, jas {2}/8, rychlost {3}/8, směr {4}</value>
   </data>
   <data name="Sel_Brightness" xml:space="preserve">
     <value>{0}, jas {1}/8, {2}</value>
@@ -426,8 +426,11 @@
   <data name="Sel_BrightnessSpeed" xml:space="preserve">
     <value>{0}, jas {1}/8, rychlost {2}/8, {3}</value>
   </data>
-  <data name="Sel_Animated" xml:space="preserve">
+  <data name="Sel_Speed" xml:space="preserve">
     <value>{0}, rychlost {1}/8, směr {2}</value>
+  </data>
+  <data name="Sel_Animated" xml:space="preserve">
+    <value>{0}, jas {1}/8, rychlost {2}/8, směr {3}</value>
   </data>
   <data name="Sel_Plain" xml:space="preserve">
     <value>{0}, směr {1}</value>

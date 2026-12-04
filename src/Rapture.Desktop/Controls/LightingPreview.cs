@@ -180,6 +180,7 @@ public sealed class LightingPreview : Panel
         if (change.Property == CycleOpacityProperty)
         {
             cycleBrush.Opacity = CycleOpacity;
+            movingStripBrush.Opacity = CycleOpacity;
         }
 
         if (change.Property == CycleModeProperty || change.Property == SpeedProperty)

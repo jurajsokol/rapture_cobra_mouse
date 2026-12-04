@@ -12,9 +12,9 @@ preliminary report sequence on `fa60`; independent replay remains to be tested.
 
 The Avalonia application implements battery monitoring and lighting controls for
 profiles 1–5 on the captured FA60 connection: Off, Static, Breathing, Neon, Cycle
-breathing, Static (DPI), Breathing (DPI), Wave, and Marquee mixed color. Static
-and both DPI modes offer eight brightness levels. The DPI modes can cycle the
-palette or use the wheel color at Apply. Static (DPI) holds each displayed color
+breathing, Static (DPI), Breathing (DPI), Wave, and Marquee mixed color. Seven
+modes offer eight brightness levels. Wave uses fixed brightness. The DPI modes
+can cycle the palette or use the wheel color at Apply. Static (DPI) holds each displayed color
 steady. Breathing (DPI) fades it in and out at one of eight speeds. Each profile retains its
 own lighting selection for the current app session; Apply sends it to the selected
 profile. Profiles 2–5 follow the vendor builder and still need hardware validation.

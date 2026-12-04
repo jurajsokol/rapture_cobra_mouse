@@ -121,16 +121,16 @@
     <value>Static · {0} · brightness {1}/{2}</value>
   </data>
   <data name="Summary_Breathing" xml:space="preserve">
-    <value>Breathing · {0} · speed {1}/{2}</value>
+    <value>Breathing · {0} · brightness {1}/8 · speed {2}/8</value>
   </data>
   <data name="Summary_ModeBrightness" xml:space="preserve">
     <value>{0} · brightness {1}/8</value>
   </data>
+  <data name="Summary_ModeSpeed" xml:space="preserve">
+    <value>{0} · speed {1}/8</value>
+  </data>
   <data name="Summary_ModeBrightnessSpeed" xml:space="preserve">
     <value>{0} · brightness {1}/8 · speed {2}/8</value>
-  </data>
-  <data name="Summary_Multicolor" xml:space="preserve">
-    <value>{0} · multicolor · speed {1}/{2}</value>
   </data>
   <data name="Lighting_Heading" xml:space="preserve">
     <value>Lighting</value>
@@ -255,11 +255,11 @@
   <data name="Brightness_Off" xml:space="preserve">
     <value>Off</value>
   </data>
+  <data name="Brightness_Fixed" xml:space="preserve">
+    <value>Fixed in this mode</value>
+  </data>
   <data name="Brightness_SelectMode" xml:space="preserve">
     <value>Select a mode</value>
-  </data>
-  <data name="Brightness_Fixed" xml:space="preserve">
-    <value>Fixed at maximum for this effect</value>
   </data>
   <data name="Speed_Label" xml:space="preserve">
     <value>Animation speed</value>
@@ -415,7 +415,7 @@
     <value>{0}, {1}, brightness {2}/8, direction {3}</value>
   </data>
   <data name="Sel_Breathing" xml:space="preserve">
-    <value>{0}, {1}, speed {2}/8, direction {3}</value>
+    <value>{0}, {1}, brightness {2}/8, speed {3}/8, direction {4}</value>
   </data>
   <data name="Sel_Brightness" xml:space="preserve">
     <value>{0}, brightness {1}/8, {2}</value>
@@ -423,8 +423,11 @@
   <data name="Sel_BrightnessSpeed" xml:space="preserve">
     <value>{0}, brightness {1}/8, speed {2}/8, {3}</value>
   </data>
-  <data name="Sel_Animated" xml:space="preserve">
+  <data name="Sel_Speed" xml:space="preserve">
     <value>{0}, speed {1}/8, direction {2}</value>
+  </data>
+  <data name="Sel_Animated" xml:space="preserve">
+    <value>{0}, brightness {1}/8, speed {2}/8, direction {3}</value>
   </data>
   <data name="Sel_Plain" xml:space="preserve">
     <value>{0}, direction {1}</value>

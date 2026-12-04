@@ -7,14 +7,14 @@ public class LightingSettingsTests
 {
     [TestCase(CobraLightingMode.Off, "050D0100070101020301010000")]
     [TestCase(CobraLightingMode.Static, "050D0101070101020301010000")]
-    [TestCase(CobraLightingMode.Breathing, "050D0102070801020301010000")]
-    [TestCase(CobraLightingMode.Neon, "050D0103070801020301010000")]
-    [TestCase(CobraLightingMode.CycleBreathing, "050D0104070801020301010000")]
+    [TestCase(CobraLightingMode.Breathing, "050D0102070101020301010000")]
+    [TestCase(CobraLightingMode.Neon, "050D0103070101020301010000")]
+    [TestCase(CobraLightingMode.CycleBreathing, "050D0104070101020301010000")]
     [TestCase(CobraLightingMode.StaticDpi, "050D0105070101020301010000")]
     [TestCase(CobraLightingMode.BreathingDpi, "050D0106070101020301010000")]
     [TestCase(CobraLightingMode.Wave, "050D0107070801020301010000")]
-    [TestCase(CobraLightingMode.MarqueeMixedColor, "050D0108070801020301010000")]
-    public void ReportsMatchVendorModeIndicesAndBrightnessRules(CobraLightingMode mode, string expected)
+    [TestCase(CobraLightingMode.MarqueeMixedColor, "050D0108070101020301010000")]
+    public void ReportsUseVendorModeIndicesAndModeBrightness(CobraLightingMode mode, string expected)
     {
         CobraLightingSettings settings = new(mode, new RgbColor(1, 2, 3), 1);
         Assert.That(Convert.ToHexString(CobraLightingProtocol.CreateLightingReport(settings)), Is.EqualTo(expected));
@@ -28,10 +28,14 @@ public class LightingSettingsTests
     [TestCase(6)]
     [TestCase(7)]
     [TestCase(8)]
-    public void StaticBrightnessUsesAllEightDeviceLevels(int brightness)
+    public void ReportsUseSelectedBrightnessExceptInWave(int brightness)
     {
-        CobraLightingSettings settings = new(CobraLightingMode.Static, new RgbColor(255, 180, 0), brightness);
-        Assert.That(CobraLightingProtocol.CreateLightingReport(settings)[5], Is.EqualTo(brightness));
+        foreach (CobraLightingMode mode in Enum.GetValues<CobraLightingMode>())
+        {
+            CobraLightingSettings settings = new(mode, new RgbColor(255, 180, 0), brightness);
+            int expected = mode == CobraLightingMode.Wave ? CobraLightingSettings.MaximumBrightness : brightness;
+            Assert.That(CobraLightingProtocol.CreateLightingReport(settings)[5], Is.EqualTo(expected), mode.ToString());
+        }
     }
 
     [TestCase(0)]
@@ -63,7 +67,7 @@ public class LightingSettingsTests
             CobraLightingSettings settings = new(mode, new RgbColor(1, 2, 3), speed: speed);
             byte[] report = CobraLightingProtocol.CreateLightingReport(settings);
             Assert.That(report[4], Is.EqualTo(expectedByte), $"{mode} at speed {speed}");
-            Assert.That(report[5], Is.EqualTo(8), "Speed must not change animated brightness.");
+            Assert.That(report[5], Is.EqualTo(CobraLightingSettings.MaximumBrightness));
         }
     }
 
@@ -103,12 +107,12 @@ public class LightingSettingsTests
     }
 
     [Test]
-    public async Task AnimationSpeedReachesTheTransport()
+    public async Task AnimationSpeedAndBrightnessReachTheTransport()
     {
         List<string> actions = [];
         CobraLightingController controller = new(_ => new RecordingConnection(actions), (_, _) => Task.CompletedTask);
         await controller.ApplyLightingAsync(new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134),
-            new CobraLightingSettings(CobraLightingMode.Wave, new RgbColor(255, 180, 0), speed: 8));
-        Assert.That(actions, Is.EqualTo(new[] { "0C040105", "050D01070108FFB40001010000", "dispose" }));
+            new CobraLightingSettings(CobraLightingMode.MarqueeMixedColor, new RgbColor(255, 180, 0), brightness: 3, speed: 8));
+        Assert.That(actions, Is.EqualTo(new[] { "0C040105", "050D01080103FFB40001010000", "dispose" }));
     }
 }

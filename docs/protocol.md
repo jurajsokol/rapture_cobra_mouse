@@ -134,10 +134,14 @@ DPI palette. The direction field at byte 10 selects the palette behavior for
 both selectors. Value 1 cycles the palette and value 0 uses the wheel color
 present when the effect is applied. Selector 5 holds each shown color steady.
 Selector 6 fades it in and out and pulsed faster at speed 8 than at speed 1.
-Both responded to brightness. The independent app exposes those
-controls. This was a visual check with successful HID writes. The existing USB
-capture covers ordinary Breathing only, and the behavior with a custom DPI
-color table remains unverified.
+Both responded to brightness. This was a visual check with successful HID
+writes. The existing USB capture covers ordinary Breathing only, and the
+behavior with a custom DPI color table remains unverified.
+
+In a user hardware test of the independent app, Breathing, Neon, Cycle breathing,
+and Marquee mixed color responded to changes in byte 5. Wave showed the same
+visible brightness across the tested settings. The app now uses the vendor
+value of 8 for Wave and sends the selected level (1–8) for the other modes.
 
 The XML's `wireless_breathing_slider` also ranges from 1–8, defaulting to 2.
 The same value-change handler stores it in the speed field; the builder

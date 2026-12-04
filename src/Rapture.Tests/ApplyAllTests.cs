@@ -48,12 +48,11 @@ public class ApplyAllTests
         DeviceCallLog log = new();
         using MainWindowViewModel viewModel = new(log.CreateService()) { SelectedDevice = supportedDevice };
         viewModel.Brightness = 3;
-        viewModel.SelectedLightingMode = viewModel.LightingModes.Single(mode => mode.Mode == CobraLightingMode.Static);
 
         await viewModel.ApplyAllCommand.ExecuteAsync(null);
 
         Assert.That(log.Calls, Is.EqualTo(new[] { "lighting" }));
-        Assert.That(log.Lighting[0].Mode, Is.EqualTo(CobraLightingMode.Static));
+        Assert.That(log.Lighting[0].Mode, Is.EqualTo(CobraLightingMode.Breathing));
         Assert.That(log.Lighting[0].Brightness, Is.EqualTo(3));
     }
 
