@@ -51,6 +51,7 @@
                 <Setter Property="Background" Value="{DynamicResource Brush.Segment.Selected}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Segment.Selected}" />
             </Style>
             <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />

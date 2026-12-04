@@ -29,7 +29,10 @@
     <Color x:Key="Color.Success">#7EE2A8</Color>
     <Color x:Key="Color.Focus.Ring">#FF8A2B</Color>
     <Color x:Key="Color.Hover.Overlay">#14FFFFFF</Color>
-    <x:Double x:Key="Opacity.Preview.Glow">0.45</x:Double>
+    <!-- Mockup glow: the lighting color at about 33% alpha (hex 55) in the dark theme. -->
+    <x:Double x:Key="Opacity.Preview.Glow">0.33</x:Double>
+    <!-- The dark theme raises the selected segment with fill only, without a shadow. -->
+    <BoxShadows x:Key="Shadow.Segment.Selected">0 0 0 0 #00000000</BoxShadows>
 
     <!-- FluentTheme accent overrides so built-in controls use the palette. -->
     <Color x:Key="SystemAccentColor">#FF8A2B</Color>

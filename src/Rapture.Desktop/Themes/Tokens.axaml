@@ -47,6 +47,8 @@
     <x:Double x:Key="Space.Field">8</x:Double>
     <x:Double x:Key="Space.Inline">10</x:Double>
     <x:Double x:Key="Space.Toolbar">16</x:Double>
+    <!-- Gap between the DPI and polling sections of the performance card. -->
+    <x:Double x:Key="Space.Performance">28</x:Double>
     <x:Double x:Key="Space.Tight">4</x:Double>
 
     <!-- Sizes -->
@@ -65,7 +67,7 @@
     <x:Double x:Key="Size.StageMinHeight">72</x:Double>
     <x:Double x:Key="Size.StageMarker">8</x:Double>
     <x:Double x:Key="Size.Preview">360</x:Double>
-    <x:Double x:Key="Size.Preview.Glow">300</x:Double>
+    <x:Double x:Key="Size.Preview.Glow">380</x:Double>
     <x:Double x:Key="Size.Logo">28</x:Double>
     <x:Double x:Key="Size.StatusDot">8</x:Double>
     <x:Double x:Key="Size.Divider">1</x:Double>

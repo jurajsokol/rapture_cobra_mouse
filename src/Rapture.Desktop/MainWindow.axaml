@@ -256,6 +256,7 @@
                         </Grid>
 
                         <controls:LightingPreview Name="MouseLightingPreview" Grid.Row="1"
+                                                  VerticalAlignment="Top"
                                                   Margin="{DynamicResource Space.Preview.Area}"
                                                   MinHeight="{DynamicResource Size.Preview}"
                                                   CycleMode="{Binding PreviewCycleMode}" Speed="{Binding Speed}"
@@ -537,7 +538,7 @@
                 <!-- ======================================== Performance -->
                 <Border Name="PerformanceCard" Classes="card">
                     <Grid ColumnDefinitions="1.6*,*" RowDefinitions="Auto,Auto"
-                          ColumnSpacing="{DynamicResource Space.Gap}" RowSpacing="{DynamicResource Space.Gap}"
+                          ColumnSpacing="{DynamicResource Space.Performance}" RowSpacing="{DynamicResource Space.Performance}"
                           Container.Name="Performance" Container.Sizing="Width">
                         <StackPanel Name="DpiSection" Spacing="{DynamicResource Space.Toolbar}">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">

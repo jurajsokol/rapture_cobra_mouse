@@ -1,8 +1,8 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Rounded informational pill. -->
+    <!-- Rounded informational pill. Idle it is an outline only, as in the mockup. -->
     <Style Selector="Border.pill">
-        <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
         <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
         <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
