@@ -14,20 +14,29 @@ dotnet run --project src/Rapture.Desktop
 The app discovers supported USB configuration collections on opening. Select the
 FA60 entry in the top bar, choose a **Profile** (1–5), choose a lighting mode, and
 click the primary Apply button in the bottom bar. Modes are Off,
-Static, Breathing, Neon, Cycle breathing, Wave, and Marquee mixed color.
+Static, Breathing, Neon, Cycle breathing, Static (DPI), Breathing (DPI), Wave,
+and Marquee mixed color.
 Static and Breathing use the color picker (saturation/brightness area, hue slider
 and HEX field) or the preset swatches. Static also offers
-eight brightness levels (1–8). The other animated effects choose their own colors.
-The vendor builder fixes animated brightness at 8, so the brightness slider is
-enabled only for Static; its selection is retained when switching modes.
-Breathing, Neon, Cycle breathing, Wave, and Marquee mixed color offer an
-**Animation speed** slider with eight steps (1 slow, 8 fast). Speed is disabled
-for Off and Static and retained when switching modes. Edits take effect on Apply.
+eight brightness levels (1–8), as do both DPI modes. The other animated modes
+send fixed brightness 8. Breathing, Neon, Cycle
+breathing, Breathing (DPI), Wave, and Marquee mixed color offer an **Animation
+speed** slider with eight steps (1 slow, 8 fast). Brightness and speed selections
+are retained when switching modes. Edits take effect on Apply.
+
+In both DPI modes, **Cycle DPI colors** steps through the DPI palette and
+**Active DPI color** uses the wheel's color at the moment you click Apply. Static
+(DPI) holds each selected color at a steady brightness. Breathing (DPI) fades
+each selected color in and out. After switching DPI stages, click **Use current
+wheel color** to reapply an already saved effect. The preview approximates the timing and uses
+the default DPI palette, with stage 3 blue as the single-color sample. The FA60
+test used the existing DPI color table. Custom stage color writes remain unverified.
 
 **Direction** defaults to value 1. In Wave, it travels **Left to right**. In
 Marquee mixed color, it means **Start on right**, followed by a return pass from
-the left. Value 0 mirrors the motion. Both choices remain available in every
-lighting mode. See the [direction investigation](lighting-direction.md) for
+the left. Value 0 mirrors the motion. In the DPI modes, value 1 means **Cycle
+DPI colors** and value 0 means **Active DPI color**. See the
+[direction investigation](lighting-direction.md) for
 hardware observations and remaining checks.
 
 Each profile retains its own mode, color, brightness, speed, and direction selection during
@@ -122,9 +131,11 @@ with brightness 8 and speed 2. Applying targets the chosen profile with its mode
 brightness, speed, and direction. Remaining unknown parameters retain their captured
 values. Mode IDs, brightness, speed, and direction encoding are recovered from the installed vendor resources and packet
 builder; only the original Breathing color payloads have been captured on USB.
-Direction control in Wave and Marquee is manually confirmed by the user;
-other modes, brightness/speed endpoints, and profiles 2–5 still require independent
-hardware validation. The five-profile range and profile bytes come from static vendor
+Direction control in Wave and Marquee is manually confirmed by the user. The
+DPI mode tests covered both brightness endpoints and the speed endpoints for
+Breathing (DPI). Direction in the other modes, the remaining brightness and
+speed endpoints, and profiles 2–5 still require independent hardware validation.
+The five-profile range and profile bytes come from static vendor
 analysis; existing USB captures cover only profile 1. Active-profile behavior and
 persistence after app exit or reconnect still require manual checks.
 
@@ -251,9 +262,9 @@ classes and manual notification setters were removed.
   report sequencing, invalid battery data, timeout/cancellation/disconnect cleanup,
   matching monitor collections to the correct mouse, selection changes, listener
   restart, and toolkit-generated view-model state. Lighting tests additionally
-  check all seven mode IDs, eight Static brightness levels, forced animated
-  brightness, inverted speed encoding across all five animated modes, invalid
-  settings, both direction encodings with preserved report sequencing, and
+  check all nine mode IDs, eight Static brightness levels, stored brightness for
+  both DPI modes, fixed brightness for the other animations, inverted speed
+  encoding, invalid settings, both direction encodings with preserved report sequencing, and
   mode/brightness/speed/direction selection through Apply. Profile tests check
   both report bytes for profiles 1–5, invalid profile rejection, separate session
   selections, command availability, and the profile snapshot during an update.

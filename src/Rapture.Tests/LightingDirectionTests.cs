@@ -73,8 +73,13 @@ public class LightingDirectionTests
         {
             viewModel.SelectedLightingMode = mode;
             Assert.That(viewModel.CanAdjustDirection, Is.True);
-            string[] labels = mode.Mode == CobraLightingMode.MarqueeMixedColor
-                ? ["Start on left", "Start on right"] : ["Right to left", "Left to right"];
+            string[] labels = mode.Mode switch
+            {
+                CobraLightingMode.MarqueeMixedColor => ["Start on left", "Start on right"],
+                CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi =>
+                    ["Active DPI color", "Cycle DPI colors"],
+                _ => ["Right to left", "Left to right"]
+            };
             Assert.That(viewModel.LightingDirections.Select(direction => direction.Name), Is.EqualTo(labels));
             foreach (LightingDirectionOption direction in viewModel.LightingDirections)
             {
@@ -83,7 +88,18 @@ public class LightingDirectionTests
                 Assert.That(sent.Count, Is.EqualTo(before));
                 await viewModel.ApplyCommand.ExecuteAsync(null);
                 Assert.That(sent[^1].Direction, Is.EqualTo(direction.Value));
-                Assert.That(viewModel.Status, Does.Contain($"direction {direction.Value}"));
+                string expectedStatus = mode.Mode is CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi
+                    ? labels[direction.Value] : $"direction {direction.Value}";
+                Assert.That(viewModel.Status, Does.Contain(expectedStatus));
+                bool reapplyDpiColor = direction.Value == 0 &&
+                    mode.Mode is CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi;
+                Assert.That(viewModel.ShowsReapplyDpiColor, Is.EqualTo(reapplyDpiColor));
+                if (reapplyDpiColor)
+                {
+                    await viewModel.ApplyCommand.ExecuteAsync(null);
+                    Assert.That(sent.Count, Is.EqualTo(before + 2));
+                    Assert.That(sent[^1], Is.EqualTo(sent[^2]));
+                }
             }
         }
 

@@ -126,6 +126,12 @@
   <data name="Summary_Breathing" xml:space="preserve">
     <value>Dýchanie · {0} · rýchlosť {1}/{2}</value>
   </data>
+  <data name="Summary_ModeBrightness" xml:space="preserve">
+    <value>{0} · jas {1}/8</value>
+  </data>
+  <data name="Summary_ModeBrightnessSpeed" xml:space="preserve">
+    <value>{0} · jas {1}/8 · rýchlosť {2}/8</value>
+  </data>
   <data name="Summary_Multicolor" xml:space="preserve">
     <value>{0} · viacfarebné · rýchlosť {1}/{2}</value>
   </data>
@@ -153,6 +159,12 @@
   <data name="Mode_CycleBreathing" xml:space="preserve">
     <value>Cyklické dýchanie</value>
   </data>
+  <data name="Mode_StaticDpi" xml:space="preserve">
+    <value>Statické (DPI)</value>
+  </data>
+  <data name="Mode_BreathingDpi" xml:space="preserve">
+    <value>Dýchanie (DPI)</value>
+  </data>
   <data name="Mode_Wave" xml:space="preserve">
     <value>Vlna</value>
   </data>
@@ -170,6 +182,15 @@
   </data>
   <data name="Direction_RightToLeft" xml:space="preserve">
     <value>Sprava doľava</value>
+  </data>
+  <data name="Direction_ActiveDpiColor" xml:space="preserve">
+    <value>Aktuálna farba DPI</value>
+  </data>
+  <data name="Direction_CycleDpiColors" xml:space="preserve">
+    <value>Striedať farby DPI</value>
+  </data>
+  <data name="Direction_ReapplyDpiColor" xml:space="preserve">
+    <value>Použiť aktuálnu farbu kolieska</value>
   </data>
   <data name="Direction_StartLeft" xml:space="preserve">
     <value>Začať vľavo</value>
@@ -272,6 +293,18 @@
   </data>
   <data name="LightingDesc_Breathing" xml:space="preserve">
     <value>Na profile {0} bude svietiť vybraná farba v režime dýchania.</value>
+  </data>
+  <data name="LightingDesc_StaticDpi" xml:space="preserve">
+    <value>Strieda farby DPI a každú chvíľu zobrazuje so stálym jasom. Náhľad používa predvolenú paletu.</value>
+  </data>
+  <data name="LightingDesc_BreathingDpi" xml:space="preserve">
+    <value>Strieda farby DPI a každú postupne rozsvecuje a zhasína. Náhľad používa predvolenú paletu.</value>
+  </data>
+  <data name="LightingDesc_StaticDpiSingle" xml:space="preserve">
+    <value>Trvalo svieti farbou kolieska v okamihu, keď kliknete na Použiť. Náhľad zobrazuje predvolenú modrú.</value>
+  </data>
+  <data name="LightingDesc_BreathingDpiSingle" xml:space="preserve">
+    <value>Postupne rozsvecuje a zhasína farbu kolieska z okamihu, keď kliknete na Použiť. Náhľad zobrazuje predvolenú modrú.</value>
   </data>
   <data name="LightingDesc_Multicolor" xml:space="preserve">
     <value>Použije tento viacfarebný efekt na profile {0}. Efekt si farby vyberá sám.</value>
@@ -386,6 +419,12 @@
   </data>
   <data name="Sel_Breathing" xml:space="preserve">
     <value>{0}, {1}, rýchlosť {2}/8, smer {3}</value>
+  </data>
+  <data name="Sel_Brightness" xml:space="preserve">
+    <value>{0}, jas {1}/8, {2}</value>
+  </data>
+  <data name="Sel_BrightnessSpeed" xml:space="preserve">
+    <value>{0}, jas {1}/8, rýchlosť {2}/8, {3}</value>
   </data>
   <data name="Sel_Animated" xml:space="preserve">
     <value>{0}, rýchlosť {1}/8, smer {2}</value>

@@ -1,6 +1,6 @@
 namespace Rapture.Core;
 
-// Vendor combo-box indices, including the gaps occupied by hidden DPI modes.
+// Vendor combo-box indices, including the two modes hidden in the stock UI.
 public enum CobraLightingMode : byte
 {
     Off = 0,
@@ -8,6 +8,8 @@ public enum CobraLightingMode : byte
     Breathing = 2,
     Neon = 3,
     CycleBreathing = 4,
+    StaticDpi = 5,
+    BreathingDpi = 6,
     Wave = 7,
     MarqueeMixedColor = 8
 }

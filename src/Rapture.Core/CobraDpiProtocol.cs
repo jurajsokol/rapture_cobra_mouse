@@ -5,7 +5,12 @@ public static class CobraDpiProtocol
     public const int MinimumDpi = 100;
     public const int MaximumDpi = 10000;
     public const int HighRangeThreshold = 5000;
+    public const int DefaultStartingStage = 3;
     public static IReadOnlyList<int> DefaultStages { get; } = Array.AsReadOnly(new[] { 800, 1200, 2000, 3200, 5000 });
+    public static IReadOnlyList<RgbColor> DefaultStageColors { get; } = Array.AsReadOnly<RgbColor>(
+    [
+        new(255, 0, 0), new(0, 255, 0), new(0, 0, 255), new(255, 0, 255), new(0, 255, 255)
+    ]);
 
     // Sensitivity codes used by the vendor's DPI report for both axes.
     private static readonly byte[] sensitivityCodes =
@@ -33,9 +38,9 @@ public static class CobraDpiProtocol
             0x04, 0x32, (byte)profile, 8, 8, 0x1f, 0, 0,
             0, 0, 0, 0, 0, 115, 115, 115, // X codes
             0, 0, 0, 0, 0, 115, 115, 115, // Y codes
-            3,
-            255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 0, 255,
-            0, 255, 255, 255, 0, 255, 255, 128, 0, 255, 255, 255,
+            DefaultStartingStage,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // Enabled stage colors
+            255, 0, 255, 255, 128, 0, 255, 255, 255, // Disabled stage colors
             3
         ];
         byte highRangeMask = 0;
@@ -56,6 +61,11 @@ public static class CobraDpiProtocol
                 highRangeMask |= (byte)(1 << index);
             }
             report[8 + index] = report[16 + index] = sensitivityCodes[codeIndex];
+            RgbColor color = DefaultStageColors[index];
+            int colorOffset = 25 + index * 3;
+            report[colorOffset] = color.Red;
+            report[colorOffset + 1] = color.Green;
+            report[colorOffset + 2] = color.Blue;
         }
         report[6] = report[7] = highRangeMask;
         return report;

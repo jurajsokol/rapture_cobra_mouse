@@ -83,6 +83,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             CreateLightingMode(CobraLightingMode.Breathing),
             CreateLightingMode(CobraLightingMode.Neon),
             CreateLightingMode(CobraLightingMode.CycleBreathing),
+            CreateLightingMode(CobraLightingMode.StaticDpi),
+            CreateLightingMode(CobraLightingMode.BreathingDpi),
             CreateLightingMode(CobraLightingMode.Wave),
             CreateLightingMode(CobraLightingMode.MarqueeMixedColor)
         ]);
@@ -225,15 +227,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private string GetPollingRateDescription(int rateHz) =>
         localizer.Format($"Polling_Description_{rateHz}", 1000 / rateHz);
 
-    private string GetDirectionName(int value)
+    private string GetDirectionName(int value) => SelectedLightingMode?.Mode switch
     {
-        if (SelectedLightingMode?.Mode == CobraLightingMode.MarqueeMixedColor)
-        {
-            return localizer[value == 0 ? "Direction_StartLeft" : "Direction_StartRight"];
-        }
+        CobraLightingMode.MarqueeMixedColor => localizer[value == 0 ? "Direction_StartLeft" : "Direction_StartRight"],
+        CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi => GetDpiDirectionName(value),
+        _ => localizer[value == 0 ? "Direction_RightToLeft" : "Direction_LeftToRight"]
+    };
 
-        return localizer[value == 0 ? "Direction_RightToLeft" : "Direction_LeftToRight"];
-    }
+    private string GetDpiDirectionName(int value) =>
+        localizer[value == 0 ? "Direction_ActiveDpiColor" : "Direction_CycleDpiColors"];
 
     private void RefreshDirectionNames()
     {
@@ -554,6 +556,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(IsPreviewDirectionReversed))]
+    [NotifyPropertyChangedFor(nameof(LightingDescription))]
+    [NotifyPropertyChangedFor(nameof(ShowsReapplyDpiColor))]
     private LightingDirectionOption? selectedLightingDirection;
 
     partial void OnSelectedLightingDirectionChanged(LightingDirectionOption? value) => UpdateChangeState();
@@ -566,6 +570,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(CanAdjustSpeed))]
     [NotifyPropertyChangedFor(nameof(CanAdjustDirection))]
     [NotifyPropertyChangedFor(nameof(LightingDescription))]
+    [NotifyPropertyChangedFor(nameof(ShowsReapplyDpiColor))]
     [NotifyPropertyChangedFor(nameof(BrightnessDescription))]
     [NotifyPropertyChangedFor(nameof(SpeedDescription))]
     [NotifyPropertyChangedFor(nameof(ShowsColorPicker))]
@@ -576,6 +581,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(ShowsUnlitPreview))]
     [NotifyPropertyChangedFor(nameof(IsPreviewPulsing))]
     [NotifyPropertyChangedFor(nameof(PreviewCycleMode))]
+    [NotifyPropertyChangedFor(nameof(PreviewCycleOpacity))]
     [NotifyPropertyChangedFor(nameof(LightingPageSummary))]
     private LightingModeOption? selectedLightingMode;
 
@@ -605,6 +611,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(BrightnessDescription))]
     [NotifyPropertyChangedFor(nameof(LightingSummary))]
     [NotifyPropertyChangedFor(nameof(MousePreviewBrush))]
+    [NotifyPropertyChangedFor(nameof(PreviewCycleOpacity))]
     private int brightness = CobraLightingSettings.MaximumBrightness;
 
     partial void OnBrightnessChanged(int value)
@@ -625,12 +632,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public bool CanAdjustDirection => !IsBusy && SelectedLightingMode is not null;
     public bool ShowsColorPicker => SelectedLightingMode?.SupportsColor == true;
     public bool ShowsSpeed => SelectedLightingMode?.SupportsSpeed == true;
+    public bool ShowsReapplyDpiColor => !IsLightingDirty && IsPreviewDirectionReversed &&
+        SelectedLightingMode?.Mode is CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi;
     public string SpeedDescription => SelectedLightingMode?.SupportsSpeed == true
         ? $"{Speed} / {CobraLightingSettings.MaximumSpeed}"
         : localizer["Speed_NoAnimation"];
     public string BrightnessDescription => SelectedLightingMode?.Mode switch
     {
-        CobraLightingMode.Static => $"{Brightness} / {CobraLightingSettings.MaximumBrightness}",
+        _ when SelectedLightingMode?.SupportsBrightness == true =>
+            $"{Brightness} / {CobraLightingSettings.MaximumBrightness}",
         CobraLightingMode.Off => localizer["Brightness_Off"],
         null => localizer["Brightness_SelectMode"],
         _ => localizer["Brightness_Fixed"]
@@ -642,6 +652,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             CobraLightingMode.Off => localizer.Format("LightingDesc_Off", SelectedProfile.Number),
             CobraLightingMode.Static => localizer.Format("LightingDesc_Static", SelectedProfile.Number),
             CobraLightingMode.Breathing => localizer.Format("LightingDesc_Breathing", SelectedProfile.Number),
+            CobraLightingMode.StaticDpi => localizer[IsPreviewDirectionReversed ?
+                "LightingDesc_StaticDpiSingle" : "LightingDesc_StaticDpi"],
+            CobraLightingMode.BreathingDpi => localizer[IsPreviewDirectionReversed ?
+                "LightingDesc_BreathingDpiSingle" : "LightingDesc_BreathingDpi"],
             null => localizer["LightingDesc_ChooseMode"],
             _ => localizer.Format("LightingDesc_Multicolor", SelectedProfile.Number)
         };
@@ -713,26 +727,24 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     // ---------------------------------------------------------------- Live preview
 
-    public IBrush MousePreviewBrush
-    {
-        get
-        {
-            if (SelectedLightingMode?.SupportsBrightness != true)
-            {
-                return PreviewBrush;
-            }
+    // The low setting remains lit; interpolate the levels in between.
+    private double previewBrightness => minimumStaticPreviewOpacity + (1 - minimumStaticPreviewOpacity) *
+        (Brightness - CobraLightingSettings.MinimumBrightness) /
+        (CobraLightingSettings.MaximumBrightness - CobraLightingSettings.MinimumBrightness);
 
-            // The low setting remains lit in the reference photo; interpolate the levels in between.
-            double level = (Brightness - CobraLightingSettings.MinimumBrightness) /
-                (double)(CobraLightingSettings.MaximumBrightness - CobraLightingSettings.MinimumBrightness);
-            return new SolidColorBrush(SelectedColor, minimumStaticPreviewOpacity + (1 - minimumStaticPreviewOpacity) * level);
-        }
-    }
+    public IBrush MousePreviewBrush => SelectedLightingMode?.Mode == CobraLightingMode.Static
+        ? new SolidColorBrush(SelectedColor, previewBrightness) : PreviewBrush;
 
     public bool IsPreviewOff => SelectedLightingMode?.Mode is null or CobraLightingMode.Off;
-    public CobraLightingMode? PreviewCycleMode => SelectedLightingMode?.Mode is CobraLightingMode.Neon or
-        CobraLightingMode.CycleBreathing or CobraLightingMode.Wave or CobraLightingMode.MarqueeMixedColor
-        ? SelectedLightingMode.Mode : null;
+    public CobraLightingMode? PreviewCycleMode => SelectedLightingMode?.Mode switch
+    {
+        CobraLightingMode.Neon or CobraLightingMode.CycleBreathing or CobraLightingMode.StaticDpi or
+            CobraLightingMode.BreathingDpi or CobraLightingMode.Wave or CobraLightingMode.MarqueeMixedColor =>
+            SelectedLightingMode.Mode,
+        _ => null
+    };
+    public double PreviewCycleOpacity => SelectedLightingMode?.Mode is CobraLightingMode.StaticDpi or
+        CobraLightingMode.BreathingDpi ? previewBrightness : 1;
     public bool IsPreviewDirectionReversed => SelectedLightingDirection?.Value == 0;
     public bool ShowsUnlitPreview => IsPreviewOff || SelectedLightingMode?.SupportsBrightness == true ||
         PreviewCycleMode is CobraLightingMode.CycleBreathing or CobraLightingMode.MarqueeMixedColor;
@@ -746,6 +758,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             CobraLightingSettings.MaximumBrightness),
         CobraLightingMode.Breathing => localizer.Format("Summary_Breathing", HexColor, Speed,
             CobraLightingSettings.MaximumSpeed),
+        CobraLightingMode.StaticDpi => localizer.Format("Summary_ModeBrightness", SelectedLightingMode.Name, Brightness),
+        CobraLightingMode.BreathingDpi => localizer.Format("Summary_ModeBrightnessSpeed", SelectedLightingMode.Name,
+            Brightness, Speed),
         _ => localizer.Format("Summary_Multicolor", SelectedLightingMode.Name, Speed,
             CobraLightingSettings.MaximumSpeed)
     };
@@ -931,6 +946,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     // profile (or from the sample defaults before the first Apply).
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
+    [NotifyPropertyChangedFor(nameof(ShowsReapplyDpiColor))]
     private bool isLightingDirty;
 
     // Lighting changes that Apply can send: dirty and the selected connection supports lighting.
@@ -1141,6 +1157,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 localizer.Format("Sel_Static", mode.Name, color, settings.Brightness, settings.Direction),
             CobraLightingMode.Breathing =>
                 localizer.Format("Sel_Breathing", mode.Name, color, settings.Speed, settings.Direction),
+            CobraLightingMode.StaticDpi =>
+                localizer.Format("Sel_Brightness", mode.Name, settings.Brightness, GetDpiDirectionName(settings.Direction)),
+            CobraLightingMode.BreathingDpi => localizer.Format("Sel_BrightnessSpeed", mode.Name, settings.Brightness,
+                settings.Speed, GetDpiDirectionName(settings.Direction)),
             _ when mode.SupportsSpeed => localizer.Format("Sel_Animated", mode.Name, settings.Speed, settings.Direction),
             _ => localizer.Format("Sel_Plain", mode.Name, settings.Direction)
         };

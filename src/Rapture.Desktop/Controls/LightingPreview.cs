@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -13,6 +14,7 @@ public sealed class LightingPreview : Panel
     private const double recordedNeonSeconds = 5.87;
     private const int recordedCycleBreathingSpeed = 7;
     private const double recordedBreathSeconds = 4.153;
+    private const double staticDpiPreviewHoldSeconds = 3;
     private const int recordedWaveSpeed = 5;
     private const double recordedWaveSeconds = 2.93;
     private const double waveTravelSeconds = 1.45;
@@ -84,6 +86,9 @@ public sealed class LightingPreview : Panel
     public static readonly StyledProperty<int> SpeedProperty =
         AvaloniaProperty.Register<LightingPreview, int>(nameof(Speed), CobraLightingSettings.DefaultSpeed);
 
+    public static readonly StyledProperty<double> CycleOpacityProperty =
+        AvaloniaProperty.Register<LightingPreview, double>(nameof(CycleOpacity), 1);
+
     public static readonly StyledProperty<bool> IsDirectionReversedProperty =
         AvaloniaProperty.Register<LightingPreview, bool>(nameof(IsDirectionReversed));
 
@@ -130,6 +135,12 @@ public sealed class LightingPreview : Panel
         set => SetValue(SpeedProperty, value);
     }
 
+    public double CycleOpacity
+    {
+        get => GetValue(CycleOpacityProperty);
+        set => SetValue(CycleOpacityProperty, value);
+    }
+
     public bool IsDirectionReversed
     {
         get => GetValue(IsDirectionReversedProperty);
@@ -146,7 +157,10 @@ public sealed class LightingPreview : Panel
     public IBrush? StripBrush => stripBrush;
 
     private bool isStripMoving => CycleMode is CobraLightingMode.Wave or CobraLightingMode.MarqueeMixedColor;
-    private bool isCycling => isStripMoving || CycleMode is CobraLightingMode.Neon or CobraLightingMode.CycleBreathing;
+    private bool usesDpiPalette => CycleMode is CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi;
+    private bool usesCycleBrush => usesDpiPalette || isStripMoving ||
+        CycleMode is CobraLightingMode.Neon or CobraLightingMode.CycleBreathing;
+    private bool animates => usesCycleBrush && !(CycleMode == CobraLightingMode.StaticDpi && IsDirectionReversed);
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -163,20 +177,25 @@ public sealed class LightingPreview : Panel
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == CycleOpacityProperty)
+        {
+            cycleBrush.Opacity = CycleOpacity;
+        }
+
         if (change.Property == CycleModeProperty || change.Property == SpeedProperty)
         {
             int recordedSpeed = CycleMode switch
             {
-                CobraLightingMode.CycleBreathing => recordedCycleBreathingSpeed,
+                CobraLightingMode.CycleBreathing or CobraLightingMode.BreathingDpi => recordedCycleBreathingSpeed,
                 CobraLightingMode.Wave => recordedWaveSpeed,
                 CobraLightingMode.MarqueeMixedColor => recordedMarqueeSpeed,
                 _ => recordedNeonSpeed
             };
-            speedMultiplier = SpeedToPulseDurationConverter.ToDuration(recordedSpeed) /
-                SpeedToPulseDurationConverter.ToDuration(Speed);
+            speedMultiplier = CycleMode == CobraLightingMode.StaticDpi ? 1 :
+                SpeedToPulseDurationConverter.ToDuration(recordedSpeed) / SpeedToPulseDurationConverter.ToDuration(Speed);
         }
 
-        if (change.Property == CycleModeProperty)
+        if (change.Property == CycleModeProperty || (change.Property == IsDirectionReversedProperty && usesDpiPalette))
         {
             previousFrame = null;
             cycleTime = 0;
@@ -190,14 +209,14 @@ public sealed class LightingPreview : Panel
 
         if (change.Property == CycleModeProperty || change.Property == SelectedBrushProperty)
         {
-            SetAndRaise(SolidBrushProperty, ref solidBrush, isCycling ? cycleBrush : SelectedBrush);
+            SetAndRaise(SolidBrushProperty, ref solidBrush, usesCycleBrush ? cycleBrush : SelectedBrush);
             SetAndRaise(StripBrushProperty, ref stripBrush, isStripMoving ? movingStripBrush : solidBrush);
         }
     }
 
     private void RequestFrame()
     {
-        if (isFrameRequested || !isCycling || TopLevel.GetTopLevel(this) is not { } topLevel)
+        if (isFrameRequested || !animates || TopLevel.GetTopLevel(this) is not { } topLevel)
         {
             return;
         }
@@ -209,7 +228,7 @@ public sealed class LightingPreview : Panel
     private void OnFrame(TimeSpan time)
     {
         isFrameRequested = false;
-        if (!isCycling || TopLevel.GetTopLevel(this) is null)
+        if (!animates || TopLevel.GetTopLevel(this) is null)
         {
             return;
         }
@@ -219,6 +238,8 @@ public sealed class LightingPreview : Panel
             double duration = CycleMode switch
             {
                 CobraLightingMode.CycleBreathing => breathingColors.Length * recordedBreathSeconds,
+                CobraLightingMode.StaticDpi => CobraDpiProtocol.DefaultStageColors.Count * staticDpiPreviewHoldSeconds,
+                CobraLightingMode.BreathingDpi => CobraDpiProtocol.DefaultStageColors.Count * recordedBreathSeconds,
                 CobraLightingMode.Wave => recordedWaveSeconds,
                 CobraLightingMode.MarqueeMixedColor => recordedMarqueeSeconds,
                 _ => recordedNeonSeconds
@@ -239,6 +260,8 @@ public sealed class LightingPreview : Panel
         cycleBrush.Color = CycleMode switch
         {
             CobraLightingMode.CycleBreathing => GetCycleBreathingColor(cycleTime),
+            CobraLightingMode.StaticDpi => GetDpiCycleColor(cycleTime, false),
+            CobraLightingMode.BreathingDpi => GetDpiCycleColor(cycleTime, true),
             CobraLightingMode.Wave => GetWaveColor(0.5),
             CobraLightingMode.MarqueeMixedColor => GetMarqueeColor(0.5),
             _ => GetSpectrumColor(neonKeyframes, cycleTime)
@@ -300,10 +323,22 @@ public sealed class LightingPreview : Panel
         double breath = time / recordedBreathSeconds;
         int colorIndex = (int)breath;
         Color color = breathingColors[colorIndex % breathingColors.Length];
-        double phase = breath - colorIndex;
-        byte intensity = (byte)Math.Round(byte.MaxValue * Math.Sin(Math.PI * phase));
-        return Color.FromArgb(intensity, color.R, color.G, color.B);
+        return Color.FromArgb(GetBreathingIntensity(breath - colorIndex), color.R, color.G, color.B);
     }
+
+    private Color GetDpiCycleColor(double time, bool breathes)
+    {
+        double progress = time / (breathes ? recordedBreathSeconds : staticDpiPreviewHoldSeconds);
+        int colorIndex = (int)progress;
+        IReadOnlyList<RgbColor> palette = CobraDpiProtocol.DefaultStageColors;
+        // The app cannot read the wheel color that the mouse samples when applying the effect.
+        int paletteIndex = IsDirectionReversed ? CobraDpiProtocol.DefaultStartingStage - 1 : colorIndex % palette.Count;
+        RgbColor color = palette[paletteIndex];
+        byte intensity = breathes ? GetBreathingIntensity(progress - colorIndex) : byte.MaxValue;
+        return Color.FromArgb(intensity, color.Red, color.Green, color.Blue);
+    }
+
+    private static byte GetBreathingIntensity(double phase) => (byte)Math.Round(byte.MaxValue * Math.Sin(Math.PI * phase));
 
     private static Color GetSpectrumColor((double Time, Color Color)[] keyframes, double time)
     {

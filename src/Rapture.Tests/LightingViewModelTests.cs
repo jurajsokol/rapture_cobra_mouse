@@ -30,7 +30,8 @@ public class LightingViewModelTests
         };
         Assert.That(viewModel.LightingModes.Select(mode => mode.Name), Is.EqualTo(new[]
         {
-            "Off", "Static", "Breathing", "Neon", "Cycle breathing", "Wave", "Marquee mixed color"
+            "Off", "Static", "Breathing", "Neon", "Cycle breathing", "Static (DPI)", "Breathing (DPI)",
+            "Wave", "Marquee mixed color"
         }));
         foreach (LightingModeOption mode in viewModel.LightingModes)
         {
@@ -40,12 +41,16 @@ public class LightingViewModelTests
             await viewModel.ApplyCommand.ExecuteAsync(null);
             Assert.That(sent[^1], Is.EqualTo(new CobraLightingSettings(mode.Mode, new RgbColor(10, 20, 30), 3, 6)));
             Assert.That(viewModel.Status, Does.Contain(mode.Name));
+            if (mode.SupportsBrightness)
+            {
+                Assert.That(viewModel.Status, Does.Contain("brightness 3/8"));
+            }
             if (mode.SupportsSpeed)
             {
                 Assert.That(viewModel.Status, Does.Contain("speed 6/8"));
             }
         }
-        Assert.That(sent.Count, Is.EqualTo(7));
+        Assert.That(sent.Count, Is.EqualTo(9));
     }
 
     [Test]
@@ -65,10 +70,11 @@ public class LightingViewModelTests
         {
             viewModel.SelectedLightingMode = mode;
             Assert.That(viewModel.CanChooseColor, Is.EqualTo(mode.Mode is CobraLightingMode.Static or CobraLightingMode.Breathing));
-            Assert.That(viewModel.CanAdjustBrightness, Is.EqualTo(mode.Mode == CobraLightingMode.Static));
+            Assert.That(viewModel.CanAdjustBrightness, Is.EqualTo(mode.Mode is CobraLightingMode.Static or
+                CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi));
             Assert.That(viewModel.CanAdjustSpeed, Is.EqualTo(mode.Mode is CobraLightingMode.Breathing or
                 CobraLightingMode.Neon or CobraLightingMode.CycleBreathing or CobraLightingMode.Wave or
-                CobraLightingMode.MarqueeMixedColor));
+                CobraLightingMode.BreathingDpi or CobraLightingMode.MarqueeMixedColor));
         }
         Assert.That(notifications, Does.Contain(nameof(viewModel.CanChooseColor)));
         Assert.That(notifications, Does.Contain(nameof(viewModel.CanAdjustBrightness)));
@@ -82,6 +88,22 @@ public class LightingViewModelTests
         Assert.That(viewModel.Brightness, Is.EqualTo(2));
         Assert.That(viewModel.CanAdjustSpeed, Is.False);
         Assert.That(viewModel.Speed, Is.EqualTo(5));
+    }
+
+    [TestCase(CobraLightingMode.StaticDpi, "holding each color steady")]
+    [TestCase(CobraLightingMode.BreathingDpi, "fading each color in and out")]
+    public void DpiModesUseTheirOwnPalettePreviews(CobraLightingMode mode, string description)
+    {
+        using MainWindowViewModel viewModel = new(new StubCobraDeviceService()) { Speed = 7, Brightness = 1 };
+        viewModel.SelectedLightingMode = viewModel.LightingModes.Single(option => option.Mode == mode);
+        Assert.That(viewModel.PreviewCycleMode, Is.EqualTo(mode));
+        Assert.That(viewModel.PreviewCycleOpacity, Is.InRange(0.01, 0.99));
+        viewModel.Brightness = CobraLightingSettings.MaximumBrightness;
+        Assert.That(viewModel.PreviewCycleOpacity, Is.EqualTo(1));
+        Assert.That(viewModel.LightingDescription, Does.Contain(description).And.Contain("default palette"));
+        viewModel.SelectedLightingDirection = viewModel.LightingDirections[0];
+        Assert.That(viewModel.IsPreviewDirectionReversed, Is.True);
+        Assert.That(viewModel.LightingDescription, Does.Contain("wheel").And.Contain("Apply").And.Contain("blue"));
     }
 
     [Test]

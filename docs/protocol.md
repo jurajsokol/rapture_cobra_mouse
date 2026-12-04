@@ -111,7 +111,7 @@ From `0x00411d00`:
 | 5 | 8 for selector values 2, 3, 4, 7, 8; otherwise field `+0xa00` | Brightness slider value for applicable modes; forced 8 in captured mode |
 | 6–8 | bytes from `+0xa20`, `+0xa21`, `+0xa22` | RGB order, supported by capture and RGB edit handlers |
 | 9 | low byte of field `+0xa08` | Unknown parameter |
-| 10 | low byte of field `+0xa1c` | Vendor choices encode 0/1; only 1 captured; user confirms control in Wave/Marquee; physical mapping unknown |
+| 10 | low byte of field `+0xa1c` | Direction choice 0/1. For the DPI modes, 0 uses the wheel color at Apply and 1 cycles the palette. |
 | 11–12 | zero from initialization | Reserved / unknown |
 
 The installed `res/wirelesslightpage.xml` combo order and `res/lan.xml` labels
@@ -126,18 +126,26 @@ at `0x0040bed0` stores the value directly; the lighting builder uses it for
 Static and forces 8 for the animated modes above. Off retains the stored
 brightness byte but disables the effect through selector 0. The mode UI handler
 at `0x0040c610` enables color controls for Static and Breathing and brightness
-for Static. The independent app implements these seven visible modes and
-Static brightness using this static evidence. New mode and brightness behavior
-still require independent hardware checks; existing USB captures cover only
-Breathing with brightness byte 8.
+for Static. Selector 5 shows brightness and selector 6 shows speed. Both hide
+the main RGB picker and serialize the stored brightness. On 2026-12-04 a
+profile-1 FA60 hardware test showed that both selectors cycle the body colors
+while the wheel holds its DPI color. The user identified the sequence as the
+DPI palette. The direction field at byte 10 selects the palette behavior for
+both selectors. Value 1 cycles the palette and value 0 uses the wheel color
+present when the effect is applied. Selector 5 holds each shown color steady.
+Selector 6 fades it in and out and pulsed faster at speed 8 than at speed 1.
+Both responded to brightness. The independent app exposes those
+controls. This was a visual check with successful HID writes. The existing USB
+capture covers ordinary Breathing only, and the behavior with a custom DPI
+color table remains unverified.
 
 The XML's `wireless_breathing_slider` also ranges from 1–8, defaulting to 2.
 The same value-change handler stores it in the speed field; the builder
 encodes byte 4 as `9 - speed`, so slider values 1–8 become bytes 8–1.
 The independent app exposes this animation speed for Breathing, Neon, Cycle
-breathing, Wave, and Marquee mixed color. The default 2 preserves captured
-byte 7. Off and Static disable the speed control. Speed endpoints still need
-independent hardware checks.
+breathing, Breathing (DPI), Wave, and Marquee mixed color. The default 2 preserves
+captured byte 7. Off, Static, and Static (DPI) disable the speed control. Speed
+endpoints outside Breathing (DPI) still need independent hardware checks.
 
 The [direction investigation](lighting-direction.md) traces
 `wireless_direction_1` to byte 10 value 0 and `wireless_direction_2` to value 1.
@@ -145,8 +153,8 @@ Both controls are absent from the installed layout. The builder carries the
 field in every mode; no effect-specific direction gating was found in the
 lighting mode handler. On 2026-12-03 the user confirmed that direction control
 works in Wave and Marquee on their RPTGM003d mouse. This is manual hardware
-validation without a new USB capture; the physical 0/1 mapping and responses in
-other modes remain unknown. The independent app exposes
+validation without a new USB capture. For DPI modes the user confirmed that
+the same byte selects the color behavior described above. The independent app exposes
 Direction 0 and Direction 1 in every mode, defaults to captured direction 1,
 and retains the selection per profile for the session. See the investigation
 for the manual report, candidate payloads and a follow-up controlled check.

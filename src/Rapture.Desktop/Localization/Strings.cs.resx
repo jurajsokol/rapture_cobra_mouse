@@ -126,6 +126,12 @@
   <data name="Summary_Breathing" xml:space="preserve">
     <value>Dýchání · {0} · rychlost {1}/{2}</value>
   </data>
+  <data name="Summary_ModeBrightness" xml:space="preserve">
+    <value>{0} · jas {1}/8</value>
+  </data>
+  <data name="Summary_ModeBrightnessSpeed" xml:space="preserve">
+    <value>{0} · jas {1}/8 · rychlost {2}/8</value>
+  </data>
   <data name="Summary_Multicolor" xml:space="preserve">
     <value>{0} · vícebarevné · rychlost {1}/{2}</value>
   </data>
@@ -153,6 +159,12 @@
   <data name="Mode_CycleBreathing" xml:space="preserve">
     <value>Cyklické dýchání</value>
   </data>
+  <data name="Mode_StaticDpi" xml:space="preserve">
+    <value>Statické (DPI)</value>
+  </data>
+  <data name="Mode_BreathingDpi" xml:space="preserve">
+    <value>Dýchání (DPI)</value>
+  </data>
   <data name="Mode_Wave" xml:space="preserve">
     <value>Vlna</value>
   </data>
@@ -170,6 +182,15 @@
   </data>
   <data name="Direction_RightToLeft" xml:space="preserve">
     <value>Zprava doleva</value>
+  </data>
+  <data name="Direction_ActiveDpiColor" xml:space="preserve">
+    <value>Aktuální barva DPI</value>
+  </data>
+  <data name="Direction_CycleDpiColors" xml:space="preserve">
+    <value>Střídat barvy DPI</value>
+  </data>
+  <data name="Direction_ReapplyDpiColor" xml:space="preserve">
+    <value>Použít aktuální barvu kolečka</value>
   </data>
   <data name="Direction_StartLeft" xml:space="preserve">
     <value>Začít vlevo</value>
@@ -272,6 +293,18 @@
   </data>
   <data name="LightingDesc_Breathing" xml:space="preserve">
     <value>Na profilu {0} bude svítit vybraná barva v režimu dýchání.</value>
+  </data>
+  <data name="LightingDesc_StaticDpi" xml:space="preserve">
+    <value>Střídá barvy DPI a každou chvíli zobrazuje se stálým jasem. Náhled používá výchozí paletu.</value>
+  </data>
+  <data name="LightingDesc_BreathingDpi" xml:space="preserve">
+    <value>Střídá barvy DPI a každou postupně rozsvěcí a zhasíná. Náhled používá výchozí paletu.</value>
+  </data>
+  <data name="LightingDesc_StaticDpiSingle" xml:space="preserve">
+    <value>Trvale svítí barvou kolečka v okamžiku, kdy kliknete na Použít. Náhled ukazuje výchozí modrou.</value>
+  </data>
+  <data name="LightingDesc_BreathingDpiSingle" xml:space="preserve">
+    <value>Postupně rozsvěcí a zhasíná barvu kolečka z okamžiku, kdy kliknete na Použít. Náhled ukazuje výchozí modrou.</value>
   </data>
   <data name="LightingDesc_Multicolor" xml:space="preserve">
     <value>Použije tento vícebarevný efekt na profilu {0}. Efekt si barvy vybírá sám.</value>
@@ -386,6 +419,12 @@
   </data>
   <data name="Sel_Breathing" xml:space="preserve">
     <value>{0}, {1}, rychlost {2}/8, směr {3}</value>
+  </data>
+  <data name="Sel_Brightness" xml:space="preserve">
+    <value>{0}, jas {1}/8, {2}</value>
+  </data>
+  <data name="Sel_BrightnessSpeed" xml:space="preserve">
+    <value>{0}, jas {1}/8, rychlost {2}/8, {3}</value>
   </data>
   <data name="Sel_Animated" xml:space="preserve">
     <value>{0}, rychlost {1}/8, směr {2}</value>

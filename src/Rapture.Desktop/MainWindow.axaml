@@ -313,6 +313,7 @@
                                         <controls:LightingPreview Name="MouseLightingPreview" Grid.Row="1"
                                                                   VerticalAlignment="Top"
                                                                   CycleMode="{Binding PreviewCycleMode}" Speed="{Binding Speed}"
+                                                                  CycleOpacity="{Binding PreviewCycleOpacity}"
                                                                   IsDirectionReversed="{Binding IsPreviewDirectionReversed}"
                                                                   SelectedBrush="{Binding MousePreviewBrush}">
                                             <!-- Keep the circular halo outside the illustration's narrow Viewbox to avoid clipping. -->
@@ -555,7 +556,13 @@
                                                 </ListBox>
                                             </Grid>
                                             <Border Classes="notice" IsVisible="{Binding !ShowsColorPicker}">
-                                                <TextBlock Classes="note" Text="{Binding LightingDescription}" />
+                                                <StackPanel Spacing="{DynamicResource Space.Field}">
+                                                    <TextBlock Classes="note" Text="{Binding LightingDescription}" />
+                                                    <Button Theme="{StaticResource SecondaryButton}"
+                                                            Content="{loc:Tr Direction_ReapplyDpiColor}"
+                                                            Command="{Binding ApplyCommand}"
+                                                            IsVisible="{Binding ShowsReapplyDpiColor}" />
+                                                </StackPanel>
                                             </Border>
                                         </StackPanel>
 

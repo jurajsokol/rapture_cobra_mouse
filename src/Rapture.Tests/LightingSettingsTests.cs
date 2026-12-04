@@ -10,6 +10,8 @@ public class LightingSettingsTests
     [TestCase(CobraLightingMode.Breathing, "050D0102070801020301010000")]
     [TestCase(CobraLightingMode.Neon, "050D0103070801020301010000")]
     [TestCase(CobraLightingMode.CycleBreathing, "050D0104070801020301010000")]
+    [TestCase(CobraLightingMode.StaticDpi, "050D0105070101020301010000")]
+    [TestCase(CobraLightingMode.BreathingDpi, "050D0106070101020301010000")]
     [TestCase(CobraLightingMode.Wave, "050D0107070801020301010000")]
     [TestCase(CobraLightingMode.MarqueeMixedColor, "050D0108070801020301010000")]
     public void ReportsMatchVendorModeIndicesAndBrightnessRules(CobraLightingMode mode, string expected)
@@ -55,7 +57,7 @@ public class LightingSettingsTests
         foreach (CobraLightingMode mode in new[]
         {
             CobraLightingMode.Breathing, CobraLightingMode.Neon, CobraLightingMode.CycleBreathing,
-            CobraLightingMode.Wave, CobraLightingMode.MarqueeMixedColor
+            CobraLightingMode.BreathingDpi, CobraLightingMode.Wave, CobraLightingMode.MarqueeMixedColor
         })
         {
             CobraLightingSettings settings = new(mode, new RgbColor(1, 2, 3), speed: speed);
@@ -75,8 +77,6 @@ public class LightingSettingsTests
             new CobraLightingSettings(CobraLightingMode.Breathing, default, speed: speed));
     }
 
-    [TestCase(5)]
-    [TestCase(6)]
     [TestCase(9)]
     [TestCase(255)]
     public void UnsupportedModeIsRejected(int mode)

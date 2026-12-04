@@ -123,6 +123,12 @@
   <data name="Summary_Breathing" xml:space="preserve">
     <value>Breathing · {0} · speed {1}/{2}</value>
   </data>
+  <data name="Summary_ModeBrightness" xml:space="preserve">
+    <value>{0} · brightness {1}/8</value>
+  </data>
+  <data name="Summary_ModeBrightnessSpeed" xml:space="preserve">
+    <value>{0} · brightness {1}/8 · speed {2}/8</value>
+  </data>
   <data name="Summary_Multicolor" xml:space="preserve">
     <value>{0} · multicolor · speed {1}/{2}</value>
   </data>
@@ -150,6 +156,12 @@
   <data name="Mode_CycleBreathing" xml:space="preserve">
     <value>Cycle breathing</value>
   </data>
+  <data name="Mode_StaticDpi" xml:space="preserve">
+    <value>Static (DPI)</value>
+  </data>
+  <data name="Mode_BreathingDpi" xml:space="preserve">
+    <value>Breathing (DPI)</value>
+  </data>
   <data name="Mode_Wave" xml:space="preserve">
     <value>Wave</value>
   </data>
@@ -167,6 +179,15 @@
   </data>
   <data name="Direction_RightToLeft" xml:space="preserve">
     <value>Right to left</value>
+  </data>
+  <data name="Direction_ActiveDpiColor" xml:space="preserve">
+    <value>Active DPI color</value>
+  </data>
+  <data name="Direction_CycleDpiColors" xml:space="preserve">
+    <value>Cycle DPI colors</value>
+  </data>
+  <data name="Direction_ReapplyDpiColor" xml:space="preserve">
+    <value>Use current wheel color</value>
   </data>
   <data name="Direction_StartLeft" xml:space="preserve">
     <value>Start on left</value>
@@ -269,6 +290,18 @@
   </data>
   <data name="LightingDesc_Breathing" xml:space="preserve">
     <value>Breathes your selected color on profile {0}.</value>
+  </data>
+  <data name="LightingDesc_StaticDpi" xml:space="preserve">
+    <value>Cycles through the DPI colors, holding each color steady. The preview uses the default palette.</value>
+  </data>
+  <data name="LightingDesc_BreathingDpi" xml:space="preserve">
+    <value>Cycles through the DPI colors, fading each color in and out. The preview uses the default palette.</value>
+  </data>
+  <data name="LightingDesc_StaticDpiSingle" xml:space="preserve">
+    <value>Holds the wheel’s DPI color at the moment you click Apply. The preview shows the default blue.</value>
+  </data>
+  <data name="LightingDesc_BreathingDpiSingle" xml:space="preserve">
+    <value>Uses the wheel’s DPI color when you click Apply, then fades it in and out. The preview shows the default blue.</value>
   </data>
   <data name="LightingDesc_Multicolor" xml:space="preserve">
     <value>Applies this multicolor effect to profile {0}. The effect chooses its own colors.</value>
@@ -383,6 +416,12 @@
   </data>
   <data name="Sel_Breathing" xml:space="preserve">
     <value>{0}, {1}, speed {2}/8, direction {3}</value>
+  </data>
+  <data name="Sel_Brightness" xml:space="preserve">
+    <value>{0}, brightness {1}/8, {2}</value>
+  </data>
+  <data name="Sel_BrightnessSpeed" xml:space="preserve">
+    <value>{0}, brightness {1}/8, speed {2}/8, {3}</value>
   </data>
   <data name="Sel_Animated" xml:space="preserve">
     <value>{0}, speed {1}/8, direction {2}</value>
