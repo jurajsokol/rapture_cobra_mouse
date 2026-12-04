@@ -5,8 +5,7 @@ using Avalonia.Controls;
 namespace Rapture.Desktop.Controls;
 
 // Fades its child between MinimumOpacity and 1 while IsPulsing is true.
-// The live preview uses it for animated lighting modes. The timing is illustrative only and does
-// not reproduce the device's real effect timing.
+// Used for illustrative pulses. Recorded effects are rendered by LightingPreview.
 public sealed class PulseDecorator : Decorator
 {
     public static readonly StyledProperty<bool> IsPulsingProperty =

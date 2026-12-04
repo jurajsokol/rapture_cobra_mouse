@@ -68,11 +68,14 @@ public class LightingDirectionTests
         };
         Assert.That(viewModel.SelectedLightingDirection?.Value, Is.EqualTo(1));
         Assert.That(viewModel.LightingDirections.Select(direction => direction.Name),
-            Is.EqualTo(new[] { "Direction 0", "Direction 1" }));
+            Is.EqualTo(new[] { "Right to left", "Left to right" }));
         foreach (LightingModeOption mode in viewModel.LightingModes)
         {
             viewModel.SelectedLightingMode = mode;
             Assert.That(viewModel.CanAdjustDirection, Is.True);
+            string[] labels = mode.Mode == CobraLightingMode.MarqueeMixedColor
+                ? ["Start on left", "Start on right"] : ["Right to left", "Left to right"];
+            Assert.That(viewModel.LightingDirections.Select(direction => direction.Name), Is.EqualTo(labels));
             foreach (LightingDirectionOption direction in viewModel.LightingDirections)
             {
                 int before = sent.Count;

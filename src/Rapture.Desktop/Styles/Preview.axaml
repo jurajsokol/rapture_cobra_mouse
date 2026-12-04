@@ -85,9 +85,6 @@
     <Style Selector="Ellipse.ring">
         <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Ring}" />
     </Style>
-    <Style Selector=":is(Shape).multi">
-        <Setter Property="Stroke" Value="{DynamicResource Brush.Preview.Multicolor}" />
-    </Style>
     <Style Selector=":is(Shape).unlit">
         <Setter Property="Stroke" Value="{DynamicResource Brush.Mouse.Unlit}" />
     </Style>
@@ -99,9 +96,6 @@
         <Setter Property="OpacityMask" Value="{DynamicResource Brush.Preview.GlowMask}" />
         <Setter Property="Opacity" Value="{DynamicResource Opacity.Preview.Glow}" />
         <Setter Property="IsHitTestVisible" Value="False" />
-    </Style>
-    <Style Selector="Ellipse.glow.multi">
-        <Setter Property="Fill" Value="{DynamicResource Brush.Preview.Multicolor}" />
     </Style>
 
     <!-- Top bar indicators. -->

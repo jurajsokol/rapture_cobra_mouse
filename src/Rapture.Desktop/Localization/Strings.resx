@@ -18,9 +18,6 @@
   <data name="Device_AutomationName" xml:space="preserve">
     <value>Mouse</value>
   </data>
-  <data name="Profile_Label" xml:space="preserve">
-    <value>Profile</value>
-  </data>
   <data name="Profile_AutomationName" xml:space="preserve">
     <value>Mouse profile</value>
   </data>
@@ -168,11 +165,17 @@
   <data name="Direction_AutomationName" xml:space="preserve">
     <value>Lighting direction</value>
   </data>
-  <data name="Direction_Name" xml:space="preserve">
-    <value>Direction {0}</value>
+  <data name="Direction_LeftToRight" xml:space="preserve">
+    <value>Left to right</value>
   </data>
-  <data name="Direction_Note" xml:space="preserve">
-    <value>Compare both choices in Wave or Marquee. Their physical directions are not yet verified.</value>
+  <data name="Direction_RightToLeft" xml:space="preserve">
+    <value>Right to left</value>
+  </data>
+  <data name="Direction_StartLeft" xml:space="preserve">
+    <value>Start on left</value>
+  </data>
+  <data name="Direction_StartRight" xml:space="preserve">
+    <value>Start on right</value>
   </data>
   <data name="Color_Label" xml:space="preserve">
     <value>Color</value>

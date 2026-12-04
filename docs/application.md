@@ -24,12 +24,11 @@ Breathing, Neon, Cycle breathing, Wave, and Marquee mixed color offer an
 **Animation speed** slider with eight steps (1 slow, 8 fast). Speed is disabled
 for Off and Static and retained when switching modes. Edits take effect on Apply.
 
-**Direction** offers **Direction 0** and **Direction 1**, defaulting to 1 from
-the existing capture. Both choices remain available in every lighting mode.
-The user confirmed on 2026-12-03 that direction works in Wave and Marquee mixed
-color. Physical 0/1 mapping and support in other effects remain unverified.
-See the [direction investigation](lighting-direction.md) for the manual report
-and follow-up controlled check.
+**Direction** defaults to value 1. In Wave, it travels **Left to right**. In
+Marquee mixed color, it means **Start on right**, followed by a return pass from
+the left. Value 0 mirrors the motion. Both choices remain available in every
+lighting mode. See the [direction investigation](lighting-direction.md) for
+hardware observations and remaining checks.
 
 Each profile retains its own mode, color, brightness, speed, and direction selection during
 the current app session. Switching profiles only loads that selection into the
@@ -84,10 +83,17 @@ translated, and error details that come from the operating system or the device
 library stay as they are. The last status message is rebuilt in the new language
 when the language changes.
 
-The live preview approximates the selected effect: single-color modes tint the
-strip, ring and glow; multicolor effects show a rainbow; animated modes pulse
-at a rate based on speed. It is illustrative and does not reproduce the
-device's timing. Hovering or focusing a mouse button names it in the preview,
+The live preview tints the strip, ring and glow to show the selected effect.
+In Neon mode they cycle through the same colors together, using the recorded
+cycle of about 5.87 seconds at speed 5.
+Cycle Breathing fades through seven colors in sync, with about 4.15 seconds per
+color at speed 7. Wave moves several colors across the strip and follows the
+selected direction. Each point on the strip repeats its sequence about every
+2.93 seconds at speed 5. Marquee mixed color sends two passes of six colors
+across the strip in opposite directions, then pauses in the dark. Its loop takes
+about six seconds at speed 4. The recorded previews use estimated timing at
+other speeds. Breathing uses an illustrative pulse.
+Hovering or focusing a mouse button names it in the preview,
 but button mapping is not supported yet.
 
 ### Reports

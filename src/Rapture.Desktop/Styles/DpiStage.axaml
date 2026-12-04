@@ -6,7 +6,7 @@
             <Setter Property="Background" Value="{DynamicResource Brush.Background}" />
             <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Control}" />
-            <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Selected}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
             <Setter Property="CornerRadius" Value="{DynamicResource Radius.Stage}" />
             <Setter Property="Padding" Value="{DynamicResource Space.Stage}" />
             <Setter Property="MinHeight" Value="{DynamicResource Size.StageMinHeight}" />

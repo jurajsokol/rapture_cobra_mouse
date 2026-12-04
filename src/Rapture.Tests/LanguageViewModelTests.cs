@@ -48,7 +48,7 @@ public class LanguageViewModelTests
         Assert.That(store.Saved, Is.EqualTo(new[] { new AppSettings { Language = "cs" } }));
         Assert.That(viewModel.Profiles[0].Name, Is.EqualTo("Profil 1"));
         Assert.That(viewModel.LightingModes.Select(mode => mode.Name), Does.Contain("Statické"));
-        Assert.That(viewModel.LightingDirections[1].Name, Is.EqualTo("Směr 1"));
+        Assert.That(viewModel.LightingDirections[1].Name, Is.EqualTo("Zleva doprava"));
         Assert.That(viewModel.ColorPresets.Single(preset => preset.Hex == "#22D3EE").Name, Is.EqualTo("Azurová"));
         Assert.That(viewModel.ThemeToggleLabel, Is.EqualTo("Přepnout na světlý motiv"));
         Assert.That(viewModel.ApplyAllLabel, Is.EqualTo("Použít 1 změnu na profil 1"));

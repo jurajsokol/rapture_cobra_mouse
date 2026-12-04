@@ -9,14 +9,21 @@ fingerprint also matches [the existing report](capture-mouse-2026-12-03.md).
 
 ## Findings and limits
 
+Update, 2026-12-04: The Wave video at speed 5 shows direction 1 traveling left
+to right across the rear strip as viewed from above, with the mouse pointing
+away from the viewer. The preview uses right to left for the opposite setting.
+The Marquee video at speed 4 shows direction 1 starting on the right, returning
+from the left, and pausing dark. The preview mirrors both passes for direction 0.
+Both videos show direction 1 only.
+
 The vendor code has two direction choices, encoded as **0 and 1** at zero-based
 byte offset **10** of the 13-byte lighting report (report ID at offset 0).
-Their physical meanings are unknown: neither left/right nor
-clockwise/counterclockwise can be assigned from the available evidence.
+The original USB capture and static analysis did not establish their physical
+meaning.
 After the independent app exposed the setting, the user confirmed on
 2026-12-03 that direction works in **Wave (selector 7)** and **Marquee Mixed
 Color (selector 8)** on their Stealth mouse. This is a reported manual hardware
-check; the physical mapping of 0/1 and support in other effects remain unknown.
+check. The Wave video above establishes the mapping for direction 1 in Wave.
 
 The installed lighting layout contains neither direction choice nor their
 container. They are absent elements, rather than controls merely marked
@@ -64,7 +71,7 @@ that the control works in those two effects; other effect responses are unverifi
 
 | Selector | Vendor effect | Manual validation / further check |
 | --- | --- | --- |
-| 7 | Wave | User confirmed direction works, 2026-12-03; physical 0/1 mapping unspecified |
+| 7 | Wave | User confirmed direction works; the speed 5 video shows direction 1 moving left to right |
 | 8 | Marquee Mixed Color | User confirmed direction works, 2026-12-03; physical 0/1 mapping unspecified |
 | 3 | Neon | Secondary: a color cycle could change order, but that is unverified |
 | 4 | Cycle Breathing | Secondary: a color sequence could change order, but that is unverified |

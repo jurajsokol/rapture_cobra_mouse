@@ -15,6 +15,7 @@ namespace Rapture.Desktop.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject, IDisposable
 {
+    private const double minimumStaticPreviewOpacity = 0.35;
     private static readonly RgbColor sampleColor = new(255, 180, 0);
 
     private readonly ICobraDeviceService devices;
@@ -161,10 +162,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             mode.Name = GetLightingModeName(mode.Mode);
         }
-        foreach (LightingDirectionOption direction in LightingDirections)
-        {
-            direction.Name = GetDirectionName(direction.Value);
-        }
+        RefreshDirectionNames();
         foreach (ColorPresetOption preset in ColorPresets)
         {
             preset.Name = localizer[preset.ResourceKey];
@@ -203,7 +201,23 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private string GetProfileName(int number) => localizer.Format("Profile_Name", number);
 
-    private string GetDirectionName(int value) => localizer.Format("Direction_Name", value);
+    private string GetDirectionName(int value)
+    {
+        if (SelectedLightingMode?.Mode == CobraLightingMode.MarqueeMixedColor)
+        {
+            return localizer[value == 0 ? "Direction_StartLeft" : "Direction_StartRight"];
+        }
+
+        return localizer[value == 0 ? "Direction_RightToLeft" : "Direction_LeftToRight"];
+    }
+
+    private void RefreshDirectionNames()
+    {
+        foreach (LightingDirectionOption direction in LightingDirections)
+        {
+            direction.Name = GetDirectionName(direction.Value);
+        }
+    }
 
     private string GetLightingModeName(CobraLightingMode mode) => localizer[$"Mode_{mode}"];
 
@@ -408,6 +422,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
+    [NotifyPropertyChangedFor(nameof(IsPreviewDirectionReversed))]
     private LightingDirectionOption? selectedLightingDirection;
 
     partial void OnSelectedLightingDirectionChanged(LightingDirectionOption? value) => UpdateChangeState();
@@ -425,13 +440,18 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(ShowsColorPicker))]
     [NotifyPropertyChangedFor(nameof(ShowsSpeed))]
     [NotifyPropertyChangedFor(nameof(LightingSummary))]
+    [NotifyPropertyChangedFor(nameof(MousePreviewBrush))]
     [NotifyPropertyChangedFor(nameof(IsPreviewOff))]
-    [NotifyPropertyChangedFor(nameof(IsPreviewSingleColor))]
-    [NotifyPropertyChangedFor(nameof(IsPreviewMulticolor))]
-    [NotifyPropertyChangedFor(nameof(IsPreviewAnimated))]
+    [NotifyPropertyChangedFor(nameof(ShowsUnlitPreview))]
+    [NotifyPropertyChangedFor(nameof(IsPreviewPulsing))]
+    [NotifyPropertyChangedFor(nameof(PreviewCycleMode))]
     private LightingModeOption? selectedLightingMode;
 
-    partial void OnSelectedLightingModeChanged(LightingModeOption? value) => UpdateChangeState();
+    partial void OnSelectedLightingModeChanged(LightingModeOption? value)
+    {
+        RefreshDirectionNames();
+        UpdateChangeState();
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SpeedDescription))]
@@ -452,6 +472,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(BrightnessDescription))]
     [NotifyPropertyChangedFor(nameof(LightingSummary))]
+    [NotifyPropertyChangedFor(nameof(MousePreviewBrush))]
     private int brightness = CobraLightingSettings.MaximumBrightness;
 
     partial void OnBrightnessChanged(int value)
@@ -498,6 +519,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HexColor))]
     [NotifyPropertyChangedFor(nameof(PreviewBrush))]
+    [NotifyPropertyChangedFor(nameof(MousePreviewBrush))]
     [NotifyPropertyChangedFor(nameof(SelectedColorPreset))]
     [NotifyPropertyChangedFor(nameof(LightingSummary))]
     private Color selectedColor = Color.FromRgb(255, 180, 0);
@@ -557,10 +579,30 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     // ---------------------------------------------------------------- Live preview
 
+    public IBrush MousePreviewBrush
+    {
+        get
+        {
+            if (SelectedLightingMode?.SupportsBrightness != true)
+            {
+                return PreviewBrush;
+            }
+
+            // The low setting remains lit in the reference photo; interpolate the levels in between.
+            double level = (Brightness - CobraLightingSettings.MinimumBrightness) /
+                (double)(CobraLightingSettings.MaximumBrightness - CobraLightingSettings.MinimumBrightness);
+            return new SolidColorBrush(SelectedColor, minimumStaticPreviewOpacity + (1 - minimumStaticPreviewOpacity) * level);
+        }
+    }
+
     public bool IsPreviewOff => SelectedLightingMode?.Mode is null or CobraLightingMode.Off;
-    public bool IsPreviewSingleColor => SelectedLightingMode?.SupportsColor == true;
-    public bool IsPreviewMulticolor => SelectedLightingMode is { SupportsColor: false, Mode: not CobraLightingMode.Off };
-    public bool IsPreviewAnimated => SelectedLightingMode?.SupportsSpeed == true;
+    public CobraLightingMode? PreviewCycleMode => SelectedLightingMode?.Mode is CobraLightingMode.Neon or
+        CobraLightingMode.CycleBreathing or CobraLightingMode.Wave or CobraLightingMode.MarqueeMixedColor
+        ? SelectedLightingMode.Mode : null;
+    public bool IsPreviewDirectionReversed => SelectedLightingDirection?.Value == 0;
+    public bool ShowsUnlitPreview => IsPreviewOff || SelectedLightingMode?.SupportsBrightness == true ||
+        PreviewCycleMode is CobraLightingMode.CycleBreathing or CobraLightingMode.MarqueeMixedColor;
+    public bool IsPreviewPulsing => SelectedLightingMode?.Mode == CobraLightingMode.Breathing;
 
     public string LightingSummary => SelectedLightingMode?.Mode switch
     {

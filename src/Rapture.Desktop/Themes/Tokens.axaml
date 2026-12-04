@@ -69,7 +69,6 @@
     <x:Double x:Key="Size.Logo">28</x:Double>
     <x:Double x:Key="Size.StatusDot">8</x:Double>
     <x:Double x:Key="Size.Divider">1</x:Double>
-    <x:Double x:Key="Size.DividerHeight">16</x:Double>
     <x:Double x:Key="Size.BusyIndicator">120</x:Double>
     <x:Double x:Key="Size.DeviceSelector">240</x:Double>
     <x:Double x:Key="Size.ProfileSelector">140</x:Double>

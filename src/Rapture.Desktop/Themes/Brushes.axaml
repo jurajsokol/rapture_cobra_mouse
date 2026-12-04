@@ -50,12 +50,6 @@
     <Color x:Key="Color.Mouse.Wheel">#3A3A40</Color>
     <Color x:Key="Color.Mouse.Wheel.Ridge">#73000000</Color>
     <Color x:Key="Color.Mouse.Unlit">#2C2C31</Color>
-    <Color x:Key="Color.Preview.Multi.1">#FF3B3B</Color>
-    <Color x:Key="Color.Preview.Multi.2">#FFB400</Color>
-    <Color x:Key="Color.Preview.Multi.3">#9BE15D</Color>
-    <Color x:Key="Color.Preview.Multi.4">#22D3EE</Color>
-    <Color x:Key="Color.Preview.Multi.5">#8B5CF6</Color>
-    <Color x:Key="Color.Preview.Multi.6">#FF4FD8</Color>
     <Color x:Key="Color.Preview.GlowMask.Center">#FFFFFFFF</Color>
     <Color x:Key="Color.Preview.GlowMask.Edge">#00FFFFFF</Color>
     <Color x:Key="Color.Knob.Inner">#FFFFFF</Color>
@@ -86,15 +80,6 @@
         <GradientStop Offset="0.13" Color="{StaticResource Color.Mouse.Edge.Clear}" />
         <GradientStop Offset="0.87" Color="{StaticResource Color.Mouse.Edge.Clear}" />
         <GradientStop Offset="1" Color="{StaticResource Color.Mouse.Edge}" />
-    </LinearGradientBrush>
-    <!-- Illustrative treatment for effects that choose their own colors. -->
-    <LinearGradientBrush x:Key="Brush.Preview.Multicolor" StartPoint="0%,50%" EndPoint="100%,50%">
-        <GradientStop Offset="0" Color="{StaticResource Color.Preview.Multi.1}" />
-        <GradientStop Offset="0.2" Color="{StaticResource Color.Preview.Multi.2}" />
-        <GradientStop Offset="0.4" Color="{StaticResource Color.Preview.Multi.3}" />
-        <GradientStop Offset="0.6" Color="{StaticResource Color.Preview.Multi.4}" />
-        <GradientStop Offset="0.8" Color="{StaticResource Color.Preview.Multi.5}" />
-        <GradientStop Offset="1" Color="{StaticResource Color.Preview.Multi.6}" />
     </LinearGradientBrush>
     <RadialGradientBrush x:Key="Brush.Preview.GlowMask" Center="50%,50%" GradientOrigin="50%,50%"
                          RadiusX="50%" RadiusY="50%">

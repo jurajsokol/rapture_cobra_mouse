@@ -145,14 +145,11 @@
                                    MaxWidth="{DynamicResource Size.BatteryText}" TextTrimming="CharacterEllipsis"
                                    ToolTip.Tip="{Binding BatteryDescription}"
                                    AutomationProperties.Name="{Binding BatteryDescription}" />
-                        <Border Classes="divider" />
-                        <TextBlock Classes="meta" Text="{Binding DeviceDescription}" />
                     </StackPanel>
                 </WrapPanel>
 
                 <StackPanel Name="TopBarEnd" Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}"
                             VerticalAlignment="Center">
-                    <TextBlock Classes="meta" Text="{loc:Tr Profile_Label}" />
                     <ComboBox Classes="toolbar" ItemsSource="{Binding Profiles}"
                               SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
                               MinWidth="{DynamicResource Size.ProfileSelector}"
@@ -254,18 +251,20 @@
                                        VerticalAlignment="Top" TextAlignment="Right" TextWrapping="Wrap" />
                         </Grid>
 
-                        <Panel Grid.Row="1" Margin="{DynamicResource Space.Preview.Area}"
-                               MinHeight="{DynamicResource Size.Preview}">
-                            <!-- Glow and pulse are illustrative; they do not reproduce device timing. -->
-                            <controls:PulseDecorator IsPulsing="{Binding IsPreviewAnimated}"
+                        <controls:LightingPreview Name="MouseLightingPreview" Grid.Row="1"
+                                                  Margin="{DynamicResource Space.Preview.Area}"
+                                                  MinHeight="{DynamicResource Size.Preview}"
+                                                  CycleMode="{Binding PreviewCycleMode}" Speed="{Binding Speed}"
+                                                  IsDirectionReversed="{Binding IsPreviewDirectionReversed}"
+                                                  SelectedBrush="{Binding MousePreviewBrush}">
+                            <controls:PulseDecorator IsPulsing="{Binding IsPreviewPulsing}"
                                                      PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
                                                      MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}"
                                                      Margin="{DynamicResource Space.Preview.Mouse}"
                                                      IsHitTestVisible="False">
                                 <Panel>
-                                    <Ellipse Classes="glow" Fill="{Binding PreviewBrush}"
-                                             IsVisible="{Binding IsPreviewSingleColor}" />
-                                    <Ellipse Classes="glow multi" IsVisible="{Binding IsPreviewMulticolor}" />
+                                    <Ellipse Classes="glow" Fill="{Binding #MouseLightingPreview.StripBrush}"
+                                             IsVisible="{Binding !IsPreviewOff}" />
                                 </Panel>
                             </controls:PulseDecorator>
 
@@ -276,15 +275,13 @@
                                     <Canvas Canvas.Left="-13" Canvas.Top="-9"
                                             Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}">
                                         <!-- Strip glow under the body -->
-                                        <controls:PulseDecorator IsPulsing="{Binding IsPreviewAnimated}"
+                                        <controls:PulseDecorator IsPulsing="{Binding IsPreviewPulsing}"
                                                                  PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
                                                                  MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}"
                                                                  IsHitTestVisible="False">
                                             <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}">
                                                 <Path Classes="stripGlow" Data="{StaticResource Geometry.Mouse.Strip}"
-                                                      Stroke="{Binding PreviewBrush}" IsVisible="{Binding IsPreviewSingleColor}" />
-                                                <Path Classes="stripGlow multi" Data="{StaticResource Geometry.Mouse.Strip}"
-                                                      IsVisible="{Binding IsPreviewMulticolor}" />
+                                                      Stroke="{Binding #MouseLightingPreview.StripBrush}" IsVisible="{Binding !IsPreviewOff}" />
                                             </Canvas>
                                         </controls:PulseDecorator>
 
@@ -298,15 +295,13 @@
                                             <Path Classes="mousePanel" Data="{StaticResource Geometry.Mouse.Panel}" />
                                             <Path Classes="seam" Data="{StaticResource Geometry.Mouse.Seams}" />
                                             <Path Classes="strip unlit" Data="{StaticResource Geometry.Mouse.Strip}"
-                                                  IsVisible="{Binding IsPreviewOff}" />
-                                            <controls:PulseDecorator IsPulsing="{Binding IsPreviewAnimated}"
+                                                  IsVisible="{Binding ShowsUnlitPreview}" />
+                                            <controls:PulseDecorator IsPulsing="{Binding IsPreviewPulsing}"
                                                                      PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
                                                                      MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}">
                                                 <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}">
                                                     <Path Classes="strip" Data="{StaticResource Geometry.Mouse.Strip}"
-                                                          Stroke="{Binding PreviewBrush}" IsVisible="{Binding IsPreviewSingleColor}" />
-                                                    <Path Classes="strip multi" Data="{StaticResource Geometry.Mouse.Strip}"
-                                                          IsVisible="{Binding IsPreviewMulticolor}" />
+                                                          Stroke="{Binding #MouseLightingPreview.StripBrush}" IsVisible="{Binding !IsPreviewOff}" />
                                                 </Canvas>
                                             </controls:PulseDecorator>
                                         </Canvas>
@@ -331,16 +326,14 @@
 
                                         <!-- Back ring (stroke centered on r = 21 around 134,350) -->
                                         <Ellipse Classes="ring unlit" Canvas.Left="111" Canvas.Top="327" Width="46" Height="46"
-                                                 IsVisible="{Binding IsPreviewOff}" IsHitTestVisible="False" />
-                                        <controls:PulseDecorator IsPulsing="{Binding IsPreviewAnimated}"
+                                                 IsVisible="{Binding ShowsUnlitPreview}" IsHitTestVisible="False" />
+                                        <controls:PulseDecorator IsPulsing="{Binding IsPreviewPulsing}"
                                                                  PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
                                                                  MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}"
                                                                  IsHitTestVisible="False">
                                             <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}">
                                                 <Ellipse Classes="ring" Canvas.Left="111" Canvas.Top="327" Width="46" Height="46"
-                                                         Stroke="{Binding PreviewBrush}" IsVisible="{Binding IsPreviewSingleColor}" />
-                                                <Ellipse Classes="ring multi" Canvas.Left="111" Canvas.Top="327" Width="46" Height="46"
-                                                         IsVisible="{Binding IsPreviewMulticolor}" />
+                                                         Stroke="{Binding #MouseLightingPreview.SolidBrush}" IsVisible="{Binding !IsPreviewOff}" />
                                             </Canvas>
                                         </controls:PulseDecorator>
 
@@ -406,7 +399,7 @@
                                     HorizontalAlignment="Center" VerticalAlignment="Top">
                                 <TextBlock Text="{Binding ButtonRegionLabel}" />
                             </Border>
-                        </Panel>
+                        </controls:LightingPreview>
                     </Grid>
                 </Border>
 
@@ -454,8 +447,6 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <TextBlock Classes="note"
-                                       Text="{loc:Tr Direction_Note}" />
                         </StackPanel>
 
                         <StackPanel Spacing="{DynamicResource Space.Inline}">

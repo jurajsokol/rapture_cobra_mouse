@@ -18,9 +18,6 @@
   <data name="Device_AutomationName" xml:space="preserve">
     <value>Myš</value>
   </data>
-  <data name="Profile_Label" xml:space="preserve">
-    <value>Profil</value>
-  </data>
   <data name="Profile_AutomationName" xml:space="preserve">
     <value>Profil myši</value>
   </data>
@@ -171,11 +168,17 @@
   <data name="Direction_AutomationName" xml:space="preserve">
     <value>Smer osvetlenia</value>
   </data>
-  <data name="Direction_Name" xml:space="preserve">
-    <value>Smer {0}</value>
+  <data name="Direction_LeftToRight" xml:space="preserve">
+    <value>Zľava doprava</value>
   </data>
-  <data name="Direction_Note" xml:space="preserve">
-    <value>Porovnajte obe možnosti v režime Vlna alebo Bežiace svetlo. Ich skutočné smery zatiaľ nie sú overené.</value>
+  <data name="Direction_RightToLeft" xml:space="preserve">
+    <value>Sprava doľava</value>
+  </data>
+  <data name="Direction_StartLeft" xml:space="preserve">
+    <value>Začať vľavo</value>
+  </data>
+  <data name="Direction_StartRight" xml:space="preserve">
+    <value>Začať vpravo</value>
   </data>
   <data name="Color_Label" xml:space="preserve">
     <value>Farba</value>

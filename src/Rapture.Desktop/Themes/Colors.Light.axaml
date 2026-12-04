@@ -6,8 +6,8 @@
     <Color x:Key="Color.Control">#F3F5F9</Color>
     <Color x:Key="Color.Border">#E3E7EE</Color>
     <Color x:Key="Color.Border.Strong">#D5DBE5</Color>
-    <!-- Outline of interactive controls; at least 3:1 against Panel and Background. -->
-    <Color x:Key="Color.Border.Control">#848D9D</Color>
+    <!-- Subtle outline shared by interactive controls in their resting state. -->
+    <Color x:Key="Color.Border.Control">#D5DBE5</Color>
     <Color x:Key="Color.Segment.Selected">#FFFFFF</Color>
     <Color x:Key="Color.Segment.Shadow">#220F172A</Color>
     <Color x:Key="Color.Text">#141A26</Color>

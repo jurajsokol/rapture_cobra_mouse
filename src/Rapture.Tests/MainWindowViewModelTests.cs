@@ -80,9 +80,40 @@ public class MainWindowViewModelTests
         Assert.That(notifications, Does.Contain(nameof(viewModel.SelectedColor)));
         Assert.That(notifications, Does.Contain(nameof(viewModel.HexColor)));
         Assert.That(notifications, Does.Contain(nameof(viewModel.PreviewBrush)));
+        Assert.That(notifications, Does.Contain(nameof(viewModel.MousePreviewBrush)));
 
         viewModel.SelectedColor = Color.FromArgb(25, 1, 2, 3);
         Assert.That(viewModel.SelectedColor.A, Is.EqualTo(byte.MaxValue));
         Assert.That(viewModel.HexColor, Is.EqualTo("#010203"));
+    }
+
+    [Test]
+    public void StaticBrightnessDimsTheMousePreviewAndPreservesTheSelectedColor()
+    {
+        using MainWindowViewModel viewModel = new(new StubCobraDeviceService());
+        LightingModeOption breathing = viewModel.SelectedLightingMode!;
+        viewModel.SelectedLightingMode = viewModel.LightingModes.Single(mode => mode.Mode == CobraLightingMode.Static);
+        viewModel.ChoosePresetCommand.Execute("#FFB400");
+        List<string?> notifications = [];
+        viewModel.PropertyChanged += (_, args) => notifications.Add(args.PropertyName);
+
+        double previousOpacity = 0;
+        for (int brightness = CobraLightingSettings.MinimumBrightness; brightness <= CobraLightingSettings.MaximumBrightness; brightness++)
+        {
+            viewModel.Brightness = brightness;
+            ISolidColorBrush brush = (ISolidColorBrush)viewModel.MousePreviewBrush;
+            Assert.That(brush.Opacity, Is.GreaterThan(previousOpacity));
+            Assert.That(brush.Color, Is.EqualTo(viewModel.SelectedColor));
+            previousOpacity = brush.Opacity;
+        }
+
+        Assert.That(previousOpacity, Is.EqualTo(1));
+        Assert.That(notifications, Does.Contain(nameof(viewModel.MousePreviewBrush)));
+        viewModel.Brightness = CobraLightingSettings.MinimumBrightness;
+        Assert.That(viewModel.PreviewBrush.Opacity, Is.EqualTo(1));
+        notifications.Clear();
+        viewModel.SelectedLightingMode = breathing;
+        Assert.That(viewModel.MousePreviewBrush.Opacity, Is.EqualTo(1));
+        Assert.That(notifications, Does.Contain(nameof(viewModel.MousePreviewBrush)));
     }
 }
