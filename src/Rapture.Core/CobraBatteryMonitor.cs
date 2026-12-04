@@ -2,10 +2,22 @@ using System.Runtime.CompilerServices;
 
 namespace Rapture.Core;
 
-/// <summary>Passively receives battery events without sending device commands.</summary>
+/// <summary>Passively receives device events without sending commands.</summary>
 public sealed class CobraBatteryMonitor(Func<CobraDeviceInfo, IInputReportConnection> openConnection)
 {
     public async IAsyncEnumerable<CobraBatteryStatus> WatchAsync(CobraDeviceInfo device,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        await foreach (CobraDeviceStatus status in WatchDeviceAsync(device, cancellationToken).ConfigureAwait(false))
+        {
+            if (status.Battery is { } battery)
+            {
+                yield return battery;
+            }
+        }
+    }
+
+    public async IAsyncEnumerable<CobraDeviceStatus> WatchDeviceAsync(CobraDeviceInfo device,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -30,7 +42,11 @@ public sealed class CobraBatteryMonitor(Func<CobraDeviceInfo, IInputReportConnec
 
             if (CobraBatteryProtocol.TryParse(report.AsSpan(0, length), out CobraBatteryStatus? status))
             {
-                yield return status!;
+                yield return new CobraDeviceStatus(Battery: status);
+            }
+            else if (CobraProfileProtocol.TryParseActiveProfile(report.AsSpan(0, length), out int profile))
+            {
+                yield return new CobraDeviceStatus(ActiveProfile: profile);
             }
         }
     }

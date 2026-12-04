@@ -2,11 +2,89 @@ using Avalonia.Media;
 using NUnit.Framework;
 using Rapture.Core;
 using Rapture.Desktop.ViewModels;
+using System.Runtime.CompilerServices;
 
 namespace Rapture.Tests;
 
 public class MouseProfileTests
 {
+    [Test]
+    public async Task ProfileSwitchSendsOnlyTheProfileReport()
+    {
+        List<string> actions = [];
+        CobraLightingController controller = new(_ => new RecordingConnection(actions), (duration, _) =>
+        {
+            actions.Add($"delay:{duration.TotalMilliseconds}");
+            return Task.CompletedTask;
+        });
+
+        await controller.SwitchProfileAsync(new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134), 4);
+
+        Assert.That(actions, Is.EqualTo(new[] { "0C040405", "delay:400", "dispose" }));
+    }
+
+    [TestCase("0300800100", 1)]
+    [TestCase("0300800500", 5)]
+    [TestCase("0300800600", 0)]
+    [TestCase("0300800101", 0)]
+    [TestCase("0300400105", 0)]
+    public void ProfileNotificationUsesTheProfileEventAndValidatesItsValue(string hex, int expected)
+    {
+        bool parsed = CobraProfileProtocol.TryParseActiveProfile(Convert.FromHexString(hex), out int profile);
+        Assert.That(parsed, Is.EqualTo(expected != 0));
+        Assert.That(profile, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public async Task ProfilePageSeparatesTheActiveProfileFromASelectionUntilApplySucceeds()
+    {
+        List<int> sent = [];
+        StubCobraDeviceService service = new()
+        {
+            WatchDevice = (_, token) => ReportProfileAsync(token),
+            SwitchProfile = (_, profile, _) =>
+            {
+                sent.Add(profile);
+                return sent.Count == 1 ? Task.FromException(new IOException("Write failed.")) : Task.CompletedTask;
+            }
+        };
+        using MainWindowViewModel model = new(service)
+        {
+            SelectedDevice = new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134),
+            SelectedPage = AppPage.Profiles
+        };
+
+        Assert.That(model.Profiles.Where(profile => profile.IsActive).Select(profile => profile.Number),
+            Is.EqualTo(new[] { 2 }));
+        Assert.That(model.HasPendingProfileSwitch, Is.False);
+        Assert.That(model.ApplyProfileSwitchCommand.CanExecute(null), Is.False);
+
+        model.PendingActiveProfile = model.Profiles[3];
+        Assert.That(model.HasPendingProfileSwitch, Is.True);
+        Assert.That(model.ApplyProfileSwitchCommand.CanExecute(null), Is.True);
+        Assert.That(model.ActiveProfile?.Number, Is.EqualTo(2));
+        Assert.That(sent, Is.Empty);
+
+        await model.ApplyProfileSwitchCommand.ExecuteAsync(null);
+        Assert.That(model.HasError, Is.True);
+        Assert.That(model.HasPendingProfileSwitch, Is.True);
+        Assert.That(model.ActiveProfile?.Number, Is.EqualTo(2));
+
+        await model.ApplyProfileSwitchCommand.ExecuteAsync(null);
+        Assert.That(sent, Is.EqualTo(new[] { 4, 4 }));
+        Assert.That(model.HasPendingProfileSwitch, Is.False);
+        Assert.That(model.Profiles.Where(profile => profile.IsActive).Select(profile => profile.Number),
+            Is.EqualTo(new[] { 4 }));
+        Assert.That(model.SelectedProfile?.Number, Is.EqualTo(1));
+
+        static async IAsyncEnumerable<CobraDeviceStatus> ReportProfileAsync(
+            [EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            yield return new CobraDeviceStatus(ActiveProfile: 2);
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+        }
+    }
+
     [TestCase(1)]
     [TestCase(2)]
     [TestCase(3)]

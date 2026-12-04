@@ -4,5 +4,6 @@ namespace Rapture.Desktop.ViewModels;
 public enum AppPage
 {
     Lighting = 0,
-    Performance = 1
+    Performance = 1,
+    Profiles = 2
 }

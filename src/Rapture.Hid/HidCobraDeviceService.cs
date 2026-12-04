@@ -64,6 +64,12 @@ public sealed class HidCobraDeviceService : ICobraDeviceService
     public IAsyncEnumerable<CobraBatteryStatus> WatchBatteryAsync(CobraDeviceInfo device,
         CancellationToken cancellationToken = default) => battery.WatchAsync(device, cancellationToken);
 
+    public IAsyncEnumerable<CobraDeviceStatus> WatchDeviceAsync(CobraDeviceInfo device,
+        CancellationToken cancellationToken = default) => battery.WatchDeviceAsync(device, cancellationToken);
+
+    public Task SwitchProfileAsync(CobraDeviceInfo device, int profile, CancellationToken cancellationToken = default) =>
+        settingsController.SwitchProfileAsync(device, profile, cancellationToken);
+
     private static IInputReportConnection OpenBatteryConnection(CobraDeviceInfo expected)
     {
         if (expected.ProductId is not (0xfa60 or 0xfa61))

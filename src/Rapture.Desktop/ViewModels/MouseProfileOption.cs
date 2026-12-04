@@ -18,6 +18,9 @@ public sealed partial class MouseProfileOption : ObservableObject, IEquatable<Mo
     [ObservableProperty]
     private string name;
 
+    [ObservableProperty]
+    private bool isActive;
+
     public bool Equals(MouseProfileOption? other) => other is not null && Number == other.Number;
 
     public override bool Equals(object? obj) => Equals(obj as MouseProfileOption);

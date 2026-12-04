@@ -573,4 +573,31 @@
   <data name="Color_Magenta" xml:space="preserve">
     <value>Magenta</value>
   </data>
+  <data name="Page_Profiles" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="Page_ProfilesSubtitle" xml:space="preserve">
+    <value>Choose which profile to use on the mouse.</value>
+  </data>
+  <data name="Profiles_Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Profiles_ActiveSummary" xml:space="preserve">
+    <value>{0} is active</value>
+  </data>
+  <data name="Profiles_Unknown" xml:space="preserve">
+    <value>Active profile unknown</value>
+  </data>
+  <data name="Profiles_SelectMouse" xml:space="preserve">
+    <value>Select a mouse to switch profiles.</value>
+  </data>
+  <data name="Profiles_Unsupported" xml:space="preserve">
+    <value>Profile switching requires the FA60 connection.</value>
+  </data>
+  <data name="Profiles_Apply" xml:space="preserve">
+    <value>Apply {0}</value>
+  </data>
+  <data name="Error_ProfileSwitch" xml:space="preserve">
+    <value>Could not switch profiles</value>
+  </data>
 </root>

@@ -582,4 +582,31 @@
   <data name="Color_Magenta" xml:space="preserve">
     <value>Purpurová</value>
   </data>
+  <data name="Page_Profiles" xml:space="preserve">
+    <value>Profily</value>
+  </data>
+  <data name="Page_ProfilesSubtitle" xml:space="preserve">
+    <value>Vyberte profil, který má myš používat.</value>
+  </data>
+  <data name="Profiles_Active" xml:space="preserve">
+    <value>Aktivní</value>
+  </data>
+  <data name="Profiles_ActiveSummary" xml:space="preserve">
+    <value>Aktivní je {0}</value>
+  </data>
+  <data name="Profiles_Unknown" xml:space="preserve">
+    <value>Aktivní profil není známý</value>
+  </data>
+  <data name="Profiles_SelectMouse" xml:space="preserve">
+    <value>Chcete-li přepnout profil, vyberte myš.</value>
+  </data>
+  <data name="Profiles_Unsupported" xml:space="preserve">
+    <value>Přepínání profilů vyžaduje připojení FA60.</value>
+  </data>
+  <data name="Profiles_Apply" xml:space="preserve">
+    <value>Použít {0}</value>
+  </data>
+  <data name="Error_ProfileSwitch" xml:space="preserve">
+    <value>Profil se nepodařilo přepnout</value>
+  </data>
 </root>

@@ -142,6 +142,9 @@
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
             <Setter Property="AutomationProperties.HelpText" Value="{Binding Description}" />
         </Style>
+        <Style Selector="ListBox.profiles > ListBoxItem" x:DataType="vm:MouseProfileOption">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        </Style>
         <Style Selector="ListBox.swatches > ListBoxItem" x:DataType="vm:ColorPresetOption">
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
             <Setter Property="ToolTip.Tip" Value="{Binding Name}" />
@@ -208,6 +211,7 @@
                     <ComboBox Classes="toolbar" ItemsSource="{Binding Profiles}"
                               SelectedItem="{Binding ProfileSelection, Mode=TwoWay}"
                               MinWidth="{DynamicResource Size.ProfileSelector}"
+                              IsVisible="{Binding !IsProfilesPage}"
                               IsEnabled="{Binding !IsBusy}"
                               AutomationProperties.Name="{loc:Tr Profile_AutomationName}">
                         <ComboBox.ItemTemplate>
@@ -277,6 +281,18 @@
                                 </StackPanel>
                                 <Ellipse Grid.Column="2" Classes="unsavedDot" IsVisible="{Binding HasPerformancePending}"
                                          ToolTip.Tip="{Binding PerformancePendingText}" />
+                            </Grid>
+                        </ListBoxItem>
+                        <ListBoxItem AutomationProperties.Name="{loc:Tr Page_Profiles}"
+                                     AutomationProperties.HelpText="{Binding ProfilesPageSummary}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
+                                <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.Profiles}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Classes="navTitle" Text="{loc:Tr Page_Profiles}" />
+                                    <TextBlock Classes="navSummary" Text="{Binding ProfilesPageSummary}" />
+                                </StackPanel>
+                                <Ellipse Grid.Column="2" Classes="unsavedDot"
+                                         IsVisible="{Binding HasPendingProfileSwitch}" />
                             </Grid>
                         </ListBoxItem>
                     </ListBox>
@@ -772,6 +788,48 @@
                                 </Border>
                             </Grid>
                         </StackPanel>
+                        </ScrollViewer>
+                        <ScrollViewer IsVisible="{Binding IsProfilesPage}" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="{DynamicResource Space.Gap}" MaxWidth="560" HorizontalAlignment="Left">
+                                <StackPanel Spacing="{DynamicResource Space.PageHead}">
+                                    <TextBlock Classes="pageTitle" Text="{loc:Tr Page_Profiles}" />
+                                    <TextBlock Classes="pageSubtitle" Text="{loc:Tr Page_ProfilesSubtitle}" />
+                                </StackPanel>
+                                <Border Classes="card">
+                                    <StackPanel Spacing="{DynamicResource Space.Gap}">
+                                        <ListBox Classes="profiles" Theme="{StaticResource RateList}"
+                                                 ItemsSource="{Binding Profiles}"
+                                                 SelectedItem="{Binding PendingActiveProfile, Mode=TwoWay}"
+                                                 IsEnabled="{Binding CanSelectActiveProfile}"
+                                                 AutomationProperties.Name="{loc:Tr Page_Profiles}">
+                                            <ListBox.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Spacing="{DynamicResource Space.Rates}" />
+                                                </ItemsPanelTemplate>
+                                            </ListBox.ItemsPanel>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:MouseProfileOption">
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                                        <TextBlock Classes="rateName" Text="{Binding Name}"
+                                                                   VerticalAlignment="Center" />
+                                                        <Border Grid.Column="1" Classes="badge" IsVisible="{Binding IsActive}">
+                                                            <TextBlock Text="{loc:Tr Profiles_Active}" />
+                                                        </Border>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                        <TextBlock Classes="pageSubtitle" Text="{Binding ProfileSwitchNotice}"
+                                                   IsVisible="{Binding ShowProfileSwitchNotice}" />
+                                        <TextBlock Classes="note error" Text="{Binding Status}"
+                                                   IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+                                        <Button Theme="{StaticResource PrimaryButton}" HorizontalAlignment="Right"
+                                                Content="{Binding ApplyProfileSwitchLabel}"
+                                                Command="{Binding ApplyProfileSwitchCommand}"
+                                                IsVisible="{Binding HasPendingProfileSwitch}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
                         </ScrollViewer>
                     </Panel>
                 </Grid>

@@ -1,6 +1,6 @@
 namespace Rapture.Core;
 
-/// <summary>Serializes lighting and performance updates on the configuration interface.</summary>
+/// <summary>Serializes profile switches and settings updates on the configuration interface.</summary>
 public sealed class CobraLightingController(
     Func<CobraDeviceInfo, IFeatureReportConnection> openConnection,
     Func<TimeSpan, CancellationToken, Task>? delay = null)
@@ -12,6 +12,18 @@ public sealed class CobraLightingController(
         CancellationToken cancellationToken = default) =>
         ApplyLightingAsync(device, new CobraLightingSettings(CobraLightingMode.Breathing, color),
             cancellationToken);
+
+    public Task SwitchProfileAsync(CobraDeviceInfo device, int profile, CancellationToken cancellationToken = default)
+    {
+        if (!device.SupportsProfileSwitch)
+        {
+            throw new NotSupportedException("Profile switching is currently available on the FA60 connection.");
+        }
+
+        CobraLightingSettings.ValidateProfile(profile);
+        // The vendor profile picker sends the preparation report by itself.
+        return ApplySettingsAsync(device, profile, [], cancellationToken);
+    }
 
     public async Task ApplyLightingAsync(CobraDeviceInfo device, CobraLightingSettings settings,
         CancellationToken cancellationToken = default)

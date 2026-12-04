@@ -40,21 +40,27 @@ DPI colors** and value 0 means **Active DPI color**. See the
 hardware observations and remaining checks.
 
 Each profile retains its own mode, color, brightness, speed, and direction selection during
-the current app session. Switching profiles only loads that selection into the
-editor; it sends no commands. These selections are shared across the device
+the current app session. Changing the editor's target profile only loads that
+selection into the editor; it sends no commands. These selections are shared across the device
 selector and are not saved to disk. New sessions start with sample defaults for
 all five profiles. The selector identifies the target for a lighting update; it
 does not read or confirm the mouse's active profile.
 
 ### Pages
 
-The left sidebar has two pages, **Lighting** (live preview and lighting
-controls) and **Performance** (DPI stages and polling rate). Each entry shows a
+The left sidebar has **Lighting** (live preview and lighting controls),
+**Performance** (DPI stages and polling rate), and **Profiles**. Each entry shows a
 short summary, for example *Breathing · #FFB400* or *5 stages · 1000 Hz*, and a
 count badge when that page has unapplied changes. Below a window width of about
 900 px the sidebar becomes a row of page tabs above the page and the summaries
 are hidden. The last page shown is saved as `Page` in `settings.json`.
 Switching pages only changes the UI and sends nothing.
+
+**Profiles** lists all five profiles. The active badge reflects a profile
+reported by the mouse or the most recent successfully sent profile switch.
+The app shows an unknown state when it has neither. Select a different
+profile to reveal **Apply**, which sends the profile switch on FA60. The
+profile picker on the settings pages still selects which profile to edit.
 
 ### Apply and Reset
 
@@ -78,7 +84,7 @@ An edit is compared with the last values applied to that mouse and profile in
 this session, or with the sample values before the first Apply. Edited DPI
 stages show a small marker.
 
-Switching profile, mouse, page or theme only changes the editor or UI and sends nothing.
+Changing the editor's target profile, mouse, page or theme only changes the UI and sends nothing.
 The theme button in the top bar switches between dark (default) and light
 themes. The choice is saved to `settings.json` in the user's application data
 folder (`%APPDATA%\Rapture` on Windows, `~/.config/Rapture` on Linux). No device

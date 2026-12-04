@@ -23,6 +23,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly ILocalizer localizer;
     private readonly CancellationTokenSource lifetime = new();
     private CancellationTokenSource? batteryLifetime;
+    private int activeProfileReportVersion;
     private AppSettings appSettings;
     private bool isSyncingHexInput;
     // Status texts are rebuilt from these when the language changes.
@@ -222,6 +223,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ApplyAllLabel));
         OnPropertyChanged(nameof(LightingPageSummary));
         OnPropertyChanged(nameof(PerformancePageSummary));
+        OnPropertyChanged(nameof(ProfilesPageSummary));
+        OnPropertyChanged(nameof(ProfileSwitchNotice));
+        OnPropertyChanged(nameof(ApplyProfileSwitchLabel));
         OnPropertyChanged(nameof(LightingPendingText));
         OnPropertyChanged(nameof(PerformancePendingText));
         OnPropertyChanged(nameof(ApplyLightingLabel));
@@ -318,6 +322,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(SelectedPageIndex))]
     [NotifyPropertyChangedFor(nameof(IsLightingPage))]
     [NotifyPropertyChangedFor(nameof(IsPerformancePage))]
+    [NotifyPropertyChangedFor(nameof(IsProfilesPage))]
     [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
     private AppPage selectedPage;
 
@@ -336,6 +341,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public bool IsLightingPage => SelectedPage == AppPage.Lighting;
     public bool IsPerformancePage => SelectedPage == AppPage.Performance;
+    public bool IsProfilesPage => SelectedPage == AppPage.Profiles;
 
     [RelayCommand]
     private void OpenPerformance() => SelectedPage = AppPage.Performance;
@@ -398,6 +404,90 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         : localizer["ApplyPerformance_NoChanges"];
 
     // ---------------------------------------------------------------- Profile
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfilesPageSummary))]
+    [NotifyPropertyChangedFor(nameof(ProfileSwitchNotice))]
+    [NotifyPropertyChangedFor(nameof(ShowProfileSwitchNotice))]
+    [NotifyPropertyChangedFor(nameof(HasPendingProfileSwitch))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyProfileSwitchCommand))]
+    private MouseProfileOption? activeProfile;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPendingProfileSwitch))]
+    [NotifyPropertyChangedFor(nameof(ApplyProfileSwitchLabel))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyProfileSwitchCommand))]
+    private MouseProfileOption? pendingActiveProfile;
+
+    public bool CanSelectActiveProfile => CanChangeSelection && SelectedDevice?.SupportsProfileSwitch == true;
+    public bool HasPendingProfileSwitch => PendingActiveProfile is not null && PendingActiveProfile != ActiveProfile;
+    public string ApplyProfileSwitchLabel => localizer.Format("Profiles_Apply", PendingActiveProfile?.Name ?? "");
+    public string ProfilesPageSummary => ActiveProfile is { } profile
+        ? localizer.Format("Profiles_ActiveSummary", profile.Name)
+        : localizer["Profiles_Unknown"];
+    public bool ShowProfileSwitchNotice => SelectedDevice?.SupportsProfileSwitch != true || ActiveProfile is null;
+    public string ProfileSwitchNotice => SelectedDevice switch
+    {
+        null => localizer["Profiles_SelectMouse"],
+        { SupportsProfileSwitch: false } => localizer["Profiles_Unsupported"],
+        _ => localizer["Profiles_Unknown"]
+    };
+
+    partial void OnActiveProfileChanged(MouseProfileOption? oldValue, MouseProfileOption? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.IsActive = false;
+        }
+        if (newValue is not null)
+        {
+            newValue.IsActive = true;
+        }
+        if (PendingActiveProfile is null || PendingActiveProfile == oldValue)
+        {
+            PendingActiveProfile = newValue;
+        }
+    }
+
+    private void RecordProfileWrite(CobraDeviceInfo device, int profile, int reportVersion)
+    {
+        // Prefer a device report received during the write over the locally requested state.
+        if (SelectedDevice == device && activeProfileReportVersion == reportVersion)
+        {
+            ActiveProfile = Profiles.First(option => option.Number == profile);
+        }
+    }
+
+    private bool CanApplyProfileSwitch() => CanSelectActiveProfile && HasPendingProfileSwitch;
+
+    [RelayCommand(CanExecute = nameof(CanApplyProfileSwitch))]
+    private async Task ApplyProfileSwitchAsync()
+    {
+        if (!CanApplyProfileSwitch() || SelectedDevice is not { } device || PendingActiveProfile is not { } profile)
+        {
+            return;
+        }
+
+        int reportVersion = activeProfileReportVersion;
+        IsBusy = true;
+        HasError = false;
+        try
+        {
+            await devices.SwitchProfileAsync(device, profile.Number, lifetime.Token);
+            RecordProfileWrite(device, profile.Number, reportVersion);
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            ShowError("Error_ProfileSwitch", exception);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
@@ -831,6 +921,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(PerformanceUnavailableText))]
     [NotifyPropertyChangedFor(nameof(SelectedDeviceName))]
     [NotifyPropertyChangedFor(nameof(SelectedDeviceId))]
+    [NotifyPropertyChangedFor(nameof(CanSelectActiveProfile))]
+    [NotifyPropertyChangedFor(nameof(ProfileSwitchNotice))]
+    [NotifyPropertyChangedFor(nameof(ShowProfileSwitchNotice))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyProfileSwitchCommand))]
     [NotifyPropertyChangedFor(nameof(SupportsLighting))]
     [NotifyPropertyChangedFor(nameof(PerformancePageSummary))]
     private CobraDeviceInfo? selectedDevice;
@@ -871,6 +965,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     partial void OnSelectedDeviceChanged(CobraDeviceInfo? value)
     {
         HideSavedToast();
+        activeProfileReportVersion++;
+        ActiveProfile = null;
+        PendingActiveProfile = null;
         OnPropertyChanged(nameof(DeviceSelection));
         OnPropertyChanged(nameof(NeedsSelection));
         OnPropertyChanged(nameof(IsConnected));
@@ -887,16 +984,16 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (value is not null)
         {
             batteryLifetime = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-            _ = WatchBatteryAsync(value, batteryLifetime.Token);
+            _ = WatchDeviceAsync(value, batteryLifetime.Token);
         }
         UpdateChangeState();
     }
 
-    private async Task WatchBatteryAsync(CobraDeviceInfo device, CancellationToken cancellationToken)
+    private async Task WatchDeviceAsync(CobraDeviceInfo device, CancellationToken cancellationToken)
     {
         try
         {
-            await foreach (CobraBatteryStatus update in devices.WatchBatteryAsync(device, cancellationToken))
+            await foreach (CobraDeviceStatus update in devices.WatchDeviceAsync(device, cancellationToken))
             {
                 // A cancelled reader can finish after a new mouse has been selected.
                 if (cancellationToken.IsCancellationRequested)
@@ -904,13 +1001,19 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                     return;
                 }
 
-                if (update.Percentage is int percentage)
+                if (update.Battery?.Percentage is int percentage)
                 {
                     BatteryPercentage = percentage;
                 }
-                if (update.IsAwake is bool awake)
+                if (update.Battery?.IsAwake is bool awake)
                 {
                     IsMouseAwake = awake;
+                }
+                if (update.ActiveProfile is int number &&
+                    Profiles.FirstOrDefault(profile => profile.Number == number) is { } reported)
+                {
+                    activeProfileReportVersion++;
+                    ActiveProfile = reported;
                 }
             }
 
@@ -918,6 +1021,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 BatteryPercentage = null;
                 IsMouseAwake = null;
+                ActiveProfile = null;
                 SetBatteryStatus(() => localizer["Battery_Stopped"]);
             }
         }
@@ -930,6 +1034,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 BatteryPercentage = null;
                 IsMouseAwake = null;
+                ActiveProfile = null;
                 string message = exception.Message;
                 SetBatteryStatus(() => localizer.Format("Battery_Unavailable", message));
             }
@@ -954,10 +1059,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
     [NotifyCanExecuteChangedFor(nameof(ApplyPageCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyProfileSwitchCommand))]
     [NotifyCanExecuteChangedFor(nameof(ChangeProfileCommand))]
     [NotifyCanExecuteChangedFor(nameof(ChangeDeviceCommand))]
     [NotifyCanExecuteChangedFor(nameof(RefreshSelectionCommand))]
     [NotifyPropertyChangedFor(nameof(CanChangeSelection))]
+    [NotifyPropertyChangedFor(nameof(CanSelectActiveProfile))]
     [NotifyPropertyChangedFor(nameof(CanApply))]
     [NotifyPropertyChangedFor(nameof(CanChooseColor))]
     [NotifyPropertyChangedFor(nameof(CanAdjustBrightness))]
@@ -1155,6 +1262,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         int? rateHz = sendAll ? SelectedPollingRate?.RateHz : GetPendingPollingRate(device, profile);
         Func<string> selection = () => dpiValues is null ? localizer.Format("Perf_Sel_Rate", rateHz) :
             rateHz.HasValue ? localizer.Format("Perf_Sel_Both", rateHz) : localizer["Perf_Sel_Dpi"];
+        int reportVersion = activeProfileReportVersion;
         IsBusy = true;
         HasError = false;
         SetStatus(() => localizer.Format("Perf_Sending", selection(), profile.Number));
@@ -1162,6 +1270,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             await devices.ApplyPerformanceAsync(device, profile.Number, dpiValues, rateHz, lifetime.Token, stageColors,
                 enabledStageMask);
+            RecordProfileWrite(device, profile.Number, reportVersion);
             if (dpiValues is not null && stageColors is not null)
             {
                 for (int index = 0; index < dpiValues.Length; index++)
@@ -1217,12 +1326,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 settings.Speed, settings.Direction),
             _ => localizer.Format("Sel_Plain", mode.Name, settings.Direction)
         };
+        int reportVersion = activeProfileReportVersion;
         IsBusy = true;
         HasError = false;
         SetStatus(() => localizer.Format("Lighting_Applying", selection(), settings.Profile));
         try
         {
             await devices.ApplyLightingAsync(device, settings, lifetime.Token);
+            RecordProfileWrite(device, settings.Profile, reportVersion);
             appliedLighting[(device.DevicePath, settings.Profile)] = settings;
             SetStatus(() => localizer.Format("Lighting_Sent", selection(), settings.Profile));
         }
@@ -1288,7 +1399,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private bool CanReset() => !IsBusy && (IsPerformancePage
         ? HasDpiEdits || HasPendingPollingRate
-        : IsLightingDirty);
+        : IsLightingPage && IsLightingDirty);
 
     // Restores the selected page's settings for the current profile to their last applied values (or
     // the sample and factory values before the first Apply). The other page is left alone. Sends nothing.
@@ -1360,7 +1471,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public Func<string, Task<UnsavedChangesDecision>>? ConfirmUnsavedChanges { get; set; }
 
-    public bool IsCurrentPageDirty => IsLightingPage ? IsLightingDirty : HasPerformancePending;
+    public bool IsCurrentPageDirty => (IsLightingPage && IsLightingDirty) ||
+        (IsPerformancePage && HasPerformancePending);
     public bool HasUnsavedChanges => IsLightingDirty || HasPerformancePending;
     public bool NeedsSelection => SelectedDevice is null || SelectedProfile is null;
     public bool IsConnected => SelectedDevice is not null;
@@ -1385,10 +1497,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyPageCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyProfileSwitchCommand))]
     [NotifyCanExecuteChangedFor(nameof(ChangeProfileCommand))]
     [NotifyCanExecuteChangedFor(nameof(ChangeDeviceCommand))]
     [NotifyCanExecuteChangedFor(nameof(RefreshSelectionCommand))]
     [NotifyPropertyChangedFor(nameof(CanChangeSelection))]
+    [NotifyPropertyChangedFor(nameof(CanSelectActiveProfile))]
     private bool isResolvingChanges;
 
     [ObservableProperty]

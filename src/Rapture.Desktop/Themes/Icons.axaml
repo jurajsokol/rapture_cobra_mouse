@@ -12,5 +12,6 @@
     <!-- Sidebar page icons: a light bulb (Lighting) and a gauge (Performance). -->
     <StreamGeometry x:Key="Icon.Page.Lighting">M9,18 H15 M10,21 H14 M12,3 A6,6 0 0 0 8.4,13.8 C9.2,14.4 9.5,15.2 9.5,16 H14.5 C14.5,15.2 14.8,14.4 15.6,13.8 A6,6 0 0 0 12,3 Z</StreamGeometry>
     <StreamGeometry x:Key="Icon.Page.Performance">M12,14 L16,10 M3.3,17 A9,9 0 1 1 20.7,17 M13.5,14 A1.5,1.5 0 1 1 10.5,14 A1.5,1.5 0 1 1 13.5,14 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Page.Profiles">M4,5 H20 V9 H4 Z M4,12 H20 V16 H4 Z M4,19 H20</StreamGeometry>
     <StreamGeometry x:Key="Icon.Logo">M24,14 A10,10 0 1 1 4,14 A10,10 0 1 1 24,14 Z</StreamGeometry>
 </ResourceDictionary>

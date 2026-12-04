@@ -8,6 +8,7 @@ public sealed record CobraDeviceInfo(
     public bool SupportsCapturedLighting => hasFa60Configuration;
     public bool SupportsPollingRate => hasFa60Configuration;
     public bool SupportsDpi => hasFa60Configuration;
+    public bool SupportsProfileSwitch => hasFa60Configuration;
     public string DisplayName => $"COBRA STEALTH · {VendorId:X4}:{ProductId:X4}";
     public string SupportDescription => SupportsCapturedLighting
         ? "Lighting control available"

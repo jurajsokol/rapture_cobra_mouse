@@ -12,6 +12,8 @@ internal sealed class StubCobraDeviceService : ICobraDeviceService
         (_, _, _) => Task.CompletedTask;
 
     public Func<CobraDeviceInfo, CobraLightingSettings, CancellationToken, Task>? ApplyLighting { get; set; }
+    public Func<CobraDeviceInfo, int, CancellationToken, Task> SwitchProfile { get; set; } =
+        (_, _, _) => Task.CompletedTask;
 
     public Func<CobraDeviceInfo, int, IReadOnlyList<int>?, int?, CancellationToken, Task> ApplyPerformance { get; set; } =
         (_, _, _, _, _) => Task.CompletedTask;
@@ -23,9 +25,26 @@ internal sealed class StubCobraDeviceService : ICobraDeviceService
 
     public Func<CobraDeviceInfo, CancellationToken, IAsyncEnumerable<CobraBatteryStatus>> WatchBattery
         { get; set; } = (_, token) => WaitForBatteryAsync(token);
+    public Func<CobraDeviceInfo, CancellationToken, IAsyncEnumerable<CobraDeviceStatus>>? WatchDevice { get; set; }
 
     public IAsyncEnumerable<CobraBatteryStatus> WatchBatteryAsync(CobraDeviceInfo device,
         CancellationToken cancellationToken = default) => WatchBattery(device, cancellationToken);
+
+    public IAsyncEnumerable<CobraDeviceStatus> WatchDeviceAsync(CobraDeviceInfo device,
+        CancellationToken cancellationToken = default) =>
+        WatchDevice?.Invoke(device, cancellationToken) ?? WrapBatteryAsync(device, cancellationToken);
+
+    private async IAsyncEnumerable<CobraDeviceStatus> WrapBatteryAsync(CobraDeviceInfo device,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await foreach (CobraBatteryStatus battery in WatchBatteryAsync(device, cancellationToken))
+        {
+            yield return new CobraDeviceStatus(Battery: battery);
+        }
+    }
+
+    public Task SwitchProfileAsync(CobraDeviceInfo device, int profile, CancellationToken cancellationToken = default) =>
+        SwitchProfile(device, profile, cancellationToken);
 
     private static async IAsyncEnumerable<CobraBatteryStatus> WaitForBatteryAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken)
