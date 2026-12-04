@@ -105,7 +105,7 @@
         <Setter Property="Width" Value="{DynamicResource Size.Logo}" />
         <Setter Property="Height" Value="{DynamicResource Size.Logo}" />
     </Style>
-    <Style Selector="Canvas.battery">
+    <Style Selector="Viewbox.battery">
         <Setter Property="Width" Value="{DynamicResource Size.Battery.Width}" />
         <Setter Property="Height" Value="{DynamicResource Size.Battery.Height}" />
         <Setter Property="VerticalAlignment" Value="Center" />

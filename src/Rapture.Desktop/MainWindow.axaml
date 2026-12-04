@@ -36,7 +36,7 @@
 
     <Window.Styles>
         <!-- Responsive layout. Wide placement is set here (not locally) so the queries can override it. -->
-        <Style Selector="StackPanel#TopBarEnd">
+        <Style Selector="WrapPanel#TopBarEnd">
             <Setter Property="Grid.Column" Value="1" />
             <Setter Property="HorizontalAlignment" Value="Right" />
         </Style>
@@ -52,10 +52,10 @@
         </Style>
 
         <ContainerQuery Name="TopBar" Query="max-width:1100">
-            <Style Selector="StackPanel#TopBarEnd">
+            <Style Selector="WrapPanel#TopBarEnd">
                 <Setter Property="Grid.Row" Value="1" />
                 <Setter Property="Grid.Column" Value="0" />
-                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
             </Style>
         </ContainerQuery>
         <!-- Below about 1000 px of window width the body collapses to one column. -->
@@ -115,6 +115,27 @@
                         <TextBlock Classes="brand" Text="Rapture" VerticalAlignment="Center" />
                     </StackPanel>
 
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}" VerticalAlignment="Center">
+                        <Viewbox Classes="battery" ToolTip.Tip="{Binding BatteryDescription}">
+                            <!-- Keep the battery geometry and level fill in their 22 x 12 design space. -->
+                            <Canvas Width="22" Height="12">
+                                <Path Classes="batteryOutline" Data="{StaticResource Icon.Battery.Outline}" />
+                                <Path Classes="batteryTerminal" Data="{StaticResource Icon.Battery.Terminal}" />
+                                <Path Classes="batteryFill" Classes.low="{Binding IsBatteryLow}"
+                                      Data="{Binding BatteryPercentage, Converter={StaticResource BatteryLevelToIconConverter}}" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Classes="value" Text="{Binding BatteryShortText}"
+                                   FontSize="{DynamicResource FontSize.Brand}" VerticalAlignment="Center"
+                                   MaxWidth="{DynamicResource Size.BatteryText}" TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding BatteryDescription}"
+                                   AutomationProperties.Name="{Binding BatteryDescription}" />
+                    </StackPanel>
+                </WrapPanel>
+
+                <WrapPanel Name="TopBarEnd" Orientation="Horizontal" ItemSpacing="{DynamicResource Space.Inline}"
+                           LineSpacing="{DynamicResource Space.Inline}"
+                           VerticalAlignment="Center">
                     <ComboBox Classes="toolbar" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
                               MinWidth="{DynamicResource Size.DeviceSelector}"
                               PlaceholderText="{loc:Tr Device_Placeholder}"
@@ -133,23 +154,6 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-
-                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}" VerticalAlignment="Center">
-                        <Canvas Classes="battery" ToolTip.Tip="{Binding BatteryDescription}">
-                            <Path Classes="batteryOutline" Data="{StaticResource Icon.Battery.Outline}" />
-                            <Path Classes="batteryTerminal" Data="{StaticResource Icon.Battery.Terminal}" />
-                            <Path Classes="batteryFill" Classes.low="{Binding IsBatteryLow}"
-                                  Data="{Binding BatteryPercentage, Converter={StaticResource BatteryLevelToIconConverter}}" />
-                        </Canvas>
-                        <TextBlock Classes="meta" Text="{Binding BatteryShortText}"
-                                   MaxWidth="{DynamicResource Size.BatteryText}" TextTrimming="CharacterEllipsis"
-                                   ToolTip.Tip="{Binding BatteryDescription}"
-                                   AutomationProperties.Name="{Binding BatteryDescription}" />
-                    </StackPanel>
-                </WrapPanel>
-
-                <StackPanel Name="TopBarEnd" Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}"
-                            VerticalAlignment="Center">
                     <ComboBox Classes="toolbar" ItemsSource="{Binding Profiles}"
                               SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
                               MinWidth="{DynamicResource Size.ProfileSelector}"
@@ -187,7 +191,7 @@
                                      NavigateUri="https://github.com/jurajsokol/rapture_cobra_mouse"
                                      ToolTip.Tip="{loc:Tr OpenSource_Tooltip}"
                                      AutomationProperties.Name="{loc:Tr OpenSource_AutomationName}" />
-                </StackPanel>
+                </WrapPanel>
             </Grid>
         </Border>
 
