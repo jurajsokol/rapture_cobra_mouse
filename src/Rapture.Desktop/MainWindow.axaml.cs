@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Rapture.Desktop.ViewModels;
+using System;
 using System.ComponentModel;
 
 namespace Rapture.Desktop
@@ -17,6 +18,11 @@ namespace Rapture.Desktop
         public MainWindow(MainWindowViewModel viewModel)
         {
             InitializeComponent();
+            if (OperatingSystem.IsWindows())
+            {
+                WindowDecorations = WindowDecorations.BorderOnly;
+                ExtendClientAreaToDecorationsHint = true;
+            }
             this.viewModel = viewModel;
             DataContext = viewModel;
             ApplyTheme();
@@ -30,6 +36,21 @@ namespace Rapture.Desktop
                 viewModel.PropertyChanged -= OnViewModelPropertyChanged;
                 viewModel.Dispose();
             };
+        }
+
+        private void OnCaptionMinimize(object? sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
+
+        private void OnCaptionMaximize(object? sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        }
+
+        private void OnCaptionClose(object? sender, RoutedEventArgs e)
+        {
+            Close();
         }
 
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

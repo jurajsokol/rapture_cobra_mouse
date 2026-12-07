@@ -1,6 +1,10 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Dark theme color tokens. Brushes.axaml exposes them as brushes. -->
+    <Color x:Key="Color.Header.Background">#0E0F11</Color>
+    <Color x:Key="Color.Header.Line">#2A2C31</Color>
+    <Color x:Key="Color.Caption.Text">#F2F3F5</Color>
+    <Color x:Key="Color.Caption.Focus">#A3E635</Color>
     <Color x:Key="Color.Background">#0C0C0E</Color>
     <Color x:Key="Color.Panel">#141416</Color>
     <Color x:Key="Color.Control">#1A1A1D</Color>

@@ -6,6 +6,15 @@
         Application.RequestedThemeVariant updates every brush in place.
     -->
     <SolidColorBrush x:Key="Brush.Background" Color="{DynamicResource Color.Background}" />
+    <SolidColorBrush x:Key="Brush.Header.Background" Color="{DynamicResource Color.Header.Background}" />
+    <SolidColorBrush x:Key="Brush.Header.Line" Color="{DynamicResource Color.Header.Line}" />
+    <SolidColorBrush x:Key="Brush.Caption.Text" Color="{DynamicResource Color.Caption.Text}" />
+    <SolidColorBrush x:Key="Brush.Caption.Focus" Color="{DynamicResource Color.Caption.Focus}" />
+    <SolidColorBrush x:Key="Brush.Caption.Hover" Color="#2E808080" />
+    <SolidColorBrush x:Key="Brush.Caption.Pressed" Color="#47808080" />
+    <SolidColorBrush x:Key="Brush.Caption.Close.Hover" Color="#C42B1C" />
+    <SolidColorBrush x:Key="Brush.Caption.Close.Pressed" Color="#A12619" />
+    <SolidColorBrush x:Key="Brush.Caption.Close.Text" Color="#FFFFFF" />
     <SolidColorBrush x:Key="Brush.Panel" Color="{DynamicResource Color.Panel}" />
     <SolidColorBrush x:Key="Brush.Control" Color="{DynamicResource Color.Control}" />
     <SolidColorBrush x:Key="Brush.Border" Color="{DynamicResource Color.Border}" />

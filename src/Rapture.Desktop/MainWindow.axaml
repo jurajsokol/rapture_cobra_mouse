@@ -9,6 +9,7 @@
         xmlns:loc="using:Rapture.Desktop.Localization"
         mc:Ignorable="d" d:DesignWidth="1240" d:DesignHeight="820"
         x:Class="Rapture.Desktop.MainWindow"
+        x:Name="RaptureWindow"
         x:DataType="vm:MainWindowViewModel"
         Width="1240" Height="820" MinWidth="760" MinHeight="600"
         WindowStartupLocation="CenterScreen"
@@ -37,10 +38,26 @@
     </Window.Resources>
 
     <Window.Styles>
+        <StyleInclude Source="avares://Rapture.Desktop/Styles/CaptionButtons.axaml" />
+        <Style Selector="Border.topBar.customCaption">
+            <Setter Property="Background" Value="{DynamicResource Brush.Header.Background}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Header.Line}" />
+            <Setter Property="Padding" Value="24,0,0,12" />
+        </Style>
+        <Style Selector="Border.topBar.customCaption WrapPanel#TopBarBrand">
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+        <Style Selector="Border.topBar.customCaption WrapPanel#TopBarEnd">
+            <Setter Property="Margin" Value="16,12,0,0" />
+        </Style>
+        <Style Selector="Border.topBar ComboBox, Border.topBar Button, Border.topBar HyperlinkButton">
+            <Setter Property="WindowDecorationProperties.ElementRole" Value="User" />
+        </Style>
         <!-- Responsive layout. Wide placement is set here (not locally) so the queries can override it. -->
         <Style Selector="WrapPanel#TopBarEnd">
             <Setter Property="Grid.Column" Value="1" />
             <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="16,0,0,0" />
         </Style>
         <!-- Wide: sidebar column on the left, the selected page beside it. -->
         <Style Selector="Border#Sidebar">
@@ -68,7 +85,8 @@
             <Style Selector="WrapPanel#TopBarEnd">
                 <Setter Property="Grid.Row" Value="1" />
                 <Setter Property="Grid.Column" Value="0" />
-                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="Margin" Value="0" />
             </Style>
         </ContainerQuery>
         <!-- Narrow windows (mockup: 900 px): the sidebar becomes a row of page tabs above the page. -->
@@ -154,18 +172,22 @@
     <Grid>
     <DockPanel IsEnabled="{Binding !IsConfirmationOpen}">
         <!-- ============================================================ Top bar -->
-        <Border DockPanel.Dock="Top" Classes="topBar">
-            <Grid Name="TopBarGrid" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
-                  ColumnSpacing="{DynamicResource Space.Toolbar}" RowSpacing="{DynamicResource Space.Inline}"
+        <Border DockPanel.Dock="Top" Classes="topBar"
+                Classes.customCaption="{Binding #RaptureWindow.ExtendClientAreaToDecorationsHint}"
+                Classes.inactive="{Binding !#RaptureWindow.IsActive}"
+                WindowDecorationProperties.ElementRole="TitleBar">
+            <Grid Name="TopBarGrid" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto"
+                  RowSpacing="{DynamicResource Space.Inline}"
                   Container.Name="TopBar" Container.Sizing="Width">
-                <WrapPanel ItemSpacing="{DynamicResource Space.Toolbar}" LineSpacing="{DynamicResource Space.Inline}"
+                <WrapPanel Name="TopBarBrand" ItemSpacing="{DynamicResource Space.Toolbar}" LineSpacing="{DynamicResource Space.Inline}"
                            VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}" VerticalAlignment="Center">
                         <Path Classes="logo" Data="{StaticResource Icon.Logo}" />
                         <TextBlock Classes="brand" Text="Rapture" VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}" VerticalAlignment="Center"
+                                WindowDecorationProperties.ElementRole="User">
                         <Viewbox Classes="battery" ToolTip.Tip="{Binding BatteryDescription}">
                             <!-- Keep the battery geometry and level fill in their 22 x 12 design space. -->
                             <Canvas Width="22" Height="12">
@@ -206,6 +228,7 @@
                     </ComboBox>
                     <Border Classes="connectionDot" Classes.connected="{Binding IsConnected}"
                             HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
+                            WindowDecorationProperties.ElementRole="User"
                             ToolTip.Tip="{Binding ConnectionText}" AutomationProperties.Name="{Binding ConnectionText}" />
                     </Panel>
                     <ComboBox Classes="toolbar" ItemsSource="{Binding Profiles}"
@@ -247,6 +270,20 @@
                                      ToolTip.Tip="{loc:Tr OpenSource_Tooltip}"
                                      AutomationProperties.Name="{loc:Tr OpenSource_AutomationName}" />
                 </WrapPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,0,0,0"
+                            IsVisible="{Binding #RaptureWindow.ExtendClientAreaToDecorationsHint}">
+                    <Button Classes="caption" Theme="{StaticResource CaptionButton}"
+                            Content="{StaticResource Geometry.Caption.Minimize}"
+                            ToolTip.Tip="Minimize" AutomationProperties.Name="Minimize"
+                            Click="OnCaptionMinimize" />
+                    <Button Classes="caption maximize" Theme="{StaticResource CaptionButton}"
+                            WindowDecorationProperties.ElementRole="MaximizeButton"
+                            Click="OnCaptionMaximize" />
+                    <Button Classes="caption close" Theme="{StaticResource CaptionButton}"
+                            Content="{StaticResource Geometry.Caption.Close}"
+                            ToolTip.Tip="Close" AutomationProperties.Name="Close"
+                            Click="OnCaptionClose" />
+                </StackPanel>
             </Grid>
         </Border>
 

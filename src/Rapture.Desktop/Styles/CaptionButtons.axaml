@@ -1,0 +1,71 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <StreamGeometry x:Key="Geometry.Caption.Minimize">M0,5.5 H10</StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Caption.Maximize">
+            M2,0.5 H8 A1.5,1.5 0 0 1 9.5,2 V8 A1.5,1.5 0 0 1 8,9.5 H2
+            A1.5,1.5 0 0 1 0.5,8 V2 A1.5,1.5 0 0 1 2,0.5 Z
+        </StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Caption.Restore">
+            M2.5,2 A1.5,1.5 0 0 1 4,0.5 H8 A1.5,1.5 0 0 1 9.5,2 V6 A1.5,1.5 0 0 1 8,7.5
+            M2,2.5 H6 A1.5,1.5 0 0 1 7.5,4 V8 A1.5,1.5 0 0 1 6,9.5 H2
+            A1.5,1.5 0 0 1 0.5,8 V4 A1.5,1.5 0 0 1 2,2.5 Z
+        </StreamGeometry>
+        <StreamGeometry x:Key="Geometry.Caption.Close">M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5</StreamGeometry>
+
+        <ControlTheme x:Key="CaptionButton" TargetType="Button">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Caption.Text}" />
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="Button">
+                    <Panel Background="{TemplateBinding Background}">
+                        <Canvas Name="CaptionGlyph" Width="10" Height="10"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                IsHitTestVisible="False">
+                            <Path Data="{TemplateBinding Content}" Stroke="{TemplateBinding Foreground}"
+                                  StrokeThickness="1" />
+                        </Canvas>
+                        <Border Name="CaptionFocusRing" BorderThickness="2"
+                                BorderBrush="{DynamicResource Brush.Caption.Focus}"
+                                IsVisible="False" IsHitTestVisible="False" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource Brush.Caption.Hover}" />
+            </Style>
+            <Style Selector="^:pressed">
+                <Setter Property="Background" Value="{DynamicResource Brush.Caption.Pressed}" />
+            </Style>
+            <Style Selector="^.close:pointerover">
+                <Setter Property="Background" Value="{DynamicResource Brush.Caption.Close.Hover}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Caption.Close.Text}" />
+            </Style>
+            <Style Selector="^.close:pressed">
+                <Setter Property="Background" Value="{DynamicResource Brush.Caption.Close.Pressed}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Caption.Close.Text}" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#CaptionFocusRing">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="Border.topBar.inactive Button.caption:not(:pointerover):not(:pressed) /template/ Canvas#CaptionGlyph">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="Button.caption.maximize">
+        <Setter Property="Content" Value="{StaticResource Geometry.Caption.Maximize}" />
+        <Setter Property="ToolTip.Tip" Value="Maximize" />
+        <Setter Property="AutomationProperties.Name" Value="Maximize" />
+    </Style>
+    <Style Selector="Window[WindowState=Maximized] Button.caption.maximize">
+        <Setter Property="Content" Value="{StaticResource Geometry.Caption.Restore}" />
+        <Setter Property="ToolTip.Tip" Value="Restore" />
+        <Setter Property="AutomationProperties.Name" Value="Restore" />
+    </Style>
+</Styles>
