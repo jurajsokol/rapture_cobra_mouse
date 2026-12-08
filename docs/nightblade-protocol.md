@@ -40,6 +40,16 @@ the flash path waits 35 ms per started 512 bytes of upload data before reading
 the initial acknowledgement. The successful info query returned the same sum
 as the host.
 
+For the GK600 lighting upload, the app waits 105 ms before the first
+acknowledgement read, 15 ms before the first page, and 30 ms before requesting
+the checksum. A high-resolution Windows timer provides 8 ms spacing between
+data pages. Other platforms and systems without that timer use the utility's
+15 ms spacing. On revision `0151`, replaying the
+same saved Spectrum profile at 8 ms and 15 ms page spacing produced the same
+verified checksum. The transaction through `04 F0` took approximately 350 ms
+and 470 ms, respectively, in the timing probe. The updated app's device service
+reapplied the same profile with a verified checksum in about 380 ms.
+
 ## Live device-information exchange
 
 These are Windows buffers including the leading report ID byte. Trailing zeros
@@ -72,13 +82,13 @@ for this keyboard.
 | `04 05` | Read device information. The writer requests two pages. | Live reply and checksum. Reader at `0x10003AF0`. |
 | `04 02` | Read the last transfer's checksum. | Live reply after the info query. Reader at `0x100039A0`. |
 | `04 11` | Upload key assignments in a 640-byte block (10 pages). | Keymap builder path at `0x10003DA0`. |
-| `04 13` | Upload lighting data, including effect settings and per-key values. The configured builder uses 1,152 bytes (18 pages). | Lighting builder at `0x10003EC0`. |
+| `04 13` | Upload lighting data, including effect settings and per-key values. The configured builder uses 1,152 bytes (18 pages). | Lighting builder at `0x10003EC0`. Live acknowledgement and checksum after reapplying a saved Spectrum profile. |
 | `04 15` | Upload macros in a variable-length, page-aligned transfer. | Macro serialization path at `0x10004240`. |
 | `04 17` | Upload Game Mode settings, one 64-byte page. | Builder at `0x10004150`. |
-| `04 18`, `04 19` | Two alternative setup requests selected by a caller argument. Both are followed by an acknowledgement check. | Shared routine at `0x10003700`. The specific device effects still need confirmation. |
+| `04 18`, `04 19` | Send a parameterless request as the utility changes tabs or window activation state. The writer selects `04 18` for true and `04 19` for false, then checks the acknowledgement. | Executable dispatcher at `0x00405890`, keyboard delegate at `0x10034C50` in `GamingKeyboardMain.dll`, and writer at `0x10003700`. The device-side effects are unverified. |
 | `04 AB` | Send a generated 64-byte challenge block and check a special checksum through `04 02`. | Exchange at `0x100031A0`. |
 | `04 E0` | Send and check for acknowledgement, with up to three attempts. | Routine at `0x10003060`. Purpose is unresolved. |
-| `04 F0`, `04 F1` | Send a short command in a zero-filled 64-byte payload. The lighting writer can call `04 F0` after an upload. | Send routines at `0x10003650` and `0x100035E0` do not read a feature reply. |
+| `04 F0`, `04 F1` | Send a short command in a zero-filled 64-byte payload. The lighting writer can call `04 F0` after an upload. The utility brackets its LED sync delay with `04 F1` followed by `04 F0`. | Executable dispatcher at `0x00405AB0`; writer routines at `0x10003650` and `0x100035E0` send without reading a reply. |
 
 The 18-page lighting builder lays out 32 × 16-byte effect records at
 `0x000`, 144 × 4-byte per-key entries at `0x200`, and a 16-byte active
@@ -87,6 +97,28 @@ data. The installed `Bin\GK\Entry.xml` sets `ToolType` to 1. The writer
 stores this value at object offset `0x10C` in the instruction at
 `0x10001EED`, and its lighting builder uses the 18-page path for this value.
 The installed configuration lists 19 lighting modes and a custom per-key mode.
+
+Effect records place the mode at offset 0, RGB at 1–3, the multicolor flag at
+8, brightness at 9, speed at 10, and direction at 11. The last two bytes are
+`AA 55`. The app uses the factory utility's 1–16 range for brightness and speed
+and sends directions as right (0), left (1), up (2), and down (3). The per-key
+record uses mode `80` and brightness. It reads colors from an 8 × 18 matrix
+whose entries are `80 R G B`. The Off upload contains just the active-record
+marker. After a successful checksum comparison, the app sends `04 F0`.
+
+The December 8 recordings show Spectrum cycling all keys together through red,
+magenta, blue, cyan, green, and yellow. Repeated hues across four areas of the
+keyboard put a full cycle at about 12 seconds at speed 1 and 1.55 seconds at
+speed 16. The app preview interpolates the cycle duration between those speeds.
+
+The utility's LED sync module transfers effect settings between keyboard and
+mouse profiles and calls the keyboard's ordinary `04 13` writer. The
+Nightblade app's **Sync lighting** action sends `04 F1`, waits the utility's
+configured 600 ms, and sends `04 F0` for the settings already on the GK600.
+Both writes succeeded on the connected revision `0151` keyboard. The GK600
+manual documents **Fn + Page Down** for switching the side lights between a fixed
+color and RGB. A host command for the side lights is still unverified.
+[CZC Nightblade manual](https://czc.cz/manual-czc-gaming-nightblade/clanek).
 
 The installed `GamingKeyboard.gkdb` is a local SQLite database. Its schema has
 profile, key assignment, lighting, Game Mode, and macro tables. The writer
@@ -109,6 +141,7 @@ Windows exposes a separate four-byte input collection with that ID on
   installed `GamingKeyboardWriter_original.dll`. The device ID in the
   active DLL's resources is `0C45:8006`; the original resource names
   `0C45:7A04`.
-- A live HID probe reproduced the device-information exchange. The attempted
-  USBPcap run produced no usable trace. The configuration uploads and input
-  events described above remain untested on the hardware.
+- A live HID probe reproduced the device-information exchange. The app
+  reapplied the active Spectrum profile from the factory utility and verified
+  the checksum on a connected GK600. Keymap, macro, and Game Mode uploads and
+  the input events described above still need hardware verification.

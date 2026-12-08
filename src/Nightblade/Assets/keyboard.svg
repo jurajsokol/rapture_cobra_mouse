@@ -1,0 +1,917 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 4 1016 428" width="1016" height="428" xmlns:c2pa="http://c2pa.org/manifest">
+  <!-- Mechanical keyboard, top view. Outline traced from reference photo; keys placed from measurements.
+       Every key is <g id="key-NAME" data-key="NAME">: recolour its .glow rect to set per-key lighting.
+       Groups: #wrist-rest, #body, #keys, #legends-note. No filters or CSS required. -->
+  <defs>
+    <linearGradient id="kbRgb" x1="26" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff2fd0"/>
+      <stop offset="0.10" stop-color="#ff2a4a"/>
+      <stop offset="0.20" stop-color="#ff8a1a"/>
+      <stop offset="0.28" stop-color="#ffe01a"/>
+      <stop offset="0.36" stop-color="#3dff5a"/>
+      <stop offset="0.46" stop-color="#22e0ff"/>
+      <stop offset="0.55" stop-color="#2f7bff"/>
+      <stop offset="0.62" stop-color="#7a5cff"/>
+      <stop offset="0.66" stop-color="#ff4fd8"/>
+      <stop offset="0.69" stop-color="#7dff3a"/>
+      <stop offset="0.74" stop-color="#ffb21e"/>
+      <stop offset="0.79" stop-color="#ff5a1a"/>
+      <stop offset="0.83" stop-color="#ff2a3a"/>
+      <stop offset="0.92" stop-color="#ff2fd0"/>
+      <stop offset="1" stop-color="#9a4cff"/>
+    </linearGradient>
+    <linearGradient id="kbCap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2a2e"/><stop offset="1" stop-color="#0e0e10"/>
+    </linearGradient>
+    <linearGradient id="kbTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26262a"/><stop offset="1" stop-color="#18181b"/>
+    </linearGradient>
+    <linearGradient id="kbBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3a3e"/><stop offset="0.06" stop-color="#1c1c1f"/><stop offset="1" stop-color="#111113"/>
+    </linearGradient>
+    <linearGradient id="kbRest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c2c30"/><stop offset="0.35" stop-color="#1a1a1d"/><stop offset="1" stop-color="#0d0d0f"/>
+    </linearGradient>
+  </defs>
+
+  <g id="wrist-rest">
+    <rect id="seam" x="11" y="320" width="1005" height="7" fill="#4a4a4f"/>
+    <path d="M9.3,340.0 L8.0,387.0 L8.3,399.0 L9.3,406.0 L11.9,412.7 L16.3,418.4 L21.3,421.4 L29.0,422.8 L86.0,424.0 L209.0,424.0 L241.0,425.0 L439.0,425.0 L470.0,426.0 L855.0,426.0 L888.0,425.0 L993.0,424.9 L1003.8,423.5 L1010.5,419.0 L1013.6,414.8 L1015.7,410.0 L1017.8,398.0 L1017.9,379.0 L1016.2,334.3 L1015.0,330.2 L1012.8,327.3 L1009.3,325.8 L1004.8,325.2 L25.0,325.0 L16.7,325.8 L12.7,327.8 L10.4,331.8 Z" fill="url(#kbRest)"/>
+  </g>
+
+  <g id="body">
+    <path d="M11.5,13.2 L11.3,17.0 L12.7,24.0 L13.0,30.0 L13.0,117.0 L12.0,132.0 L12.0,309.0 L12.4,313.0 L13.9,317.0 L16.4,320.6 L19.3,322.6 L27.0,323.0 L1009.9,322.8 L1012.4,321.8 L1014.4,319.8 L1016.1,316.0 L1017.0,308.0 L1017.0,238.0 L1016.0,219.0 L1017.0,185.0 L1016.0,166.0 L1017.0,148.0 L1016.0,131.0 L1016.0,17.0 L1015.2,11.4 L1014.2,10.2 L1012.8,9.4 L1005.0,9.0 L144.0,9.0 L128.0,10.0 L18.0,10.0 L13.4,10.8 L12.2,11.8 Z" fill="url(#kbBody)"/>
+    <rect id="plate" x="20" y="29" width="990" height="287" rx="6" fill="#0a0a0c"/>
+  </g>
+
+  <g id="keys">
+  <g id="key-Esc" class="key" data-key="Esc">
+    <rect class="halo" x="23.6" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="26.1" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="26.6" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="30.1" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="46.1" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Esc</text>
+  </g>
+  <g id="key-F1" class="key" data-key="F1">
+    <rect class="halo" x="110.4" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="112.9" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="113.4" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="116.9" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="132.9" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F1</text>
+  </g>
+  <g id="key-F2" class="key" data-key="F2">
+    <rect class="halo" x="153.8" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="156.3" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="156.8" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="160.3" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="176.3" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F2</text>
+  </g>
+  <g id="key-F3" class="key" data-key="F3">
+    <rect class="halo" x="197.2" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="199.7" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="200.2" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="203.7" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="219.7" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F3</text>
+  </g>
+  <g id="key-F4" class="key" data-key="F4">
+    <rect class="halo" x="240.6" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="243.1" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="243.6" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="247.1" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="263.1" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F4</text>
+  </g>
+  <g id="key-F5" class="key" data-key="F5">
+    <rect class="halo" x="305.7" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="308.2" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="308.7" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="312.2" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="328.2" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F5</text>
+  </g>
+  <g id="key-F6" class="key" data-key="F6">
+    <rect class="halo" x="349.1" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="351.6" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="352.1" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="355.6" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="371.6" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F6</text>
+  </g>
+  <g id="key-F7" class="key" data-key="F7">
+    <rect class="halo" x="392.5" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="395.0" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="395.5" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="399.0" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="415.0" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F7</text>
+  </g>
+  <g id="key-F8" class="key" data-key="F8">
+    <rect class="halo" x="435.9" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="438.4" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="438.9" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="442.4" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="458.4" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F8</text>
+  </g>
+  <g id="key-F9" class="key" data-key="F9">
+    <rect class="halo" x="501.0" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="503.5" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="504.0" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="507.5" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="523.5" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F9</text>
+  </g>
+  <g id="key-F10" class="key" data-key="F10">
+    <rect class="halo" x="544.4" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="546.9" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="547.4" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="550.9" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="566.9" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F10</text>
+  </g>
+  <g id="key-F11" class="key" data-key="F11">
+    <rect class="halo" x="587.8" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="590.3" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="590.8" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="594.3" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="610.3" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F11</text>
+  </g>
+  <g id="key-F12" class="key" data-key="F12">
+    <rect class="halo" x="631.2" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="633.7" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="634.2" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="637.7" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="653.7" y="52.0" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F12</text>
+  </g>
+  <g id="key-PrtSc" class="key" data-key="PrtSc">
+    <rect class="halo" x="685.5" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="688.0" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="688.5" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="692.0" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="708.0" y="52.0" font-size="8.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">PrtSc</text>
+  </g>
+  <g id="key-Scroll" class="key" data-key="Scroll">
+    <rect class="halo" x="728.9" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="731.4" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="731.9" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="735.4" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="751.4" y="52.0" font-size="8.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Scroll</text>
+  </g>
+  <g id="key-Pause" class="key" data-key="Pause">
+    <rect class="halo" x="772.2" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="774.8" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="775.2" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="778.8" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="794.8" y="52.0" font-size="8.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Pause</text>
+  </g>
+  <g id="key-VolUp" class="key" data-key="VolUp">
+    <rect class="halo" x="826.5" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="829.0" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="829.5" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="833.0" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="849.0" y="52.0" font-size="9.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Vol+</text>
+  </g>
+  <g id="key-VolDown" class="key" data-key="VolDown">
+    <rect class="halo" x="869.9" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="872.4" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="872.9" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="876.4" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="892.4" y="52.0" font-size="9.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Vol−</text>
+  </g>
+  <g id="key-Mute" class="key" data-key="Mute">
+    <rect class="halo" x="913.3" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="915.8" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="916.3" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="919.8" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="935.8" y="52.0" font-size="9.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Mute</text>
+  </g>
+  <g id="key-Calc" class="key" data-key="Calc">
+    <rect class="halo" x="956.7" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="959.2" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="959.7" y="37.0" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="963.2" y="38.5" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="979.2" y="52.0" font-size="9.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Calc</text>
+  </g>
+  <g id="key-Grave" class="key" data-key="Grave">
+    <rect class="halo" x="23.6" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="26.1" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="26.6" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="30.1" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="46.1" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">° ;</text>
+  </g>
+  <g id="key-D1" class="key" data-key="D1">
+    <rect class="halo" x="67.0" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="69.5" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="70.0" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="73.5" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="89.5" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">1 +</text>
+  </g>
+  <g id="key-D2" class="key" data-key="D2">
+    <rect class="halo" x="110.4" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="112.9" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="113.4" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="116.9" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="132.9" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">2 ě</text>
+  </g>
+  <g id="key-D3" class="key" data-key="D3">
+    <rect class="halo" x="153.8" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="156.3" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="156.8" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="160.3" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="176.3" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">3 š</text>
+  </g>
+  <g id="key-D4" class="key" data-key="D4">
+    <rect class="halo" x="197.2" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="199.7" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="200.2" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="203.7" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="219.7" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">4 č</text>
+  </g>
+  <g id="key-D5" class="key" data-key="D5">
+    <rect class="halo" x="240.6" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="243.1" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="243.6" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="247.1" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="263.1" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">5 ř</text>
+  </g>
+  <g id="key-D6" class="key" data-key="D6">
+    <rect class="halo" x="284.0" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="286.5" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="287.0" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="290.5" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="306.5" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">6 ž</text>
+  </g>
+  <g id="key-D7" class="key" data-key="D7">
+    <rect class="halo" x="327.4" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="329.9" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="330.4" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="333.9" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="349.9" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">7 ý</text>
+  </g>
+  <g id="key-D8" class="key" data-key="D8">
+    <rect class="halo" x="370.8" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="373.3" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="373.8" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="377.3" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="393.3" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">8 á</text>
+  </g>
+  <g id="key-D9" class="key" data-key="D9">
+    <rect class="halo" x="414.2" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="416.7" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="417.2" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="420.7" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="436.7" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">9 í</text>
+  </g>
+  <g id="key-D0" class="key" data-key="D0">
+    <rect class="halo" x="457.6" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="460.1" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="460.6" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="464.1" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="480.1" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">0 é</text>
+  </g>
+  <g id="key-Minus" class="key" data-key="Minus">
+    <rect class="halo" x="501.0" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="503.5" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="504.0" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="507.5" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="523.5" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">% =</text>
+  </g>
+  <g id="key-Equal" class="key" data-key="Equal">
+    <rect class="halo" x="544.4" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="546.9" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="547.4" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="550.9" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="566.9" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">ˇ ´</text>
+  </g>
+  <g id="key-Backspace" class="key" data-key="Backspace">
+    <rect class="halo" x="587.8" y="93.5" width="88.4" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="590.3" y="94.5" width="83.4" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="590.8" y="91.5" width="82.4" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="594.3" y="93.0" width="75.4" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="632.0" y="106.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">⟵</text>
+  </g>
+  <g id="key-Insert" class="key" data-key="Insert">
+    <rect class="halo" x="685.5" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="688.0" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="688.5" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="692.0" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="708.0" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Ins</text>
+  </g>
+  <g id="key-Home" class="key" data-key="Home">
+    <rect class="halo" x="728.9" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="731.4" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="731.9" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="735.4" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="751.4" y="106.5" font-size="9.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Home</text>
+  </g>
+  <g id="key-PageUp" class="key" data-key="PageUp">
+    <rect class="halo" x="772.2" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="774.8" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="775.2" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="778.8" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="794.8" y="106.5" font-size="9.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">PgUp</text>
+  </g>
+  <g id="key-NumLock" class="key" data-key="NumLock">
+    <rect class="halo" x="826.5" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="829.0" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="829.5" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="833.0" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="849.0" y="106.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Num</text>
+  </g>
+  <g id="key-NumDivide" class="key" data-key="NumDivide">
+    <rect class="halo" x="869.9" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="872.4" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="872.9" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="876.4" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="892.4" y="106.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">/</text>
+  </g>
+  <g id="key-NumMultiply" class="key" data-key="NumMultiply">
+    <rect class="halo" x="913.3" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="915.8" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="916.3" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="919.8" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="935.8" y="106.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">*</text>
+  </g>
+  <g id="key-NumMinus" class="key" data-key="NumMinus">
+    <rect class="halo" x="956.7" y="93.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="959.2" y="94.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="959.7" y="91.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="963.2" y="93.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="979.2" y="106.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">−</text>
+  </g>
+  <g id="key-Tab" class="key" data-key="Tab">
+    <rect class="halo" x="23.6" y="137.5" width="66.7" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="26.1" y="138.5" width="61.7" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="26.6" y="135.5" width="60.7" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="30.1" y="137.0" width="53.7" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="57.0" y="150.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Tab</text>
+  </g>
+  <g id="key-Q" class="key" data-key="Q">
+    <rect class="halo" x="88.7" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="91.2" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="91.7" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="95.2" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="111.2" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Q</text>
+  </g>
+  <g id="key-W" class="key" data-key="W">
+    <rect class="halo" x="132.1" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="134.6" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="135.1" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="138.6" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="154.6" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">W</text>
+  </g>
+  <g id="key-E" class="key" data-key="E">
+    <rect class="halo" x="175.5" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="178.0" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="178.5" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="182.0" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="198.0" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">E</text>
+  </g>
+  <g id="key-R" class="key" data-key="R">
+    <rect class="halo" x="218.9" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="221.4" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="221.9" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="225.4" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="241.4" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">R</text>
+  </g>
+  <g id="key-T" class="key" data-key="T">
+    <rect class="halo" x="262.3" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="264.8" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="265.3" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="268.8" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="284.8" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">T</text>
+  </g>
+  <g id="key-Z" class="key" data-key="Z">
+    <rect class="halo" x="305.7" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="308.2" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="308.7" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="312.2" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="328.2" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Z</text>
+  </g>
+  <g id="key-U" class="key" data-key="U">
+    <rect class="halo" x="349.1" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="351.6" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="352.1" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="355.6" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="371.6" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">U</text>
+  </g>
+  <g id="key-I" class="key" data-key="I">
+    <rect class="halo" x="392.5" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="395.0" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="395.5" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="399.0" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="415.0" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">I</text>
+  </g>
+  <g id="key-O" class="key" data-key="O">
+    <rect class="halo" x="435.9" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="438.4" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="438.9" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="442.4" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="458.4" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">O</text>
+  </g>
+  <g id="key-P" class="key" data-key="P">
+    <rect class="halo" x="479.3" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="481.8" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="482.3" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="485.8" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="501.8" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">P</text>
+  </g>
+  <g id="key-LBracket" class="key" data-key="LBracket">
+    <rect class="halo" x="522.7" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="525.2" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="525.7" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="529.2" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="545.2" y="150.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">/ ú</text>
+  </g>
+  <g id="key-RBracket" class="key" data-key="RBracket">
+    <rect class="halo" x="566.1" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="568.6" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="569.1" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="572.6" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="588.6" y="150.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">( )</text>
+  </g>
+  <g id="key-Backslash" class="key" data-key="Backslash">
+    <rect class="halo" x="609.5" y="137.5" width="66.7" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="612.0" y="138.5" width="61.7" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="612.5" y="135.5" width="60.7" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="616.0" y="137.0" width="53.7" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="642.9" y="150.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">' ¨</text>
+  </g>
+  <g id="key-Delete" class="key" data-key="Delete">
+    <rect class="halo" x="685.5" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="688.0" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="688.5" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="692.0" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="708.0" y="150.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Del</text>
+  </g>
+  <g id="key-End" class="key" data-key="End">
+    <rect class="halo" x="728.9" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="731.4" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="731.9" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="735.4" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="751.4" y="150.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">End</text>
+  </g>
+  <g id="key-PageDown" class="key" data-key="PageDown">
+    <rect class="halo" x="772.2" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="774.8" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="775.2" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="778.8" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="794.8" y="150.5" font-size="9.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">PgDn</text>
+  </g>
+  <g id="key-Num7" class="key" data-key="Num7">
+    <rect class="halo" x="826.5" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="829.0" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="829.5" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="833.0" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="849.0" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">7</text>
+  </g>
+  <g id="key-Num8" class="key" data-key="Num8">
+    <rect class="halo" x="869.9" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="872.4" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="872.9" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="876.4" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="892.4" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">8</text>
+  </g>
+  <g id="key-Num9" class="key" data-key="Num9">
+    <rect class="halo" x="913.3" y="137.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="915.8" y="138.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="916.3" y="135.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="919.8" y="137.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="935.8" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">9</text>
+  </g>
+  <g id="key-NumPlus" class="key" data-key="NumPlus">
+    <rect class="halo" x="956.7" y="137.5" width="45.0" height="84.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="959.2" y="138.5" width="40.0" height="81.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="959.7" y="135.5" width="39.0" height="80.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="963.2" y="137.0" width="32.0" height="71.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="979.2" y="150.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">+</text>
+  </g>
+  <g id="key-CapsLock" class="key" data-key="CapsLock">
+    <rect class="halo" x="23.6" y="181.5" width="77.5" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="26.1" y="182.5" width="72.5" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="26.6" y="179.5" width="71.5" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="30.1" y="181.0" width="64.5" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="62.4" y="194.5" font-size="9.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Caps</text>
+  </g>
+  <g id="key-A" class="key" data-key="A">
+    <rect class="halo" x="99.6" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="102.1" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="102.6" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="106.1" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="122.1" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">A</text>
+  </g>
+  <g id="key-S" class="key" data-key="S">
+    <rect class="halo" x="142.9" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="145.4" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="145.9" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="149.4" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="165.4" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">S</text>
+  </g>
+  <g id="key-D" class="key" data-key="D">
+    <rect class="halo" x="186.3" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="188.8" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="189.3" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="192.8" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="208.8" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">D</text>
+  </g>
+  <g id="key-F" class="key" data-key="F">
+    <rect class="halo" x="229.8" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="232.2" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="232.8" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="236.2" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="252.2" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">F</text>
+  </g>
+  <g id="key-G" class="key" data-key="G">
+    <rect class="halo" x="273.1" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="275.6" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="276.1" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="279.6" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="295.6" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">G</text>
+  </g>
+  <g id="key-H" class="key" data-key="H">
+    <rect class="halo" x="316.6" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="319.1" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="319.6" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="323.1" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="339.1" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">H</text>
+  </g>
+  <g id="key-J" class="key" data-key="J">
+    <rect class="halo" x="359.9" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="362.4" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="362.9" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="366.4" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="382.4" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">J</text>
+  </g>
+  <g id="key-K" class="key" data-key="K">
+    <rect class="halo" x="403.4" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="405.9" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="406.4" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="409.9" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="425.9" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">K</text>
+  </g>
+  <g id="key-L" class="key" data-key="L">
+    <rect class="halo" x="446.8" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="449.2" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="449.8" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="453.2" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="469.2" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">L</text>
+  </g>
+  <g id="key-Semicolon" class="key" data-key="Semicolon">
+    <rect class="halo" x="490.2" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="492.7" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="493.2" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="496.7" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="512.7" y="194.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">" ů</text>
+  </g>
+  <g id="key-Quote" class="key" data-key="Quote">
+    <rect class="halo" x="533.5" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="536.0" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="536.5" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="540.0" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="556.0" y="194.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">! §</text>
+  </g>
+  <g id="key-Enter" class="key" data-key="Enter">
+    <rect class="halo" x="577.0" y="181.5" width="99.2" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="579.5" y="182.5" width="94.2" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="580.0" y="179.5" width="93.2" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="583.5" y="181.0" width="86.2" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="626.6" y="194.5" font-size="8.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Enter</text>
+  </g>
+  <g id="key-Num4" class="key" data-key="Num4">
+    <rect class="halo" x="826.5" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="829.0" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="829.5" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="833.0" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="849.0" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">4</text>
+  </g>
+  <g id="key-Num5" class="key" data-key="Num5">
+    <rect class="halo" x="869.9" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="872.4" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="872.9" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="876.4" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="892.4" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">5</text>
+  </g>
+  <g id="key-Num6" class="key" data-key="Num6">
+    <rect class="halo" x="913.3" y="181.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="915.8" y="182.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="916.3" y="179.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="919.8" y="181.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="935.8" y="194.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">6</text>
+  </g>
+  <g id="key-LShift" class="key" data-key="LShift">
+    <rect class="halo" x="23.6" y="225.5" width="99.2" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="26.1" y="226.5" width="94.2" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="26.6" y="223.5" width="93.2" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="30.1" y="225.0" width="86.2" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="73.2" y="238.5" font-size="8.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Shift</text>
+  </g>
+  <g id="key-Y" class="key" data-key="Y">
+    <rect class="halo" x="121.2" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="123.8" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="124.2" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="127.8" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="143.8" y="238.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Y</text>
+  </g>
+  <g id="key-X" class="key" data-key="X">
+    <rect class="halo" x="164.6" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="167.1" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="167.6" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="171.1" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="187.1" y="238.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">X</text>
+  </g>
+  <g id="key-C" class="key" data-key="C">
+    <rect class="halo" x="208.0" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="210.5" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="211.0" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="214.5" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="230.5" y="238.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">C</text>
+  </g>
+  <g id="key-V" class="key" data-key="V">
+    <rect class="halo" x="251.4" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="253.9" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="254.4" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="257.9" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="273.9" y="238.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">V</text>
+  </g>
+  <g id="key-B" class="key" data-key="B">
+    <rect class="halo" x="294.9" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="297.4" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="297.9" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="301.4" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="317.4" y="238.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">B</text>
+  </g>
+  <g id="key-N" class="key" data-key="N">
+    <rect class="halo" x="338.2" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="340.8" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="341.2" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="344.8" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="360.8" y="238.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">N</text>
+  </g>
+  <g id="key-M" class="key" data-key="M">
+    <rect class="halo" x="381.7" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="384.2" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="384.7" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="388.2" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="404.2" y="238.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">M</text>
+  </g>
+  <g id="key-Comma" class="key" data-key="Comma">
+    <rect class="halo" x="425.1" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="427.6" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="428.1" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="431.6" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="447.6" y="238.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">? ,</text>
+  </g>
+  <g id="key-Period" class="key" data-key="Period">
+    <rect class="halo" x="468.4" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="470.9" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="471.4" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="474.9" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="490.9" y="238.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">: .</text>
+  </g>
+  <g id="key-Slash" class="key" data-key="Slash">
+    <rect class="halo" x="511.9" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="514.4" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="514.9" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="518.4" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="534.4" y="238.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">_ -</text>
+  </g>
+  <g id="key-RShift" class="key" data-key="RShift">
+    <rect class="halo" x="555.2" y="225.5" width="120.9" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="557.8" y="226.5" width="115.9" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="558.2" y="223.5" width="114.9" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="561.8" y="225.0" width="107.9" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="615.7" y="238.5" font-size="8.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Shift</text>
+  </g>
+  <g id="key-Up" class="key" data-key="Up">
+    <rect class="halo" x="728.9" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="731.4" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="731.9" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="735.4" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="751.4" y="238.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">▲</text>
+  </g>
+  <g id="key-Num1" class="key" data-key="Num1">
+    <rect class="halo" x="826.5" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="829.0" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="829.5" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="833.0" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="849.0" y="238.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">1</text>
+  </g>
+  <g id="key-Num2" class="key" data-key="Num2">
+    <rect class="halo" x="869.9" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="872.4" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="872.9" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="876.4" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="892.4" y="238.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">2</text>
+  </g>
+  <g id="key-Num3" class="key" data-key="Num3">
+    <rect class="halo" x="913.3" y="225.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="915.8" y="226.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="916.3" y="223.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="919.8" y="225.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="935.8" y="238.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">3</text>
+  </g>
+  <g id="key-NumEnter" class="key" data-key="NumEnter">
+    <rect class="halo" x="956.7" y="225.5" width="45.0" height="84.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="959.2" y="226.5" width="40.0" height="81.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="959.7" y="223.5" width="39.0" height="80.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="963.2" y="225.0" width="32.0" height="71.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="979.2" y="238.5" font-size="8.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Enter</text>
+  </g>
+  <g id="key-LCtrl" class="key" data-key="LCtrl">
+    <rect class="halo" x="23.6" y="269.5" width="55.9" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="26.1" y="270.5" width="50.9" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="26.6" y="267.5" width="49.9" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="30.1" y="269.0" width="42.9" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="51.5" y="282.5" font-size="9.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Ctrl</text>
+  </g>
+  <g id="key-LWin" class="key" data-key="LWin">
+    <rect class="halo" x="77.8" y="269.5" width="55.9" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="80.3" y="270.5" width="50.9" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="80.8" y="267.5" width="49.9" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="84.3" y="269.0" width="42.9" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="105.8" y="282.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Win</text>
+  </g>
+  <g id="key-LAlt" class="key" data-key="LAlt">
+    <rect class="halo" x="132.1" y="269.5" width="55.9" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="134.6" y="270.5" width="50.9" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="135.1" y="267.5" width="49.9" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="138.6" y="269.0" width="42.9" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="160.0" y="282.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Alt</text>
+  </g>
+  <g id="key-Space" class="key" data-key="Space">
+    <rect class="halo" x="186.3" y="269.5" width="272.9" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="188.8" y="270.5" width="267.9" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="189.3" y="267.5" width="266.9" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="192.8" y="269.0" width="259.9" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    
+  </g>
+  <g id="key-RAlt" class="key" data-key="RAlt">
+    <rect class="halo" x="457.6" y="269.5" width="55.9" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="460.1" y="270.5" width="50.9" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="460.6" y="267.5" width="49.9" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="464.1" y="269.0" width="42.9" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="485.5" y="282.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Alt</text>
+  </g>
+  <g id="key-Fn" class="key" data-key="Fn">
+    <rect class="halo" x="511.9" y="269.5" width="55.9" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="514.4" y="270.5" width="50.9" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="514.9" y="267.5" width="49.9" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="518.4" y="269.0" width="42.9" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="539.8" y="282.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Fn</text>
+  </g>
+  <g id="key-Menu" class="key" data-key="Menu">
+    <rect class="halo" x="566.1" y="269.5" width="55.9" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="568.6" y="270.5" width="50.9" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="569.1" y="267.5" width="49.9" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="572.6" y="269.0" width="42.9" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="594.0" y="282.5" font-size="9.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Menu</text>
+  </g>
+  <g id="key-RCtrl" class="key" data-key="RCtrl">
+    <rect class="halo" x="620.4" y="269.5" width="55.9" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="622.9" y="270.5" width="50.9" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="623.4" y="267.5" width="49.9" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="626.9" y="269.0" width="42.9" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="648.3" y="282.5" font-size="9.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Ctrl</text>
+  </g>
+  <g id="key-Left" class="key" data-key="Left">
+    <rect class="halo" x="685.5" y="269.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="688.0" y="270.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="688.5" y="267.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="692.0" y="269.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="708.0" y="282.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">◀</text>
+  </g>
+  <g id="key-Down" class="key" data-key="Down">
+    <rect class="halo" x="728.9" y="269.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="731.4" y="270.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="731.9" y="267.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="735.4" y="269.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="751.4" y="282.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">▼</text>
+  </g>
+  <g id="key-Right" class="key" data-key="Right">
+    <rect class="halo" x="772.2" y="269.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="774.8" y="270.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="775.2" y="267.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="778.8" y="269.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="794.8" y="282.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">▶</text>
+  </g>
+  <g id="key-Num0" class="key" data-key="Num0">
+    <rect class="halo" x="826.5" y="269.5" width="88.4" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="829.0" y="270.5" width="83.4" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="829.5" y="267.5" width="82.4" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="833.0" y="269.0" width="75.4" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="870.7" y="282.5" font-size="12" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">0</text>
+  </g>
+  <g id="key-NumDecimal" class="key" data-key="NumDecimal">
+    <rect class="halo" x="913.3" y="269.5" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
+    <rect class="glow" x="915.8" y="270.5" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>
+    <rect class="cap" x="916.3" y="267.5" width="39.0" height="36.5" rx="4.5" fill="url(#kbCap)"/>
+    <rect class="top" x="919.8" y="269.0" width="32.0" height="27.5" rx="3.5" fill="url(#kbTop)"/>
+    <text class="legend" x="935.8" y="282.5" font-size="10.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle" fill="url(#kbRgb)">Del</text>
+  </g>
+  </g>
+  <rect id="space-light" x="299.4" y="270.5" width="34" height="2.5" rx="1.25" fill="url(#kbRgb)"/>
+  <!-- Hit areas: one transparent rect per key, on top of everything. Use them for hover/click. -->
+  <g id="hit-areas">
+    <rect id="hit-Esc" class="hit" data-key="Esc" data-label="Esc" x="26.6" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F1" class="hit" data-key="F1" data-label="F1" x="113.4" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F2" class="hit" data-key="F2" data-label="F2" x="156.8" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F3" class="hit" data-key="F3" data-label="F3" x="200.2" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F4" class="hit" data-key="F4" data-label="F4" x="243.6" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F5" class="hit" data-key="F5" data-label="F5" x="308.7" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F6" class="hit" data-key="F6" data-label="F6" x="352.1" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F7" class="hit" data-key="F7" data-label="F7" x="395.5" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F8" class="hit" data-key="F8" data-label="F8" x="438.9" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F9" class="hit" data-key="F9" data-label="F9" x="504.0" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F10" class="hit" data-key="F10" data-label="F10" x="547.4" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F11" class="hit" data-key="F11" data-label="F11" x="590.8" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F12" class="hit" data-key="F12" data-label="F12" x="634.2" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-PrtSc" class="hit" data-key="PrtSc" data-label="PrtSc" x="688.5" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Scroll" class="hit" data-key="Scroll" data-label="Scroll" x="731.9" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Pause" class="hit" data-key="Pause" data-label="Pause" x="775.2" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-VolUp" class="hit" data-key="VolUp" data-label="Vol+" x="829.5" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-VolDown" class="hit" data-key="VolDown" data-label="Vol−" x="872.9" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Mute" class="hit" data-key="Mute" data-label="Mute" x="916.3" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Calc" class="hit" data-key="Calc" data-label="Calc" x="959.7" y="37.0" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Grave" class="hit" data-key="Grave" data-label="° ;" x="26.6" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-D1" class="hit" data-key="D1" data-label="1 +" x="70.0" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-D2" class="hit" data-key="D2" data-label="2 ě" x="113.4" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-D3" class="hit" data-key="D3" data-label="3 š" x="156.8" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-D4" class="hit" data-key="D4" data-label="4 č" x="200.2" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-D5" class="hit" data-key="D5" data-label="5 ř" x="243.6" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-D6" class="hit" data-key="D6" data-label="6 ž" x="287.0" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-D7" class="hit" data-key="D7" data-label="7 ý" x="330.4" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-D8" class="hit" data-key="D8" data-label="8 á" x="373.8" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-D9" class="hit" data-key="D9" data-label="9 í" x="417.2" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-D0" class="hit" data-key="D0" data-label="0 é" x="460.6" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Minus" class="hit" data-key="Minus" data-label="% =" x="504.0" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Equal" class="hit" data-key="Equal" data-label="ˇ ´" x="547.4" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Backspace" class="hit" data-key="Backspace" data-label="⟵" x="590.8" y="91.5" width="82.4" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Insert" class="hit" data-key="Insert" data-label="Ins" x="688.5" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Home" class="hit" data-key="Home" data-label="Home" x="731.9" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-PageUp" class="hit" data-key="PageUp" data-label="PgUp" x="775.2" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-NumLock" class="hit" data-key="NumLock" data-label="Num" x="829.5" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-NumDivide" class="hit" data-key="NumDivide" data-label="/" x="872.9" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-NumMultiply" class="hit" data-key="NumMultiply" data-label="*" x="916.3" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-NumMinus" class="hit" data-key="NumMinus" data-label="−" x="959.7" y="91.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Tab" class="hit" data-key="Tab" data-label="Tab" x="26.6" y="135.5" width="60.7" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Q" class="hit" data-key="Q" data-label="Q" x="91.7" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-W" class="hit" data-key="W" data-label="W" x="135.1" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-E" class="hit" data-key="E" data-label="E" x="178.5" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-R" class="hit" data-key="R" data-label="R" x="221.9" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-T" class="hit" data-key="T" data-label="T" x="265.3" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Z" class="hit" data-key="Z" data-label="Z" x="308.7" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-U" class="hit" data-key="U" data-label="U" x="352.1" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-I" class="hit" data-key="I" data-label="I" x="395.5" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-O" class="hit" data-key="O" data-label="O" x="438.9" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-P" class="hit" data-key="P" data-label="P" x="482.3" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-LBracket" class="hit" data-key="LBracket" data-label="/ ú" x="525.7" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-RBracket" class="hit" data-key="RBracket" data-label="( )" x="569.1" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Backslash" class="hit" data-key="Backslash" data-label="&#x27; ¨" x="612.5" y="135.5" width="60.7" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Delete" class="hit" data-key="Delete" data-label="Del" x="688.5" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-End" class="hit" data-key="End" data-label="End" x="731.9" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-PageDown" class="hit" data-key="PageDown" data-label="PgDn" x="775.2" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Num7" class="hit" data-key="Num7" data-label="7" x="829.5" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Num8" class="hit" data-key="Num8" data-label="8" x="872.9" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Num9" class="hit" data-key="Num9" data-label="9" x="916.3" y="135.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-NumPlus" class="hit" data-key="NumPlus" data-label="+" x="959.7" y="135.5" width="39.0" height="81.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-CapsLock" class="hit" data-key="CapsLock" data-label="Caps" x="26.6" y="179.5" width="71.5" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-A" class="hit" data-key="A" data-label="A" x="102.6" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-S" class="hit" data-key="S" data-label="S" x="145.9" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-D" class="hit" data-key="D" data-label="D" x="189.3" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-F" class="hit" data-key="F" data-label="F" x="232.8" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-G" class="hit" data-key="G" data-label="G" x="276.1" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-H" class="hit" data-key="H" data-label="H" x="319.6" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-J" class="hit" data-key="J" data-label="J" x="362.9" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-K" class="hit" data-key="K" data-label="K" x="406.4" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-L" class="hit" data-key="L" data-label="L" x="449.8" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Semicolon" class="hit" data-key="Semicolon" data-label="&quot; ů" x="493.2" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Quote" class="hit" data-key="Quote" data-label="! §" x="536.5" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Enter" class="hit" data-key="Enter" data-label="Enter" x="580.0" y="179.5" width="93.2" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Num4" class="hit" data-key="Num4" data-label="4" x="829.5" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Num5" class="hit" data-key="Num5" data-label="5" x="872.9" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Num6" class="hit" data-key="Num6" data-label="6" x="916.3" y="179.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-LShift" class="hit" data-key="LShift" data-label="Shift" x="26.6" y="223.5" width="93.2" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Y" class="hit" data-key="Y" data-label="Y" x="124.2" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-X" class="hit" data-key="X" data-label="X" x="167.6" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-C" class="hit" data-key="C" data-label="C" x="211.0" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-V" class="hit" data-key="V" data-label="V" x="254.4" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-B" class="hit" data-key="B" data-label="B" x="297.9" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-N" class="hit" data-key="N" data-label="N" x="341.2" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-M" class="hit" data-key="M" data-label="M" x="384.7" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Comma" class="hit" data-key="Comma" data-label="? ," x="428.1" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Period" class="hit" data-key="Period" data-label=": ." x="471.4" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Slash" class="hit" data-key="Slash" data-label="_ -" x="514.9" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-RShift" class="hit" data-key="RShift" data-label="Shift" x="558.2" y="223.5" width="114.9" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Up" class="hit" data-key="Up" data-label="▲" x="731.9" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Num1" class="hit" data-key="Num1" data-label="1" x="829.5" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Num2" class="hit" data-key="Num2" data-label="2" x="872.9" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Num3" class="hit" data-key="Num3" data-label="3" x="916.3" y="223.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-NumEnter" class="hit" data-key="NumEnter" data-label="Enter" x="959.7" y="223.5" width="39.0" height="81.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-LCtrl" class="hit" data-key="LCtrl" data-label="Ctrl" x="26.6" y="267.5" width="49.9" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-LWin" class="hit" data-key="LWin" data-label="Win" x="80.8" y="267.5" width="49.9" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-LAlt" class="hit" data-key="LAlt" data-label="Alt" x="135.1" y="267.5" width="49.9" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Space" class="hit" data-key="Space" data-label="Space" x="189.3" y="267.5" width="266.9" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-RAlt" class="hit" data-key="RAlt" data-label="Alt" x="460.6" y="267.5" width="49.9" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Fn" class="hit" data-key="Fn" data-label="Fn" x="514.9" y="267.5" width="49.9" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Menu" class="hit" data-key="Menu" data-label="Menu" x="569.1" y="267.5" width="49.9" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-RCtrl" class="hit" data-key="RCtrl" data-label="Ctrl" x="623.4" y="267.5" width="49.9" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Left" class="hit" data-key="Left" data-label="◀" x="688.5" y="267.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Down" class="hit" data-key="Down" data-label="▼" x="731.9" y="267.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Right" class="hit" data-key="Right" data-label="▶" x="775.2" y="267.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-Num0" class="hit" data-key="Num0" data-label="0" x="829.5" y="267.5" width="82.4" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+    <rect id="hit-NumDecimal" class="hit" data-key="NumDecimal" data-label="Del" x="916.3" y="267.5" width="39.0" height="37.5" rx="4.5" fill="#000" fill-opacity="0" stroke="none"/>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozMzNhNDM3YS03MjdjLTQyZTAtODFmYi1mNzg5NGQzYWE3ZDAAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaB7C1104P5bl94JhmEJxjxAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoyMmU1YWFmYi1iNzhiLTQ1MDQtYjY3NC1mZmRhMzhkNGY5MGZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoD9chjMXjqkKUSmUfyrGe+AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggNx4TcPSYyrFFk7xCaamL8jNYaC69ba8igTCD/DwxQeukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHDyVRKW1kKAcN3kxJ4GgpMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRKAAAAAAAAAAAAAGRoYXNoWCAKol7nmCs+ZArpXyNIPon6k5TYsZ8NhqHiil/MfKHkj2RuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBoAAWlpZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjMzM2E0MzdhLTcyN2MtNDJlMC04MWZiLWY3ODk0ZDNhYTdkMC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmRlMzg4ZTZjLWY2NGItNDI2My05MzFiLTI4Nzg0ZjMxYmUzYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCA3HhNw9JjKsUWTvEJpqYvyM1hoLr1tryKBMIP8PDFB66JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg6taGJi5WDbctIvRrA4i1I5/9eTqc9cvv7sT4Zz2r6xKiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggOsa3ZlyeB1L18fYl3p08Cr91PFx3Opx8zzofsmRL6pl0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQLNImZLz8X16rxRariRDldpEj2K+7nWTFEHCHG8uROMDIgMVCrUAV+Mniu4VihsFieE78rJVhlWwT3v4pxhnXu0=</c2pa:manifest></metadata></svg>

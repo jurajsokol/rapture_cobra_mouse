@@ -7,6 +7,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../Nightblade.Device/Nightblade.Device.csproj" />
     <ProjectReference Include="../Rapture.Core/Rapture.Core.csproj" />
     <ProjectReference Include="../Rapture.Desktop/Rapture.Desktop.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />

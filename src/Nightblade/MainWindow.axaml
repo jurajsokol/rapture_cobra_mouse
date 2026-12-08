@@ -1,9 +1,111 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Nightblade.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:local="using:Nightblade"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1064" d:DesignHeight="760"
         x:Class="Nightblade.MainWindow"
-        Title="Nightblade">
-    Welcome to Avalonia!
+        x:DataType="local:MainWindowViewModel"
+        Title="Nightblade" Width="1064" Height="760" MinWidth="380" MinHeight="460">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24" Spacing="16">
+            <TextBlock Text="CZC Nightblade GK600" FontSize="26" FontWeight="SemiBold" />
+
+            <controls:KeyboardPreview PaintKeyCommand="{Binding PaintKeyCommand}"
+                                      IsPaintingEnabled="{Binding SelectedEffect.IsCustom}"
+                                      KeyColors="{Binding KeyColors}"
+                                      PreviewColor="{Binding SelectedEffect.PreviewColor}"
+                                      Brightness="{Binding SelectedEffect.Brightness}"
+                                      IsSpectrum="{Binding SelectedEffect.IsSpectrum}"
+                                      Speed="{Binding SelectedEffect.Speed}"
+                                      IsEnabled="{Binding !IsBusy}" />
+
+            <Border Padding="16" CornerRadius="8" BorderThickness="1"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="12" IsEnabled="{Binding !IsBusy}">
+                        <TextBlock Text="Keyboard lighting" FontSize="20" FontWeight="SemiBold" />
+                        <WrapPanel ItemSpacing="20" LineSpacing="12">
+                            <StackPanel Spacing="4" Width="156">
+                                <TextBlock Text="Effect" />
+                                <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="Lighting effect"
+                                          ItemsSource="{Binding Effects}" SelectedItem="{Binding SelectedEffect, Mode=TwoWay}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="local:LightingEffectEditor">
+                                            <TextBlock Text="{Binding Name}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Spacing="4" Width="144" IsVisible="{Binding SelectedEffect.SupportsBrightness}">
+                                <TextBlock Text="Brightness" />
+                                <Slider AutomationProperties.Name="Lighting brightness" Minimum="1" Maximum="16"
+                                        TickFrequency="1" IsSnapToTickEnabled="True"
+                                        Value="{Binding SelectedEffect.Brightness, Mode=TwoWay}" />
+                            </StackPanel>
+                            <StackPanel Spacing="4" Width="144" IsVisible="{Binding SelectedEffect.SupportsSpeed}">
+                                <TextBlock Text="Speed" />
+                                <Slider AutomationProperties.Name="Lighting speed" Minimum="1" Maximum="16"
+                                        TickFrequency="1" IsSnapToTickEnabled="True"
+                                        Value="{Binding SelectedEffect.Speed, Mode=TwoWay}" />
+                            </StackPanel>
+                            <StackPanel Spacing="4" Width="98" IsVisible="{Binding SelectedEffect.SupportsDirection}">
+                                <TextBlock Text="Direction" />
+                                <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="Lighting direction"
+                                          ItemsSource="{Binding SelectedEffect.Directions}"
+                                          SelectedItem="{Binding SelectedEffect.Direction, Mode=TwoWay}" />
+                            </StackPanel>
+                            <StackPanel Spacing="4" IsVisible="{Binding SelectedEffect.SupportsColor}">
+                                <TextBlock Text="Color" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ColorPicker AutomationProperties.Name="Effect color" IsAlphaEnabled="False"
+                                                 Color="{Binding SelectedEffect.Color, Mode=TwoWay}"
+                                                 IsEnabled="{Binding SelectedEffect.CanChooseColor}" />
+                                    <CheckBox Content="Multicolor" IsChecked="{Binding SelectedEffect.Multicolor, Mode=TwoWay}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </WrapPanel>
+                        <StackPanel Spacing="8" IsVisible="{Binding SelectedEffect.IsCustom}">
+                            <TextBlock Text="Pick a color and select keys on the preview to paint them." TextWrapping="Wrap" />
+                            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                <ColorPicker AutomationProperties.Name="Per-key paint color" IsAlphaEnabled="False"
+                                             Color="{Binding PaintColor, Mode=TwoWay}" />
+                                <Button Content="Fill all keys" Command="{Binding FillKeysCommand}" />
+                                <Button Content="Clear keys" Command="{Binding ClearKeysCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <Button Classes="accent" Content="Apply lighting" Command="{Binding ApplyLightingCommand}" />
+                        <Button Content="Sync lighting" Command="{Binding SynchronizeLightingCommand}"
+                                ToolTip.Tip="Send the GK600 lighting sync commands for the current device settings." />
+                        <Button Content="Read device info" Command="{Binding ReadDeviceInfoCommand}" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </Border>
+
+            <Border IsVisible="{Binding HasDeviceInfo}" Padding="16" CornerRadius="8"
+                    BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+                    <TextBlock Text="USB ID" />
+                    <TextBlock Grid.Column="1" FontWeight="SemiBold">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0:X4}:{1:X4}">
+                                <Binding Path="DeviceInfo.VendorId" />
+                                <Binding Path="DeviceInfo.ProductId" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <TextBlock Grid.Row="1" Text="Device revision" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" FontWeight="SemiBold"
+                               Text="{Binding DeviceInfo.Revision, StringFormat='{}{0:X4}'}" />
+                    <TextBlock Grid.Row="2" Text="Verified checksum" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" FontWeight="SemiBold"
+                               Text="{Binding DeviceInfo.Checksum, StringFormat='{}0x{0:X8}'}" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </Window>

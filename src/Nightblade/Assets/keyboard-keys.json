@@ -1,0 +1,982 @@
+{
+ "viewBox": [
+  6,
+  4,
+  1016,
+  428
+ ],
+ "keys": [
+  {
+   "id": "Esc",
+   "lightingIndex": 1,
+   "label": "Esc",
+   "x": 26.6,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F1",
+   "lightingIndex": 2,
+   "label": "F1",
+   "x": 113.4,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F2",
+   "lightingIndex": 3,
+   "label": "F2",
+   "x": 156.8,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F3",
+   "lightingIndex": 4,
+   "label": "F3",
+   "x": 200.2,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F4",
+   "lightingIndex": 5,
+   "label": "F4",
+   "x": 243.6,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F5",
+   "lightingIndex": 6,
+   "label": "F5",
+   "x": 308.7,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F6",
+   "lightingIndex": 7,
+   "label": "F6",
+   "x": 352.1,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F7",
+   "lightingIndex": 8,
+   "label": "F7",
+   "x": 395.5,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F8",
+   "lightingIndex": 9,
+   "label": "F8",
+   "x": 438.9,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F9",
+   "lightingIndex": 10,
+   "label": "F9",
+   "x": 504.0,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F10",
+   "lightingIndex": 11,
+   "label": "F10",
+   "x": 547.4,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F11",
+   "lightingIndex": 12,
+   "label": "F11",
+   "x": 590.8,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F12",
+   "lightingIndex": 13,
+   "label": "F12",
+   "x": 634.2,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "PrtSc",
+   "lightingIndex": 112,
+   "label": "PrtSc",
+   "x": 688.5,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Scroll",
+   "lightingIndex": 113,
+   "label": "Scroll",
+   "x": 731.9,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Pause",
+   "lightingIndex": 115,
+   "label": "Pause",
+   "x": 775.2,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "VolUp",
+   "lightingIndex": 14,
+   "label": "Vol+",
+   "x": 829.5,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "VolDown",
+   "lightingIndex": 15,
+   "label": "Vol−",
+   "x": 872.9,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Mute",
+   "lightingIndex": 16,
+   "label": "Mute",
+   "x": 916.3,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Calc",
+   "lightingIndex": 109,
+   "label": "Calc",
+   "x": 959.7,
+   "y": 37,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Grave",
+   "lightingIndex": 19,
+   "label": "° ;",
+   "x": 26.6,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "D1",
+   "lightingIndex": 20,
+   "label": "1 +",
+   "x": 70.0,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "D2",
+   "lightingIndex": 21,
+   "label": "2 ě",
+   "x": 113.4,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "D3",
+   "lightingIndex": 22,
+   "label": "3 š",
+   "x": 156.8,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "D4",
+   "lightingIndex": 23,
+   "label": "4 č",
+   "x": 200.2,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "D5",
+   "lightingIndex": 24,
+   "label": "5 ř",
+   "x": 243.6,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "D6",
+   "lightingIndex": 25,
+   "label": "6 ž",
+   "x": 287.0,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "D7",
+   "lightingIndex": 26,
+   "label": "7 ý",
+   "x": 330.4,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "D8",
+   "lightingIndex": 27,
+   "label": "8 á",
+   "x": 373.8,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "D9",
+   "lightingIndex": 28,
+   "label": "9 í",
+   "x": 417.2,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "D0",
+   "lightingIndex": 29,
+   "label": "0 é",
+   "x": 460.6,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Minus",
+   "lightingIndex": 30,
+   "label": "% =",
+   "x": 504.0,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Equal",
+   "lightingIndex": 31,
+   "label": "ˇ ´",
+   "x": 547.4,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Backspace",
+   "lightingIndex": 103,
+   "label": "⟵",
+   "x": 590.8,
+   "y": 91.5,
+   "width": 82.4,
+   "height": 37.5
+  },
+  {
+   "id": "Insert",
+   "lightingIndex": 116,
+   "label": "Ins",
+   "x": 688.5,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Home",
+   "lightingIndex": 117,
+   "label": "Home",
+   "x": 731.9,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "PageUp",
+   "lightingIndex": 118,
+   "label": "PgUp",
+   "x": 775.2,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "NumLock",
+   "lightingIndex": 32,
+   "label": "Num",
+   "x": 829.5,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "NumDivide",
+   "lightingIndex": 33,
+   "label": "/",
+   "x": 872.9,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "NumMultiply",
+   "lightingIndex": 34,
+   "label": "*",
+   "x": 916.3,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "NumMinus",
+   "lightingIndex": 122,
+   "label": "−",
+   "x": 959.7,
+   "y": 91.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Tab",
+   "lightingIndex": 37,
+   "label": "Tab",
+   "x": 26.6,
+   "y": 135.5,
+   "width": 60.7,
+   "height": 37.5
+  },
+  {
+   "id": "Q",
+   "lightingIndex": 38,
+   "label": "Q",
+   "x": 91.7,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "W",
+   "lightingIndex": 39,
+   "label": "W",
+   "x": 135.1,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "E",
+   "lightingIndex": 40,
+   "label": "E",
+   "x": 178.5,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "R",
+   "lightingIndex": 41,
+   "label": "R",
+   "x": 221.9,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "T",
+   "lightingIndex": 42,
+   "label": "T",
+   "x": 265.3,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Z",
+   "lightingIndex": 43,
+   "label": "Z",
+   "x": 308.7,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "U",
+   "lightingIndex": 44,
+   "label": "U",
+   "x": 352.1,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "I",
+   "lightingIndex": 45,
+   "label": "I",
+   "x": 395.5,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "O",
+   "lightingIndex": 46,
+   "label": "O",
+   "x": 438.9,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "P",
+   "lightingIndex": 47,
+   "label": "P",
+   "x": 482.3,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "LBracket",
+   "lightingIndex": 48,
+   "label": "/ ú",
+   "x": 525.7,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "RBracket",
+   "lightingIndex": 49,
+   "label": "( )",
+   "x": 569.1,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Backslash",
+   "lightingIndex": 67,
+   "label": "' ¨",
+   "x": 612.5,
+   "y": 135.5,
+   "width": 60.7,
+   "height": 37.5
+  },
+  {
+   "id": "Delete",
+   "lightingIndex": 119,
+   "label": "Del",
+   "x": 688.5,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "End",
+   "lightingIndex": 120,
+   "label": "End",
+   "x": 731.9,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "PageDown",
+   "lightingIndex": 121,
+   "label": "PgDn",
+   "x": 775.2,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Num7",
+   "lightingIndex": 50,
+   "label": "7",
+   "x": 829.5,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Num8",
+   "lightingIndex": 51,
+   "label": "8",
+   "x": 872.9,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Num9",
+   "lightingIndex": 52,
+   "label": "9",
+   "x": 916.3,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "NumPlus",
+   "lightingIndex": 123,
+   "label": "+",
+   "x": 959.7,
+   "y": 135.5,
+   "width": 39.0,
+   "height": 81.5
+  },
+  {
+   "id": "CapsLock",
+   "lightingIndex": 55,
+   "label": "Caps",
+   "x": 26.6,
+   "y": 179.5,
+   "width": 71.5,
+   "height": 37.5
+  },
+  {
+   "id": "A",
+   "lightingIndex": 56,
+   "label": "A",
+   "x": 102.6,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "S",
+   "lightingIndex": 57,
+   "label": "S",
+   "x": 145.9,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "D",
+   "lightingIndex": 58,
+   "label": "D",
+   "x": 189.3,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "F",
+   "lightingIndex": 59,
+   "label": "F",
+   "x": 232.8,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "G",
+   "lightingIndex": 60,
+   "label": "G",
+   "x": 276.1,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "H",
+   "lightingIndex": 61,
+   "label": "H",
+   "x": 319.6,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "J",
+   "lightingIndex": 62,
+   "label": "J",
+   "x": 362.9,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "K",
+   "lightingIndex": 63,
+   "label": "K",
+   "x": 406.4,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "L",
+   "lightingIndex": 64,
+   "label": "L",
+   "x": 449.8,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Semicolon",
+   "lightingIndex": 65,
+   "label": "\" ů",
+   "x": 493.2,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Quote",
+   "lightingIndex": 66,
+   "label": "! §",
+   "x": 536.5,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Enter",
+   "lightingIndex": 85,
+   "label": "Enter",
+   "x": 580.0,
+   "y": 179.5,
+   "width": 93.2,
+   "height": 37.5
+  },
+  {
+   "id": "Num4",
+   "lightingIndex": 68,
+   "label": "4",
+   "x": 829.5,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Num5",
+   "lightingIndex": 69,
+   "label": "5",
+   "x": 872.9,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Num6",
+   "lightingIndex": 70,
+   "label": "6",
+   "x": 916.3,
+   "y": 179.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "LShift",
+   "lightingIndex": 73,
+   "label": "Shift",
+   "x": 26.6,
+   "y": 223.5,
+   "width": 93.2,
+   "height": 37.5
+  },
+  {
+   "id": "Y",
+   "lightingIndex": 74,
+   "label": "Y",
+   "x": 124.2,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "X",
+   "lightingIndex": 75,
+   "label": "X",
+   "x": 167.6,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "C",
+   "lightingIndex": 76,
+   "label": "C",
+   "x": 211.0,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "V",
+   "lightingIndex": 77,
+   "label": "V",
+   "x": 254.4,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "B",
+   "lightingIndex": 78,
+   "label": "B",
+   "x": 297.9,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "N",
+   "lightingIndex": 79,
+   "label": "N",
+   "x": 341.2,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "M",
+   "lightingIndex": 80,
+   "label": "M",
+   "x": 384.7,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Comma",
+   "lightingIndex": 81,
+   "label": "? ,",
+   "x": 428.1,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Period",
+   "lightingIndex": 82,
+   "label": ": .",
+   "x": 471.4,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Slash",
+   "lightingIndex": 83,
+   "label": "_ -",
+   "x": 514.9,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "RShift",
+   "lightingIndex": 84,
+   "label": "Shift",
+   "x": 558.2,
+   "y": 223.5,
+   "width": 114.9,
+   "height": 37.5
+  },
+  {
+   "id": "Up",
+   "lightingIndex": 101,
+   "label": "▲",
+   "x": 731.9,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Num1",
+   "lightingIndex": 86,
+   "label": "1",
+   "x": 829.5,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Num2",
+   "lightingIndex": 87,
+   "label": "2",
+   "x": 872.9,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Num3",
+   "lightingIndex": 88,
+   "label": "3",
+   "x": 916.3,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "NumEnter",
+   "lightingIndex": 106,
+   "label": "Enter",
+   "x": 959.7,
+   "y": 223.5,
+   "width": 39.0,
+   "height": 81.5
+  },
+  {
+   "id": "LCtrl",
+   "lightingIndex": 91,
+   "label": "Ctrl",
+   "x": 26.6,
+   "y": 267.5,
+   "width": 49.9,
+   "height": 37.5
+  },
+  {
+   "id": "LWin",
+   "lightingIndex": 92,
+   "label": "Win",
+   "x": 80.8,
+   "y": 267.5,
+   "width": 49.9,
+   "height": 37.5
+  },
+  {
+   "id": "LAlt",
+   "lightingIndex": 93,
+   "label": "Alt",
+   "x": 135.1,
+   "y": 267.5,
+   "width": 49.9,
+   "height": 37.5
+  },
+  {
+   "id": "Space",
+   "lightingIndex": 94,
+   "label": "Space",
+   "x": 189.3,
+   "y": 267.5,
+   "width": 266.9,
+   "height": 37.5
+  },
+  {
+   "id": "RAlt",
+   "lightingIndex": 95,
+   "label": "Alt",
+   "x": 460.6,
+   "y": 267.5,
+   "width": 49.9,
+   "height": 37.5
+  },
+  {
+   "id": "Fn",
+   "lightingIndex": 96,
+   "label": "Fn",
+   "x": 514.9,
+   "y": 267.5,
+   "width": 49.9,
+   "height": 37.5
+  },
+  {
+   "id": "Menu",
+   "lightingIndex": 97,
+   "label": "Menu",
+   "x": 569.1,
+   "y": 267.5,
+   "width": 49.9,
+   "height": 37.5
+  },
+  {
+   "id": "RCtrl",
+   "lightingIndex": 98,
+   "label": "Ctrl",
+   "x": 623.4,
+   "y": 267.5,
+   "width": 49.9,
+   "height": 37.5
+  },
+  {
+   "id": "Left",
+   "lightingIndex": 99,
+   "label": "◀",
+   "x": 688.5,
+   "y": 267.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Down",
+   "lightingIndex": 100,
+   "label": "▼",
+   "x": 731.9,
+   "y": 267.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Right",
+   "lightingIndex": 102,
+   "label": "▶",
+   "x": 775.2,
+   "y": 267.5,
+   "width": 39.0,
+   "height": 37.5
+  },
+  {
+   "id": "Num0",
+   "lightingIndex": 104,
+   "label": "0",
+   "x": 829.5,
+   "y": 267.5,
+   "width": 82.4,
+   "height": 37.5
+  },
+  {
+   "id": "NumDecimal",
+   "lightingIndex": 105,
+   "label": "Del",
+   "x": 916.3,
+   "y": 267.5,
+   "width": 39.0,
+   "height": 37.5
+  }
+ ]
+}

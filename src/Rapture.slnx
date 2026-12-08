@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Nightblade/Nightblade.csproj" Id="721462d2-c3b0-4fb6-ab45-8271d3bc53d9" />
+  <Project Path="Nightblade.Device/Nightblade.Device.csproj" />
   <Project Path="Rapture.Cli/Rapture.Cli.csproj" />
   <Project Path="Rapture.Core/Rapture.Core.csproj" />
   <Project Path="Rapture.Desktop/Rapture.Desktop.csproj" />
