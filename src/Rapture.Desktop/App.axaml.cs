@@ -2,11 +2,8 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
-using Rapture.Core;
 using Rapture.Desktop.Localization;
 using Rapture.Desktop.Services;
-using Rapture.Desktop.ViewModels;
-using Rapture.Hid;
 using System;
 
 namespace Rapture.Desktop
@@ -17,11 +14,7 @@ namespace Rapture.Desktop
         public App() : base()
         {
             ServiceCollection services = new ServiceCollection();
-            services.AddSingleton<MainWindow>();
-            services.AddSingleton<MainWindowViewModel>();
-            services.AddSingleton<JsonAppSettingsStore>();
-            services.AddTransient<ICobraDeviceService, HidCobraDeviceService>();
-            services.AddSingleton(_ => LocalizationService.Instance);
+            services.AddRaptureDesktop();
             ServiceProvider = services.BuildServiceProvider();
         }
 
@@ -34,7 +27,9 @@ namespace Rapture.Desktop
         {
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                LocalizationService.Instance.SetLanguage(ServiceProvider.GetRequiredService<JsonAppSettingsStore>().Load().Language);
+                // Applies the saved language (or the system language) before the view models build their texts.
+                ILocalizer localizer = ServiceProvider.GetRequiredService<ILocalizer>();
+                localizer.SetLanguage(ServiceProvider.GetRequiredService<IAppSettingsStore>().Load().Language);
                 desktop.MainWindow = ServiceProvider.GetRequiredService<MainWindow>();
             }
 

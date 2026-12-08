@@ -48,34 +48,32 @@ public class MouseProfileTests
                 return sent.Count == 1 ? Task.FromException(new IOException("Write failed.")) : Task.CompletedTask;
             }
         };
-        using MainWindowViewModel model = new(service)
-        {
-            SelectedDevice = new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134),
-            SelectedPage = AppPage.Profiles
-        };
+        using MainWindowViewModel model = MainWindowViewModelFactory.Create(service);
+        model.Session.SelectedDevice = new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134);
+        model.SelectedPage = AppPage.Profiles;
 
-        Assert.That(model.Profiles.Where(profile => profile.IsActive).Select(profile => profile.Number),
+        Assert.That(model.Session.Profiles.Where(profile => profile.IsActive).Select(profile => profile.Number),
             Is.EqualTo(new[] { 2 }));
-        Assert.That(model.HasPendingProfileSwitch, Is.False);
-        Assert.That(model.ApplyProfileSwitchCommand.CanExecute(null), Is.False);
+        Assert.That(model.ProfilesPage.HasPendingProfileSwitch, Is.False);
+        Assert.That(model.ProfilesPage.ApplyProfileSwitchCommand.CanExecute(null), Is.False);
 
-        model.PendingActiveProfile = model.Profiles[3];
-        Assert.That(model.HasPendingProfileSwitch, Is.True);
-        Assert.That(model.ApplyProfileSwitchCommand.CanExecute(null), Is.True);
-        Assert.That(model.ActiveProfile?.Number, Is.EqualTo(2));
+        model.ProfilesPage.PendingActiveProfile = model.Session.Profiles[3];
+        Assert.That(model.ProfilesPage.HasPendingProfileSwitch, Is.True);
+        Assert.That(model.ProfilesPage.ApplyProfileSwitchCommand.CanExecute(null), Is.True);
+        Assert.That(model.Session.ActiveProfile?.Number, Is.EqualTo(2));
         Assert.That(sent, Is.Empty);
 
-        await model.ApplyProfileSwitchCommand.ExecuteAsync(null);
-        Assert.That(model.HasError, Is.True);
-        Assert.That(model.HasPendingProfileSwitch, Is.True);
-        Assert.That(model.ActiveProfile?.Number, Is.EqualTo(2));
+        await model.ProfilesPage.ApplyProfileSwitchCommand.ExecuteAsync(null);
+        Assert.That(model.Session.HasError, Is.True);
+        Assert.That(model.ProfilesPage.HasPendingProfileSwitch, Is.True);
+        Assert.That(model.Session.ActiveProfile?.Number, Is.EqualTo(2));
 
-        await model.ApplyProfileSwitchCommand.ExecuteAsync(null);
+        await model.ProfilesPage.ApplyProfileSwitchCommand.ExecuteAsync(null);
         Assert.That(sent, Is.EqualTo(new[] { 4, 4 }));
-        Assert.That(model.HasPendingProfileSwitch, Is.False);
-        Assert.That(model.Profiles.Where(profile => profile.IsActive).Select(profile => profile.Number),
+        Assert.That(model.ProfilesPage.HasPendingProfileSwitch, Is.False);
+        Assert.That(model.Session.Profiles.Where(profile => profile.IsActive).Select(profile => profile.Number),
             Is.EqualTo(new[] { 4 }));
-        Assert.That(model.SelectedProfile?.Number, Is.EqualTo(1));
+        Assert.That(model.Session.SelectedProfile?.Number, Is.EqualTo(1));
 
         static async IAsyncEnumerable<CobraDeviceStatus> ReportProfileAsync(
             [EnumeratorCancellation] CancellationToken cancellationToken)
@@ -131,32 +129,30 @@ public class MouseProfileTests
                 return Task.CompletedTask;
             }
         };
-        using MainWindowViewModel viewModel = new(service)
-        {
-            SelectedDevice = new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134)
-        };
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(service);
+        viewModel.Session.SelectedDevice = new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134);
 
-        Assert.That(viewModel.Profiles.Select(profile => profile.Number), Is.EqualTo(new[] { 1, 2, 3, 4, 5 }));
-        foreach (MouseProfileOption profile in viewModel.Profiles)
+        Assert.That(viewModel.Session.Profiles.Select(profile => profile.Number), Is.EqualTo(new[] { 1, 2, 3, 4, 5 }));
+        foreach (MouseProfileOption profile in viewModel.Session.Profiles)
         {
-            viewModel.SelectedProfile = profile;
-            viewModel.SelectedLightingMode = viewModel.LightingModes.Single(mode => mode.Mode == CobraLightingMode.Static);
-            viewModel.SelectedColor = Color.FromRgb((byte)profile.Number, 20, 30);
-            viewModel.Brightness = profile.Number;
-            viewModel.Speed = profile.Number + 1;
-            viewModel.SelectedLightingDirection = viewModel.LightingDirections[profile.Number % 2];
+            viewModel.Session.SelectedProfile = profile;
+            viewModel.LightingPage.SelectedLightingMode = viewModel.LightingPage.LightingModes.Single(mode => mode.Mode == CobraLightingMode.Static);
+            viewModel.LightingPage.SelectedColor = Color.FromRgb((byte)profile.Number, 20, 30);
+            viewModel.LightingPage.Brightness = profile.Number;
+            viewModel.LightingPage.Speed = profile.Number + 1;
+            viewModel.LightingPage.SelectedLightingDirection = viewModel.LightingPage.LightingDirections[profile.Number % 2];
         }
         Assert.That(sent, Is.Empty);
 
-        foreach (MouseProfileOption profile in viewModel.Profiles)
+        foreach (MouseProfileOption profile in viewModel.Session.Profiles)
         {
-            viewModel.SelectedProfile = profile;
-            Assert.That(viewModel.LightingDescription, Does.Contain($"profile {profile.Number}"));
-            await viewModel.ApplyCommand.ExecuteAsync(null);
+            viewModel.Session.SelectedProfile = profile;
+            Assert.That(viewModel.LightingPage.LightingDescription, Does.Contain($"profile {profile.Number}"));
+            await viewModel.LightingPage.ApplyCommand.ExecuteAsync(null);
             Assert.That(sent[^1], Is.EqualTo(new CobraLightingSettings(CobraLightingMode.Static,
                 new RgbColor((byte)profile.Number, 20, 30), profile.Number, profile.Number + 1, profile.Number,
                 direction: profile.Number % 2)));
-            Assert.That(viewModel.Status, Does.Contain($"profile {profile.Number}"));
+            Assert.That(viewModel.Session.Status, Does.Contain($"profile {profile.Number}"));
         }
     }
 
@@ -173,27 +169,25 @@ public class MouseProfileTests
                 return completion.Task;
             }
         };
-        using MainWindowViewModel viewModel = new(service)
-        {
-            SelectedDevice = new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134),
-            SelectedProfile = new MouseProfileOption(4, "Profile 4")
-        };
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(service);
+        viewModel.Session.SelectedDevice = new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134);
+        viewModel.Session.SelectedProfile = new MouseProfileOption(4, "Profile 4");
 
-        Task apply = viewModel.ApplyCommand.ExecuteAsync(null);
-        Assert.That(viewModel.IsBusy, Is.True);
-        viewModel.SelectedProfile = viewModel.Profiles[1];
+        Task apply = viewModel.LightingPage.ApplyCommand.ExecuteAsync(null);
+        Assert.That(viewModel.Session.IsBusy, Is.True);
+        viewModel.Session.SelectedProfile = viewModel.Session.Profiles[1];
         completion.SetResult();
         await apply.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.That(sent?.Profile, Is.EqualTo(4));
-        Assert.That(viewModel.Status, Does.Contain("profile 4"));
+        Assert.That(viewModel.Session.Status, Does.Contain("profile 4"));
 
         int notifications = 0;
-        viewModel.ApplyCommand.CanExecuteChanged += (_, _) => notifications++;
-        viewModel.SelectedProfile = null;
-        Assert.That(viewModel.ApplyCommand.CanExecute(null), Is.False);
-        Assert.That(viewModel.LightingDescription, Is.EqualTo("Choose a target profile."));
-        viewModel.SelectedProfile = viewModel.Profiles[0];
-        Assert.That(viewModel.ApplyCommand.CanExecute(null), Is.True);
+        viewModel.LightingPage.ApplyCommand.CanExecuteChanged += (_, _) => notifications++;
+        viewModel.Session.SelectedProfile = null;
+        Assert.That(viewModel.LightingPage.ApplyCommand.CanExecute(null), Is.False);
+        Assert.That(viewModel.LightingPage.LightingDescription, Is.EqualTo("Choose a target profile."));
+        viewModel.Session.SelectedProfile = viewModel.Session.Profiles[0];
+        Assert.That(viewModel.LightingPage.ApplyCommand.CanExecute(null), Is.True);
         Assert.That(notifications, Is.GreaterThanOrEqualTo(2));
     }
 }

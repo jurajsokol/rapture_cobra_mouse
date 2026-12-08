@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Rapture.Desktop.ViewModels;
+using Rapture.Desktop.Views;
 using System;
 using System.ComponentModel;
 
@@ -12,10 +13,10 @@ namespace Rapture.Desktop
     public partial class MainWindow : Window
     {
         private readonly MainWindowViewModel viewModel;
-        private ButtonRegion? focusedButtonRegion;
         private bool canClose;
 
-        public MainWindow(MainWindowViewModel viewModel)
+        public MainWindow(MainWindowViewModel viewModel, LightingPageView lightingPageView,
+            PerformancePageView performancePageView, ProfilesPageView profilesPageView)
         {
             InitializeComponent();
             if (OperatingSystem.IsWindows())
@@ -25,10 +26,14 @@ namespace Rapture.Desktop
             }
             this.viewModel = viewModel;
             DataContext = viewModel;
+            // Each page view brings its own view model; the window only decides which page is visible.
+            LightingPageHost.Content = lightingPageView;
+            PerformancePageHost.Content = performancePageView;
+            ProfilesPageHost.Content = profilesPageView;
             ApplyTheme();
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
-            // Tunnel so Enter reaches the handler before the text box can mark it handled.
-            AddHandler(KeyDownEvent, OnDpiInputKeyDown, RoutingStrategies.Tunnel);
+            // Tunnel so Escape reaches the handler before a focused control can mark it handled.
+            AddHandler(KeyDownEvent, OnConfirmationKeyDown, RoutingStrategies.Tunnel);
             Opened += async (_, _) => await viewModel.RefreshAsync();
             Closing += OnWindowClosing;
             Closed += (_, _) =>
@@ -67,7 +72,7 @@ namespace Rapture.Desktop
 
         private async void OnWindowClosing(object? sender, WindowClosingEventArgs e)
         {
-            if (canClose || (!viewModel.HasUnsavedChanges && !viewModel.IsBusy))
+            if (canClose || (!viewModel.HasUnsavedChanges && !viewModel.Session.IsBusy))
             {
                 return;
             }
@@ -88,51 +93,14 @@ namespace Rapture.Desktop
             }
         }
 
-        // Enter in a DPI stage's number field commits it (focus leaving the field commits it too).
-        private void OnDpiInputKeyDown(object? sender, KeyEventArgs e)
+        // Escape cancels the unsaved-changes prompt.
+        private void OnConfirmationKeyDown(object? sender, KeyEventArgs e)
         {
             if (viewModel.IsConfirmationOpen && e.Key == Key.Escape)
             {
                 viewModel.ConfirmLeaveCommand.Execute(UnsavedChangesDecision.Cancel);
                 e.Handled = true;
-                return;
             }
-            if (e.Key == Key.Enter && e.Source is TextBox { DataContext: DpiStageViewModel stage } textBox &&
-                textBox.Classes.Contains("dpiInput"))
-            {
-                stage.CommitDpiInputCommand.Execute(textBox.Text);
-                textBox.Text = stage.DpiInput;
-                textBox.CaretIndex = textBox.Text?.Length ?? 0;
-                e.Handled = true;
-            }
-        }
-
-        private void OnButtonRegionPointerEntered(object? sender, PointerEventArgs e)
-        {
-            if (sender is Button { CommandParameter: ButtonRegion region })
-            {
-                viewModel.HoveredButtonRegion = region;
-            }
-        }
-
-        private void OnButtonRegionPointerExited(object? sender, PointerEventArgs e)
-        {
-            viewModel.HoveredButtonRegion = focusedButtonRegion;
-        }
-
-        private void OnButtonRegionGotFocus(object? sender, RoutedEventArgs e)
-        {
-            if (sender is Button { CommandParameter: ButtonRegion region })
-            {
-                focusedButtonRegion = region;
-                viewModel.HoveredButtonRegion = region;
-            }
-        }
-
-        private void OnButtonRegionLostFocus(object? sender, RoutedEventArgs e)
-        {
-            focusedButtonRegion = null;
-            viewModel.HoveredButtonRegion = null;
         }
     }
 }

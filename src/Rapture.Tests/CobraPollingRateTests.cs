@@ -51,22 +51,23 @@ public sealed class CobraPollingRateTests
                 return Task.CompletedTask;
             }
         };
-        using MainWindowViewModel viewModel = new(service) { SelectedDevice = capturedDevice };
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(service);
+        viewModel.Session.SelectedDevice = capturedDevice;
 
-        Assert.That(viewModel.ApplyPerformanceCommand.CanExecute(null), Is.False);
-        viewModel.SelectedPollingRate = viewModel.PollingRates[0];
-        viewModel.SelectedProfile = viewModel.Profiles[1];
-        Assert.That(viewModel.SelectedPollingRate, Is.Null);
-        viewModel.SelectedPollingRate = viewModel.PollingRates[3];
+        Assert.That(viewModel.PerformancePage.ApplyPerformanceCommand.CanExecute(null), Is.False);
+        viewModel.PerformancePage.SelectedPollingRate = viewModel.PerformancePage.PollingRates[0];
+        viewModel.Session.SelectedProfile = viewModel.Session.Profiles[1];
+        Assert.That(viewModel.PerformancePage.SelectedPollingRate, Is.Null);
+        viewModel.PerformancePage.SelectedPollingRate = viewModel.PerformancePage.PollingRates[3];
         Assert.That(sent, Is.Empty);
 
-        await viewModel.ApplyPerformanceCommand.ExecuteAsync(null);
+        await viewModel.PerformancePage.ApplyPerformanceCommand.ExecuteAsync(null);
 
         Assert.That(sent, Is.EqualTo(new[] { (capturedDevice.DevicePath, 2, 1000) }));
-        viewModel.SelectedProfile = viewModel.Profiles[0];
-        Assert.That(viewModel.SelectedPollingRate?.RateHz, Is.EqualTo(125));
-        viewModel.SelectedDevice = new CobraDeviceInfo("test-fa61", 0xfa61, 0x1001, 129);
-        Assert.That(viewModel.CanEditPerformance, Is.False);
-        Assert.That(viewModel.ApplyPerformanceCommand.CanExecute(null), Is.False);
+        viewModel.Session.SelectedProfile = viewModel.Session.Profiles[0];
+        Assert.That(viewModel.PerformancePage.SelectedPollingRate?.RateHz, Is.EqualTo(125));
+        viewModel.Session.SelectedDevice = new CobraDeviceInfo("test-fa61", 0xfa61, 0x1001, 129);
+        Assert.That(viewModel.PerformancePage.CanEditPerformance, Is.False);
+        Assert.That(viewModel.PerformancePage.ApplyPerformanceCommand.CanExecute(null), Is.False);
     }
 }

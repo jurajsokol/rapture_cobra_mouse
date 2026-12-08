@@ -251,16 +251,30 @@ lighting, and the rule itself have not yet been tested on Linux hardware.
 Each C# class, interface, and record has its own file, including commands and
 test doubles. Project conventions are recorded in `AGENTS.md`.
 
-`MainWindowViewModel` generates `SelectedDevice`, `SelectedProfile`, `SelectedColor`, `SelectedLightingMode`, `SelectedLightingDirection`, `Brightness`, `Speed`, `IsBusy`,
-`Status`, `HasError`, and battery state using `[ObservableProperty]`. Calculated display values
-stay read-only, with `[NotifyPropertyChangedFor]` on their source properties.
-The device collection keeps its stable get-only `ObservableCollection`
-reference. Service and lifetime fields are ordinary private implementation state.
+Each sidebar page is its own view in `Rapture.Desktop/Views` (`LightingPageView`,
+`PerformancePageView`, `ProfilesPageView`) with its own view model in `ViewModels`
+(`LightingPageViewModel`, `PerformancePageViewModel`, `ProfilesPageViewModel`).
+`ServiceCollectionExtensions.AddRaptureDesktop` registers the window, the pages, their view
+models and the services as singletons; each view receives its view model through its
+constructor, and `MainWindow` receives the page views and places them in its page hosts.
+`IDeviceSession` holds the state the pages share: the detected mice, `SelectedDevice`,
+`SelectedProfile`, the active profile, battery state, `IsBusy`, `Status` and `HasError`.
+`INavigationService` lets a page open another page. `MainWindowViewModel` owns the
+title bar, navigation, theme and language, and coordinates the pages for Apply, Reset and
+the unsaved-changes prompt.
 
-`[RelayCommand]` generates `RefreshCommand`, `ApplyCommand` (lighting),
-`ApplyPerformanceCommand`, `SendAllPerformanceCommand`, `ApplyAllCommand`,
-`ResetCommand`, `ToggleThemeCommand`, `ButtonRegionSelectedCommand` and
-`ChoosePresetCommand`. The shared Apply button binds to `ApplyAllCommand`;
+The view models generate their state (`SelectedColor`, `SelectedLightingMode`,
+`SelectedLightingDirection`, `Brightness`, `Speed`, DPI stages, polling rate, ...) using
+`[ObservableProperty]`. Calculated display values stay read-only, with
+`[NotifyPropertyChangedFor]` on their source properties. The device collection keeps its
+stable get-only `ObservableCollection` reference. Service and lifetime fields are ordinary
+private implementation state.
+
+`[RelayCommand]` generates `RefreshCommand`, `ApplyAllCommand`, `ResetCommand`,
+`ToggleThemeCommand` (main window), `ApplyCommand`, `ButtonRegionSelectedCommand`,
+`ChoosePresetCommand` (lighting page), `ApplyPerformanceCommand`,
+`SendAllPerformanceCommand` (performance page) and `ApplyProfileSwitchCommand` (profiles
+page). The shared Apply button binds to `ApplyAllCommand`;
 the individual send commands remain available as building blocks and for tests.
 Async method names lose the `Async` suffix during command generation.
 `[NotifyCanExecuteChangedFor]` keeps

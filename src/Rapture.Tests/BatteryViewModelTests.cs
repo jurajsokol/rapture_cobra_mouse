@@ -15,26 +15,27 @@ public class BatteryViewModelTests
     {
         BatteryEventSource source = new();
         StubCobraDeviceService service = new() { WatchBattery = (_, token) => source.WatchAsync(token) };
-        using MainWindowViewModel viewModel = new(service) { SelectedDevice = firstDevice };
-        Assert.That(viewModel.BatteryPercentage, Is.Null);
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(service);
+        viewModel.Session.SelectedDevice = firstDevice;
+        Assert.That(viewModel.Session.BatteryPercentage, Is.Null);
         Assert.That(viewModel.BatteryDescription, Does.Contain("Waiting"));
 
-        Task changed = WaitForAsync(viewModel, () => viewModel.IsMouseAwake == true);
+        Task changed = WaitForAsync(viewModel, () => viewModel.Session.IsMouseAwake == true);
         source.Publish(new CobraBatteryStatus(80, true));
         await changed;
         Assert.That(viewModel.BatteryDescription, Is.EqualTo("Battery: 80%"));
-        Assert.That(viewModel.IsBusy, Is.False);
-        Assert.That(viewModel.ApplyCommand.CanExecute(null), Is.True);
+        Assert.That(viewModel.Session.IsBusy, Is.False);
+        Assert.That(viewModel.LightingPage.ApplyCommand.CanExecute(null), Is.True);
 
-        changed = WaitForAsync(viewModel, () => viewModel.IsMouseAwake == false);
+        changed = WaitForAsync(viewModel, () => viewModel.Session.IsMouseAwake == false);
         source.Publish(new CobraBatteryStatus(null, false));
         await changed;
         Assert.That(viewModel.BatteryDescription, Is.EqualTo("Battery: 80% · Asleep"));
 
-        changed = WaitForAsync(viewModel, () => viewModel.BatteryPercentage == 70);
+        changed = WaitForAsync(viewModel, () => viewModel.Session.BatteryPercentage == 70);
         source.Publish(new CobraBatteryStatus(70, null));
         await changed;
-        Assert.That(viewModel.IsMouseAwake, Is.False);
+        Assert.That(viewModel.Session.IsMouseAwake, Is.False);
     }
 
     [Test]
@@ -47,21 +48,22 @@ public class BatteryViewModelTests
             WatchBattery = (device, token) =>
                 (device == firstDevice ? first : second).WatchAsync(token)
         };
-        using MainWindowViewModel viewModel = new(service) { SelectedDevice = firstDevice };
-        Task changed = WaitForAsync(viewModel, () => viewModel.BatteryPercentage == 100);
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(service);
+        viewModel.Session.SelectedDevice = firstDevice;
+        Task changed = WaitForAsync(viewModel, () => viewModel.Session.BatteryPercentage == 100);
         first.Publish(new CobraBatteryStatus(100, true));
         await changed;
-        viewModel.SelectedDevice = secondDevice;
+        viewModel.Session.SelectedDevice = secondDevice;
         Assert.That(first.CancellationToken.IsCancellationRequested, Is.True);
-        Assert.That(viewModel.BatteryPercentage, Is.Null);
+        Assert.That(viewModel.Session.BatteryPercentage, Is.Null);
 
         first.Publish(new CobraBatteryStatus(20, false));
         first.Complete();
-        changed = WaitForAsync(viewModel, () => viewModel.BatteryPercentage == 60);
+        changed = WaitForAsync(viewModel, () => viewModel.Session.BatteryPercentage == 60);
         second.Publish(new CobraBatteryStatus(60, true));
         await changed;
-        Assert.That(viewModel.BatteryPercentage, Is.EqualTo(60));
-        Assert.That(viewModel.IsMouseAwake, Is.True);
+        Assert.That(viewModel.Session.BatteryPercentage, Is.EqualTo(60));
+        Assert.That(viewModel.Session.IsMouseAwake, Is.True);
     }
 
     [Test]
@@ -69,17 +71,18 @@ public class BatteryViewModelTests
     {
         BatteryEventSource source = new();
         StubCobraDeviceService service = new() { WatchBattery = (_, token) => source.WatchAsync(token) };
-        using MainWindowViewModel viewModel = new(service) { SelectedDevice = firstDevice };
-        Task changed = WaitForAsync(viewModel, () => viewModel.BatteryPercentage == 100);
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(service);
+        viewModel.Session.SelectedDevice = firstDevice;
+        Task changed = WaitForAsync(viewModel, () => viewModel.Session.BatteryPercentage == 100);
         source.Publish(new CobraBatteryStatus(100, true));
         await changed;
-        changed = WaitForAsync(viewModel, () => viewModel.BatteryStatus.Contains("disconnected", StringComparison.Ordinal));
+        changed = WaitForAsync(viewModel, () => viewModel.Session.BatteryStatus.Contains("disconnected", StringComparison.Ordinal));
         source.Complete(new IOException("Mouse disconnected"));
         await changed;
-        Assert.That(viewModel.BatteryPercentage, Is.Null);
-        Assert.That(viewModel.IsMouseAwake, Is.Null);
+        Assert.That(viewModel.Session.BatteryPercentage, Is.Null);
+        Assert.That(viewModel.Session.IsMouseAwake, Is.Null);
         Assert.That(viewModel.BatteryDescription, Does.Contain("unavailable"));
-        Assert.That(viewModel.ApplyCommand.CanExecute(null), Is.True);
+        Assert.That(viewModel.LightingPage.ApplyCommand.CanExecute(null), Is.True);
     }
 
     [Test]
@@ -96,7 +99,7 @@ public class BatteryViewModelTests
                 return source.WatchAsync(token);
             }
         };
-        using MainWindowViewModel viewModel = new(service);
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(service);
         await viewModel.RefreshAsync();
         await viewModel.RefreshAsync();
         Assert.That(sources.Count, Is.EqualTo(2));

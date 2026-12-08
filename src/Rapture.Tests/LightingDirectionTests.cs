@@ -62,17 +62,15 @@ public class LightingDirectionTests
                 return Task.CompletedTask;
             }
         };
-        using MainWindowViewModel viewModel = new(service)
-        {
-            SelectedDevice = new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134)
-        };
-        Assert.That(viewModel.SelectedLightingDirection?.Value, Is.EqualTo(1));
-        Assert.That(viewModel.LightingDirections.Select(direction => direction.Name),
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(service);
+        viewModel.Session.SelectedDevice = new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134);
+        Assert.That(viewModel.LightingPage.SelectedLightingDirection?.Value, Is.EqualTo(1));
+        Assert.That(viewModel.LightingPage.LightingDirections.Select(direction => direction.Name),
             Is.EqualTo(new[] { "Right to left", "Left to right" }));
-        foreach (LightingModeOption mode in viewModel.LightingModes)
+        foreach (LightingModeOption mode in viewModel.LightingPage.LightingModes)
         {
-            viewModel.SelectedLightingMode = mode;
-            Assert.That(viewModel.CanAdjustDirection, Is.True);
+            viewModel.LightingPage.SelectedLightingMode = mode;
+            Assert.That(viewModel.LightingPage.CanAdjustDirection, Is.True);
             string[] labels = mode.Mode switch
             {
                 CobraLightingMode.MarqueeMixedColor => ["Start on left", "Start on right"],
@@ -80,32 +78,32 @@ public class LightingDirectionTests
                     ["Active DPI color", "Cycle DPI colors"],
                 _ => ["Right to left", "Left to right"]
             };
-            Assert.That(viewModel.LightingDirections.Select(direction => direction.Name), Is.EqualTo(labels));
-            foreach (LightingDirectionOption direction in viewModel.LightingDirections)
+            Assert.That(viewModel.LightingPage.LightingDirections.Select(direction => direction.Name), Is.EqualTo(labels));
+            foreach (LightingDirectionOption direction in viewModel.LightingPage.LightingDirections)
             {
                 int before = sent.Count;
-                viewModel.SelectedLightingDirection = direction;
+                viewModel.LightingPage.SelectedLightingDirection = direction;
                 Assert.That(sent.Count, Is.EqualTo(before));
-                await viewModel.ApplyCommand.ExecuteAsync(null);
+                await viewModel.LightingPage.ApplyCommand.ExecuteAsync(null);
                 Assert.That(sent[^1].Direction, Is.EqualTo(direction.Value));
                 string expectedStatus = mode.Mode is CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi
                     ? labels[direction.Value] : $"direction {direction.Value}";
-                Assert.That(viewModel.Status, Does.Contain(expectedStatus));
+                Assert.That(viewModel.Session.Status, Does.Contain(expectedStatus));
                 bool reapplyDpiColor = direction.Value == 0 &&
                     mode.Mode is CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi;
-                Assert.That(viewModel.ShowsReapplyDpiColor, Is.EqualTo(reapplyDpiColor));
+                Assert.That(viewModel.LightingPage.ShowsReapplyDpiColor, Is.EqualTo(reapplyDpiColor));
                 if (reapplyDpiColor)
                 {
-                    await viewModel.ApplyCommand.ExecuteAsync(null);
+                    await viewModel.LightingPage.ApplyCommand.ExecuteAsync(null);
                     Assert.That(sent.Count, Is.EqualTo(before + 2));
                     Assert.That(sent[^1], Is.EqualTo(sent[^2]));
                 }
             }
         }
 
-        viewModel.SelectedLightingDirection = null;
-        Assert.That(viewModel.ApplyCommand.CanExecute(null), Is.False);
-        viewModel.SelectedLightingDirection = viewModel.LightingDirections[0];
-        Assert.That(viewModel.ApplyCommand.CanExecute(null), Is.True);
+        viewModel.LightingPage.SelectedLightingDirection = null;
+        Assert.That(viewModel.LightingPage.ApplyCommand.CanExecute(null), Is.False);
+        viewModel.LightingPage.SelectedLightingDirection = viewModel.LightingPage.LightingDirections[0];
+        Assert.That(viewModel.LightingPage.ApplyCommand.CanExecute(null), Is.True);
     }
 }

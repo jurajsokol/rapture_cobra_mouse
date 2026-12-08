@@ -8,13 +8,13 @@ public class ColorInputTests
     [Test]
     public void ValidHexInputUpdatesTheColor()
     {
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService());
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService());
 
-        viewModel.HexInput = "#22D3EE";
+        viewModel.LightingPage.HexInput = "#22D3EE";
 
-        Assert.That(viewModel.IsHexInputInvalid, Is.False);
-        Assert.That(viewModel.HexColor, Is.EqualTo("#22D3EE"));
-        Assert.That(viewModel.SelectedColorPreset?.Name, Is.EqualTo("Cyan"));
+        Assert.That(viewModel.LightingPage.IsHexInputInvalid, Is.False);
+        Assert.That(viewModel.LightingPage.HexColor, Is.EqualTo("#22D3EE"));
+        Assert.That(viewModel.LightingPage.SelectedColorPreset?.Name, Is.EqualTo("Cyan"));
     }
 
     [TestCase("")]
@@ -22,34 +22,34 @@ public class ColorInputTests
     [TestCase("#GGGGGG")]
     public void InvalidHexInputKeepsTheLastValidColor(string input)
     {
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService());
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService());
 
-        viewModel.HexInput = input;
+        viewModel.LightingPage.HexInput = input;
 
-        Assert.That(viewModel.IsHexInputInvalid, Is.True);
-        Assert.That(viewModel.HexColor, Is.EqualTo("#FFB400"));
-        Assert.That(viewModel.HexInput, Is.EqualTo(input));
+        Assert.That(viewModel.LightingPage.IsHexInputInvalid, Is.True);
+        Assert.That(viewModel.LightingPage.HexColor, Is.EqualTo("#FFB400"));
+        Assert.That(viewModel.LightingPage.HexInput, Is.EqualTo(input));
     }
 
     [Test]
     public void ChoosingAPresetUpdatesTheHexInput()
     {
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService());
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService());
 
-        viewModel.SelectedColorPreset = viewModel.ColorPresets.Single(preset => preset.Name == "Violet");
+        viewModel.LightingPage.SelectedColorPreset = viewModel.LightingPage.ColorPresets.Single(preset => preset.Name == "Violet");
 
-        Assert.That(viewModel.HexColor, Is.EqualTo("#8B5CF6"));
-        Assert.That(viewModel.HexInput, Is.EqualTo("#8B5CF6"));
-        Assert.That(viewModel.SelectedColorPreset?.Name, Is.EqualTo("Violet"));
+        Assert.That(viewModel.LightingPage.HexColor, Is.EqualTo("#8B5CF6"));
+        Assert.That(viewModel.LightingPage.HexInput, Is.EqualTo("#8B5CF6"));
+        Assert.That(viewModel.LightingPage.SelectedColorPreset?.Name, Is.EqualTo("Violet"));
     }
 
     [Test]
     public void CustomColorHasNoPreset()
     {
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService());
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService());
 
-        viewModel.ChoosePresetCommand.Execute("#123456");
+        viewModel.LightingPage.ChoosePresetCommand.Execute("#123456");
 
-        Assert.That(viewModel.SelectedColorPreset, Is.Null);
+        Assert.That(viewModel.LightingPage.SelectedColorPreset, Is.Null);
     }
 }

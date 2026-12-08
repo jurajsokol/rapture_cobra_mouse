@@ -12,10 +12,11 @@ public class ApplyAllTests
     public async Task SendsLightingBeforePerformance()
     {
         DeviceCallLog log = new();
-        using MainWindowViewModel viewModel = new(log.CreateService()) { SelectedDevice = supportedDevice };
-        viewModel.ChoosePresetCommand.Execute("#00FF00");
-        viewModel.DpiStages[0].Dpi = 1000;
-        viewModel.SelectedPollingRate = viewModel.PollingRates[3];
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(log.CreateService());
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.LightingPage.ChoosePresetCommand.Execute("#00FF00");
+        viewModel.PerformancePage.DpiStages[0].Dpi = 1000;
+        viewModel.PerformancePage.SelectedPollingRate = viewModel.PerformancePage.PollingRates[3];
 
         await viewModel.ApplyAllCommand.ExecuteAsync(null);
 
@@ -24,16 +25,17 @@ public class ApplyAllTests
         Assert.That(log.Performance[0].Profile, Is.EqualTo(1));
         Assert.That(log.Performance[0].DpiStages, Is.EqualTo(new[] { 1000, 1200, 2000, 3200, 5000, 5000, 5000, 5000 }));
         Assert.That(log.Performance[0].RateHz, Is.EqualTo(1000));
-        Assert.That(viewModel.HasError, Is.False);
-        Assert.That(viewModel.Status, Does.Contain("#00FF00").And.Contain("1000 Hz"));
+        Assert.That(viewModel.Session.HasError, Is.False);
+        Assert.That(viewModel.Session.Status, Does.Contain("#00FF00").And.Contain("1000 Hz"));
     }
 
     [Test]
     public async Task SkipsCleanLighting()
     {
         DeviceCallLog log = new();
-        using MainWindowViewModel viewModel = new(log.CreateService()) { SelectedDevice = supportedDevice };
-        viewModel.SelectedPollingRate = viewModel.PollingRates[1];
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(log.CreateService());
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.PerformancePage.SelectedPollingRate = viewModel.PerformancePage.PollingRates[1];
 
         await viewModel.ApplyAllCommand.ExecuteAsync(null);
 
@@ -46,8 +48,9 @@ public class ApplyAllTests
     public async Task SkipsCleanPerformance()
     {
         DeviceCallLog log = new();
-        using MainWindowViewModel viewModel = new(log.CreateService()) { SelectedDevice = supportedDevice };
-        viewModel.Brightness = 3;
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(log.CreateService());
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.LightingPage.Brightness = 3;
 
         await viewModel.ApplyAllCommand.ExecuteAsync(null);
 
@@ -60,18 +63,19 @@ public class ApplyAllTests
     public async Task LightingFailureStopsBeforePerformance()
     {
         DeviceCallLog log = new() { LightingFailure = new InvalidOperationException("write failed") };
-        using MainWindowViewModel viewModel = new(log.CreateService()) { SelectedDevice = supportedDevice };
-        viewModel.ChoosePresetCommand.Execute("#00FF00");
-        viewModel.DpiStages[0].Dpi = 1000;
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(log.CreateService());
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.LightingPage.ChoosePresetCommand.Execute("#00FF00");
+        viewModel.PerformancePage.DpiStages[0].Dpi = 1000;
 
         await viewModel.ApplyAllCommand.ExecuteAsync(null);
 
         Assert.That(log.Calls, Is.EqualTo(new[] { "lighting" }));
-        Assert.That(viewModel.HasError, Is.True);
-        Assert.That(viewModel.Status, Does.StartWith("Lighting was not applied; performance settings were not sent."));
-        Assert.That(viewModel.Status, Does.Contain("write failed"));
-        Assert.That(viewModel.IsLightingDirty, Is.True);
-        Assert.That(viewModel.HasDpiEdits, Is.True);
+        Assert.That(viewModel.Session.HasError, Is.True);
+        Assert.That(viewModel.Session.Status, Does.StartWith("Lighting was not applied; performance settings were not sent."));
+        Assert.That(viewModel.Session.Status, Does.Contain("write failed"));
+        Assert.That(viewModel.LightingPage.IsLightingDirty, Is.True);
+        Assert.That(viewModel.PerformancePage.HasDpiEdits, Is.True);
         Assert.That(viewModel.PendingChangeCount, Is.EqualTo(2));
         Assert.That(viewModel.ApplyAllCommand.CanExecute(null), Is.True);
     }
@@ -80,18 +84,19 @@ public class ApplyAllTests
     public async Task PerformanceFailureAfterLightingIsReported()
     {
         DeviceCallLog log = new() { PerformanceFailure = new InvalidOperationException("no reply") };
-        using MainWindowViewModel viewModel = new(log.CreateService()) { SelectedDevice = supportedDevice };
-        viewModel.ChoosePresetCommand.Execute("#00FF00");
-        viewModel.DpiStages[4].Dpi = 6000;
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(log.CreateService());
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.LightingPage.ChoosePresetCommand.Execute("#00FF00");
+        viewModel.PerformancePage.DpiStages[4].Dpi = 6000;
 
         await viewModel.ApplyAllCommand.ExecuteAsync(null);
 
         Assert.That(log.Calls, Is.EqualTo(new[] { "lighting", "performance" }));
-        Assert.That(viewModel.HasError, Is.True);
-        Assert.That(viewModel.Status, Does.StartWith("Lighting was sent, but performance settings failed."));
-        Assert.That(viewModel.Status, Does.Contain("no reply"));
-        Assert.That(viewModel.IsLightingDirty, Is.False);
-        Assert.That(viewModel.HasDpiEdits, Is.True);
+        Assert.That(viewModel.Session.HasError, Is.True);
+        Assert.That(viewModel.Session.Status, Does.StartWith("Lighting was sent, but performance settings failed."));
+        Assert.That(viewModel.Session.Status, Does.Contain("no reply"));
+        Assert.That(viewModel.LightingPage.IsLightingDirty, Is.False);
+        Assert.That(viewModel.PerformancePage.HasDpiEdits, Is.True);
         Assert.That(viewModel.ApplyAllLabel, Is.EqualTo("Apply 1 change to Profile 1"));
     }
 
@@ -99,14 +104,15 @@ public class ApplyAllTests
     public async Task PerformanceOnlyFailureIsReported()
     {
         DeviceCallLog log = new() { PerformanceFailure = new InvalidOperationException("no reply") };
-        using MainWindowViewModel viewModel = new(log.CreateService()) { SelectedDevice = supportedDevice };
-        viewModel.SelectedPollingRate = viewModel.PollingRates[0];
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(log.CreateService());
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.PerformancePage.SelectedPollingRate = viewModel.PerformancePage.PollingRates[0];
 
         await viewModel.ApplyAllCommand.ExecuteAsync(null);
 
-        Assert.That(viewModel.HasError, Is.True);
-        Assert.That(viewModel.Status, Does.StartWith("Performance settings were not applied."));
-        Assert.That(viewModel.HasPendingPollingRate, Is.True);
+        Assert.That(viewModel.Session.HasError, Is.True);
+        Assert.That(viewModel.Session.Status, Does.StartWith("Performance settings were not applied."));
+        Assert.That(viewModel.PerformancePage.HasPendingPollingRate, Is.True);
     }
 
     [Test]
@@ -114,8 +120,9 @@ public class ApplyAllTests
     {
         TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         StubCobraDeviceService service = new() { ApplyLighting = (_, _, _) => completion.Task };
-        using MainWindowViewModel viewModel = new(service) { SelectedDevice = supportedDevice };
-        viewModel.ChoosePresetCommand.Execute("#00FF00");
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(service);
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.LightingPage.ChoosePresetCommand.Execute("#00FF00");
         Assert.That(viewModel.ApplyAllCommand.CanExecute(null), Is.True);
 
         Task apply = viewModel.ApplyAllCommand.ExecuteAsync(null);
@@ -135,7 +142,8 @@ public class ApplyAllTests
     public async Task DoesNothingWithoutChanges()
     {
         DeviceCallLog log = new();
-        using MainWindowViewModel viewModel = new(log.CreateService()) { SelectedDevice = supportedDevice };
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(log.CreateService());
+        viewModel.Session.SelectedDevice = supportedDevice;
 
         await viewModel.ApplyAllCommand.ExecuteAsync(null);
 

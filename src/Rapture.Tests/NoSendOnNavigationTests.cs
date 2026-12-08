@@ -15,16 +15,17 @@ public class NoSendOnNavigationTests
     public void SwitchingProfilesSendsNothing()
     {
         DeviceCallLog log = new();
-        using MainWindowViewModel viewModel = new(log.CreateService()) { SelectedDevice = supportedDevice };
-        viewModel.ChoosePresetCommand.Execute("#FF0000");
-        viewModel.DpiStages[0].Dpi = 1000;
-        viewModel.SelectedPollingRate = viewModel.PollingRates[0];
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(log.CreateService());
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.LightingPage.ChoosePresetCommand.Execute("#FF0000");
+        viewModel.PerformancePage.DpiStages[0].Dpi = 1000;
+        viewModel.PerformancePage.SelectedPollingRate = viewModel.PerformancePage.PollingRates[0];
 
-        foreach (MouseProfileOption profile in viewModel.Profiles)
+        foreach (MouseProfileOption profile in viewModel.Session.Profiles)
         {
-            viewModel.SelectedProfile = profile;
+            viewModel.Session.SelectedProfile = profile;
         }
-        viewModel.SelectedProfile = viewModel.Profiles[0];
+        viewModel.Session.SelectedProfile = viewModel.Session.Profiles[0];
 
         Assert.That(log.Calls, Is.Empty);
         Assert.That(viewModel.PendingChangeCount, Is.EqualTo(3));
@@ -34,15 +35,16 @@ public class NoSendOnNavigationTests
     public void SwitchingMiceSendsNothing()
     {
         DeviceCallLog log = new();
-        using MainWindowViewModel viewModel = new(log.CreateService()) { SelectedDevice = supportedDevice };
-        viewModel.DpiStages[0].Dpi = 1000;
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(log.CreateService());
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.PerformancePage.DpiStages[0].Dpi = 1000;
 
-        viewModel.SelectedDevice = otherDevice;
-        viewModel.SelectedDevice = null;
-        viewModel.SelectedDevice = supportedDevice;
+        viewModel.Session.SelectedDevice = otherDevice;
+        viewModel.Session.SelectedDevice = null;
+        viewModel.Session.SelectedDevice = supportedDevice;
 
         Assert.That(log.Calls, Is.Empty);
-        Assert.That(viewModel.DpiStages[0].Dpi, Is.EqualTo(1000));
+        Assert.That(viewModel.PerformancePage.DpiStages[0].Dpi, Is.EqualTo(1000));
     }
 
     [Test]
@@ -50,14 +52,15 @@ public class NoSendOnNavigationTests
     {
         DeviceCallLog log = new();
         RecordingAppSettingsStore store = new(AppSettings.Default);
-        using MainWindowViewModel viewModel = new(log.CreateService(), store) { SelectedDevice = supportedDevice };
-        viewModel.ChoosePresetCommand.Execute("#FF0000");
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(log.CreateService(), store);
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.LightingPage.ChoosePresetCommand.Execute("#FF0000");
 
         viewModel.ToggleThemeCommand.Execute(null);
         viewModel.ToggleThemeCommand.Execute(null);
 
         Assert.That(log.Calls, Is.Empty);
-        Assert.That(viewModel.HexColor, Is.EqualTo("#FF0000"));
+        Assert.That(viewModel.LightingPage.HexColor, Is.EqualTo("#FF0000"));
         Assert.That(viewModel.PendingChangeCount, Is.EqualTo(1));
     }
 }

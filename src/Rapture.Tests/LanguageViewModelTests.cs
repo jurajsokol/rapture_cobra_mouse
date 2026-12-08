@@ -16,10 +16,10 @@ public class LanguageViewModelTests
     [Test]
     public void ViewModelsWithoutALocalizerStartInEnglish()
     {
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService());
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService());
 
-        Assert.That(viewModel.Profiles[0].Name, Is.EqualTo("Profile 1"));
-        Assert.That(viewModel.Status, Is.EqualTo("Refresh devices to find your Cobra Stealth."));
+        Assert.That(viewModel.Session.Profiles[0].Name, Is.EqualTo("Profile 1"));
+        Assert.That(viewModel.Session.Status, Is.EqualTo("Refresh devices to find your Cobra Stealth."));
         Assert.That(viewModel.SelectedLanguage?.Code, Is.Null);
     }
 
@@ -27,7 +27,7 @@ public class LanguageViewModelTests
     public void SavedLanguageIsSelectedWithoutBeingSavedAgain()
     {
         RecordingAppSettingsStore store = new(new AppSettings { Language = "sk" });
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService(), store, new LocalizationService());
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService(), store, new LocalizationService());
 
         Assert.That(viewModel.SelectedLanguage?.Code, Is.EqualTo("sk"));
         Assert.That(store.Saved, Is.Empty);
@@ -37,73 +37,67 @@ public class LanguageViewModelTests
     public void ChoosingALanguageTranslatesTheTextsAndSavesTheChoice()
     {
         RecordingAppSettingsStore store = new(AppSettings.Default);
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService(), store, new LocalizationService())
-        {
-            SelectedDevice = supportedDevice
-        };
-        viewModel.ChoosePresetCommand.Execute("#FF0000");
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService(), store, new LocalizationService());
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.LightingPage.ChoosePresetCommand.Execute("#FF0000");
 
         viewModel.SelectedLanguage = GetLanguage(viewModel, "cs");
 
         Assert.That(store.Saved, Is.EqualTo(new[] { new AppSettings { Language = "cs" } }));
-        Assert.That(viewModel.Profiles[0].Name, Is.EqualTo("Profil 1"));
-        Assert.That(viewModel.LightingModes.Select(mode => mode.Name), Does.Contain("Statické"));
-        Assert.That(viewModel.LightingDirections[1].Name, Is.EqualTo("Zleva doprava"));
-        Assert.That(viewModel.ColorPresets.Single(preset => preset.Hex == "#22D3EE").Name, Is.EqualTo("Azurová"));
+        Assert.That(viewModel.Session.Profiles[0].Name, Is.EqualTo("Profil 1"));
+        Assert.That(viewModel.LightingPage.LightingModes.Select(mode => mode.Name), Does.Contain("Statické"));
+        Assert.That(viewModel.LightingPage.LightingDirections[1].Name, Is.EqualTo("Zleva doprava"));
+        Assert.That(viewModel.LightingPage.ColorPresets.Single(preset => preset.Hex == "#22D3EE").Name, Is.EqualTo("Azurová"));
         Assert.That(viewModel.ThemeToggleLabel, Is.EqualTo("Přepnout na světlý motiv"));
         Assert.That(viewModel.ApplyAllLabel, Is.EqualTo("Použít 1 změnu na profil 1"));
         Assert.That(viewModel.DeviceDescription, Is.EqualTo("Ovládání osvětlení je dostupné"));
-        Assert.That(viewModel.DpiStages[0].ShortName, Is.EqualTo("Stupeň 1"));
-        Assert.That(viewModel.Status, Is.EqualTo("Obnovením zařízení vyhledejte svou myš Cobra Stealth."));
+        Assert.That(viewModel.PerformancePage.DpiStages[0].ShortName, Is.EqualTo("Stupeň 1"));
+        Assert.That(viewModel.Session.Status, Is.EqualTo("Obnovením zařízení vyhledejte svou myš Cobra Stealth."));
         Assert.That(viewModel.BatteryDescription, Is.EqualTo("Čekám na hlášení baterie…"));
     }
 
     [Test]
     public void ChoosingALanguageKeepsTheCurrentSelections()
     {
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService(), new InMemoryAppSettingsStore(),
-            new LocalizationService())
-        {
-            SelectedDevice = supportedDevice
-        };
-        viewModel.SelectedProfile = viewModel.Profiles[2];
-        viewModel.SelectedLightingMode = viewModel.LightingModes.Single(mode => mode.Mode == CobraLightingMode.Wave);
-        viewModel.SelectedLightingDirection = viewModel.LightingDirections[0];
-        viewModel.ChoosePresetCommand.Execute("#00FF00");
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService(), new InMemoryAppSettingsStore(),
+            new LocalizationService());
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.Session.SelectedProfile = viewModel.Session.Profiles[2];
+        viewModel.LightingPage.SelectedLightingMode = viewModel.LightingPage.LightingModes.Single(mode => mode.Mode == CobraLightingMode.Wave);
+        viewModel.LightingPage.SelectedLightingDirection = viewModel.LightingPage.LightingDirections[0];
+        viewModel.LightingPage.ChoosePresetCommand.Execute("#00FF00");
 
         viewModel.SelectedLanguage = GetLanguage(viewModel, "sk");
 
-        Assert.That(viewModel.SelectedProfile?.Number, Is.EqualTo(3));
-        Assert.That(viewModel.SelectedProfile?.Name, Is.EqualTo("Profil 3"));
-        Assert.That(viewModel.SelectedLightingMode?.Mode, Is.EqualTo(CobraLightingMode.Wave));
-        Assert.That(viewModel.SelectedLightingMode?.Name, Is.EqualTo("Vlna"));
-        Assert.That(viewModel.SelectedLightingDirection?.Value, Is.EqualTo(0));
-        Assert.That(viewModel.HexColor, Is.EqualTo("#00FF00"));
+        Assert.That(viewModel.Session.SelectedProfile?.Number, Is.EqualTo(3));
+        Assert.That(viewModel.Session.SelectedProfile?.Name, Is.EqualTo("Profil 3"));
+        Assert.That(viewModel.LightingPage.SelectedLightingMode?.Mode, Is.EqualTo(CobraLightingMode.Wave));
+        Assert.That(viewModel.LightingPage.SelectedLightingMode?.Name, Is.EqualTo("Vlna"));
+        Assert.That(viewModel.LightingPage.SelectedLightingDirection?.Value, Is.EqualTo(0));
+        Assert.That(viewModel.LightingPage.HexColor, Is.EqualTo("#00FF00"));
     }
 
     [Test]
     public async Task TheLastStatusIsTranslatedWhenTheLanguageChanges()
     {
         StubCobraDeviceService service = new();
-        using MainWindowViewModel viewModel = new(service, new InMemoryAppSettingsStore(), new LocalizationService())
-        {
-            SelectedDevice = supportedDevice
-        };
-        viewModel.SelectedLightingMode = viewModel.LightingModes.Single(mode => mode.Mode == CobraLightingMode.Static);
-        await viewModel.ApplyCommand.ExecuteAsync(null);
-        Assert.That(viewModel.Status, Does.StartWith("Sent Static, "));
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(service, new InMemoryAppSettingsStore(), new LocalizationService());
+        viewModel.Session.SelectedDevice = supportedDevice;
+        viewModel.LightingPage.SelectedLightingMode = viewModel.LightingPage.LightingModes.Single(mode => mode.Mode == CobraLightingMode.Static);
+        await viewModel.LightingPage.ApplyCommand.ExecuteAsync(null);
+        Assert.That(viewModel.Session.Status, Does.StartWith("Sent Static, "));
 
         viewModel.SelectedLanguage = GetLanguage(viewModel, "cs");
 
-        Assert.That(viewModel.Status, Does.StartWith("Do profilu 1 bylo odesláno: Statické, "));
-        Assert.That(viewModel.Status, Does.Contain("jas"));
+        Assert.That(viewModel.Session.Status, Does.StartWith("Do profilu 1 bylo odesláno: Statické, "));
+        Assert.That(viewModel.Session.Status, Does.Contain("jas"));
     }
 
     [Test]
     public void ChoosingSystemDefaultSavesNoLanguage()
     {
         RecordingAppSettingsStore store = new(new AppSettings { Language = "cs" });
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService(), store, new LocalizationService());
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService(), store, new LocalizationService());
 
         viewModel.SelectedLanguage = GetLanguage(viewModel, null);
 

@@ -60,7 +60,7 @@ public class AppSettingsStoreTests
     public void ViewModelLoadsAndSavesTheTheme()
     {
         RecordingAppSettingsStore store = new(new AppSettings { Theme = AppTheme.Light });
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService(), store);
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService(), store);
 
         Assert.That(store.LoadCount, Is.EqualTo(1));
         Assert.That(viewModel.IsDarkTheme, Is.False);
@@ -77,13 +77,13 @@ public class AppSettingsStoreTests
     public void ThemePersistsThroughTheJsonStore()
     {
         string path = Path.Combine(directory, "settings.json");
-        using (MainWindowViewModel first = new(new StubCobraDeviceService(), new JsonAppSettingsStore(path)))
+        using (MainWindowViewModel first = MainWindowViewModelFactory.Create(new StubCobraDeviceService(), new JsonAppSettingsStore(path)))
         {
             Assert.That(first.IsDarkTheme, Is.True);
             first.ToggleThemeCommand.Execute(null);
         }
 
-        using MainWindowViewModel second = new(new StubCobraDeviceService(), new JsonAppSettingsStore(path));
+        using MainWindowViewModel second = MainWindowViewModelFactory.Create(new StubCobraDeviceService(), new JsonAppSettingsStore(path));
 
         Assert.That(second.IsDarkTheme, Is.False);
     }

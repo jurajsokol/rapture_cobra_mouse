@@ -8,20 +8,20 @@ public class PollingRateOptionTests
     [Test]
     public void OffersEverySupportedRateWithItsReportInterval()
     {
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService());
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService());
 
-        Assert.That(viewModel.PollingRates.Select(rate => rate.RateHz), Is.EqualTo(new[] { 125, 250, 500, 1000 }));
-        Assert.That(viewModel.PollingRates.Select(rate => rate.IntervalMilliseconds), Is.EqualTo(new[] { 8, 4, 2, 1 }));
-        Assert.That(viewModel.PollingRates.Select(rate => rate.Name),
+        Assert.That(viewModel.PerformancePage.PollingRates.Select(rate => rate.RateHz), Is.EqualTo(new[] { 125, 250, 500, 1000 }));
+        Assert.That(viewModel.PerformancePage.PollingRates.Select(rate => rate.IntervalMilliseconds), Is.EqualTo(new[] { 8, 4, 2, 1 }));
+        Assert.That(viewModel.PerformancePage.PollingRates.Select(rate => rate.Name),
             Is.EqualTo(new[] { "125 Hz", "250 Hz", "500 Hz", "1000 Hz" }));
     }
 
     [Test]
     public void DescriptionsStateTheReportInterval()
     {
-        using MainWindowViewModel viewModel = new(new StubCobraDeviceService());
+        using MainWindowViewModel viewModel = MainWindowViewModelFactory.Create(new StubCobraDeviceService());
 
-        Assert.That(viewModel.PollingRates.Select(rate => rate.Description), Is.EqualTo(new[]
+        Assert.That(viewModel.PerformancePage.PollingRates.Select(rate => rate.Description), Is.EqualTo(new[]
         {
             "Reports every 8 ms · fewest updates",
             "Reports every 4 ms",
