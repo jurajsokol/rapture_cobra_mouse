@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using Rapture.Core;
 using Rapture.Desktop.Localization;
 using Rapture.Desktop.Services;
+using Rapture.Ui.Services;
 
 namespace Rapture.Desktop.ViewModels;
 

@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Mouse-only light theme tokens. The shared ones are in avares://Rapture.Ui/Themes/Colors.Light.axaml. -->
+    <Color x:Key="Color.Dpi.Selected">#EEF7E4</Color>
+    <!-- Mockup glow: the lighting color at about 25% alpha (hex 40) in the light theme. -->
+    <x:Double x:Key="Opacity.Preview.Glow">0.25</x:Double>
+</ResourceDictionary>

@@ -57,6 +57,12 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <!-- Secondary information beside a heading, for example the lighting summary of a preview card. -->
+    <Style Selector="TextBlock.meta">
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Value}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style Selector="TextBlock.error">
         <Setter Property="Foreground" Value="{DynamicResource Brush.Error}" />
     </Style>

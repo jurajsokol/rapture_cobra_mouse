@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Rapture.Ui.Controls"
+             x:Class="Rapture.Ui.Controls.AppTitleBar">
+    <!--
+        App title bar: logo and brand text, an app-specific start slot beside the brand, an end slot and,
+        when the hosting window draws its own caption, the minimize / maximize / close buttons.
+        Look and wide layout: Styles/TitleBar.axaml and Styles/CaptionButtons.axaml. The slot contents keep the
+        DataContext of the window. The grid is the size container "TitleBar", so a window can restyle
+        ContentControl#TitleBarEnd from a ContainerQuery named "TitleBar".
+    -->
+    <Border Name="TitleBarBorder" Classes="topBar"
+            Classes.customCaption="{Binding $parent[controls:AppTitleBar].IsCustomCaption}"
+            Classes.inactive="{Binding !$parent[controls:AppTitleBar].IsWindowActive}"
+            WindowDecorationProperties.ElementRole="TitleBar">
+        <Grid Name="TitleBarGrid" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto"
+              RowSpacing="{DynamicResource Space.Inline}"
+              Container.Name="TitleBar" Container.Sizing="Width">
+            <WrapPanel Name="TitleBarBrand" ItemSpacing="{DynamicResource Space.Toolbar}" LineSpacing="{DynamicResource Space.Inline}"
+                       VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}" VerticalAlignment="Center">
+                    <Path Classes="logo" Data="{Binding $parent[controls:AppTitleBar].LogoData}"
+                          IsVisible="{Binding $parent[controls:AppTitleBar].LogoData, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Classes="brand" Text="{Binding $parent[controls:AppTitleBar].BrandText}" VerticalAlignment="Center" />
+                </StackPanel>
+                <ContentControl Name="TitleBarStart" VerticalAlignment="Center"
+                                Content="{Binding $parent[controls:AppTitleBar].StartContent}"
+                                IsVisible="{Binding $parent[controls:AppTitleBar].StartContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </WrapPanel>
+
+            <ContentControl Name="TitleBarEnd" VerticalAlignment="Center"
+                            Content="{Binding $parent[controls:AppTitleBar].EndContent}" />
+
+            <StackPanel Name="TitleBarCaptions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,0,0,0"
+                        IsVisible="{Binding $parent[controls:AppTitleBar].IsCustomCaption}">
+                <Button Classes="caption" Theme="{StaticResource CaptionButton}"
+                        Content="{StaticResource Geometry.Caption.Minimize}"
+                        ToolTip.Tip="Minimize" AutomationProperties.Name="Minimize"
+                        Click="OnCaptionMinimize" />
+                <Button Classes="caption maximize" Theme="{StaticResource CaptionButton}"
+                        WindowDecorationProperties.ElementRole="MaximizeButton"
+                        Click="OnCaptionMaximize" />
+                <Button Classes="caption close" Theme="{StaticResource CaptionButton}"
+                        Content="{StaticResource Geometry.Caption.Close}"
+                        ToolTip.Tip="Close" AutomationProperties.Name="Close"
+                        Click="OnCaptionClose" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

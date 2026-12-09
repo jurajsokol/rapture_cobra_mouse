@@ -13,7 +13,7 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
     </Style>
-    <!-- Active pill: shows the hovered or focused mouse button. -->
+    <!-- Active pill, for example the hovered or focused mouse button or the selected key. -->
     <Style Selector="Border.pill.on">
         <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />

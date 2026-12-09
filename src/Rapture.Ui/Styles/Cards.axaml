@@ -8,14 +8,6 @@
         <Setter Property="Padding" Value="{DynamicResource Space.Card}" />
     </Style>
 
-    <!-- Top bar -->
-    <Style Selector="Border.topBar">
-        <Setter Property="Background" Value="{DynamicResource Brush.Background}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
-        <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Divider}" />
-        <Setter Property="Padding" Value="{DynamicResource Space.Bar}" />
-    </Style>
-
     <!-- Notice shown instead of a control group that the device or mode does not support. -->
     <Style Selector="Border.notice">
         <Setter Property="Background" Value="{DynamicResource Brush.Background}" />

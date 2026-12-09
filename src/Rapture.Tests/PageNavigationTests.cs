@@ -3,6 +3,7 @@ using Rapture.Core;
 using Rapture.Desktop.Localization;
 using Rapture.Desktop.Services;
 using Rapture.Desktop.ViewModels;
+using Rapture.Ui.Services;
 
 namespace Rapture.Tests;
 

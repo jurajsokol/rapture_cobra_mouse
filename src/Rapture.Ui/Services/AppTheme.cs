@@ -1,4 +1,4 @@
-namespace Rapture.Desktop.Services;
+namespace Rapture.Ui.Services;
 
 public enum AppTheme
 {

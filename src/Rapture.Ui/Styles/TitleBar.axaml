@@ -1,0 +1,44 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Look and wide layout of AppTitleBar (Controls/AppTitleBar.axaml). These styles live at application
+        level so that a window's own styles (for example a ContainerQuery named "TitleBar" that moves
+        ContentControl#TitleBarEnd to a second row) take precedence over them.
+    -->
+    <Style Selector="Border.topBar">
+        <Setter Property="Background" Value="{DynamicResource Brush.Background}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Divider}" />
+        <Setter Property="Padding" Value="{DynamicResource Space.Bar}" />
+    </Style>
+    <!-- The window draws its own caption (Windows): header colors, and room for the caption buttons on the right. -->
+    <Style Selector="Border.topBar.customCaption">
+        <Setter Property="Background" Value="{DynamicResource Brush.Header.Background}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Header.Line}" />
+        <Setter Property="Padding" Value="24,0,0,12" />
+    </Style>
+    <Style Selector="Border.topBar.customCaption WrapPanel#TitleBarBrand">
+        <Setter Property="Margin" Value="0,12,0,0" />
+    </Style>
+    <Style Selector="Border.topBar.customCaption ContentControl#TitleBarEnd">
+        <Setter Property="Margin" Value="16,12,0,0" />
+    </Style>
+    <!-- Interactive controls in the bar keep their input instead of dragging the window. -->
+    <Style Selector="Border.topBar ComboBox, Border.topBar Button, Border.topBar HyperlinkButton">
+        <Setter Property="WindowDecorationProperties.ElementRole" Value="User" />
+    </Style>
+    <!-- Wide placement of the end slot. Set by a style (not locally) so a window's queries can override it. -->
+    <Style Selector="ContentControl#TitleBarEnd">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+
+    <!-- Brand logo. -->
+    <Style Selector="Path.logo">
+        <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Logo}" />
+        <Setter Property="Width" Value="{DynamicResource Size.Logo}" />
+        <Setter Property="Height" Value="{DynamicResource Size.Logo}" />
+    </Style>
+</Styles>

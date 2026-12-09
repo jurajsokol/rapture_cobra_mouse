@@ -1,11 +1,10 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Styling;
 using Rapture.Desktop.ViewModels;
 using Rapture.Desktop.Views;
-using System;
+using Rapture.Ui.Controls;
+using Rapture.Ui.Services;
 using System.ComponentModel;
 
 namespace Rapture.Desktop
@@ -13,18 +12,17 @@ namespace Rapture.Desktop
     public partial class MainWindow : Window
     {
         private readonly MainWindowViewModel viewModel;
+        private readonly IThemeService themeService;
         private bool canClose;
 
-        public MainWindow(MainWindowViewModel viewModel, LightingPageView lightingPageView,
+        public MainWindow(MainWindowViewModel viewModel, IThemeService themeService, LightingPageView lightingPageView,
             PerformancePageView performancePageView, ProfilesPageView profilesPageView)
         {
             InitializeComponent();
-            if (OperatingSystem.IsWindows())
-            {
-                WindowDecorations = WindowDecorations.BorderOnly;
-                ExtendClientAreaToDecorationsHint = true;
-            }
+            // On Windows the shared title bar (AppTitleBar) draws the caption and its buttons.
+            WindowChrome.UseCustomTitleBar(this);
             this.viewModel = viewModel;
+            this.themeService = themeService;
             DataContext = viewModel;
             // Each page view brings its own view model; the window only decides which page is visible.
             LightingPageHost.Content = lightingPageView;
@@ -41,21 +39,6 @@ namespace Rapture.Desktop
                 viewModel.PropertyChanged -= OnViewModelPropertyChanged;
                 viewModel.Dispose();
             };
-        }
-
-        private void OnCaptionMinimize(object? sender, RoutedEventArgs e)
-        {
-            WindowState = WindowState.Minimized;
-        }
-
-        private void OnCaptionMaximize(object? sender, RoutedEventArgs e)
-        {
-            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-        }
-
-        private void OnCaptionClose(object? sender, RoutedEventArgs e)
-        {
-            Close();
         }
 
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -87,10 +70,7 @@ namespace Rapture.Desktop
         // Switches the app's theme variant. This only changes the UI and never sends anything to the mouse.
         private void ApplyTheme()
         {
-            if (Application.Current is { } application)
-            {
-                application.RequestedThemeVariant = viewModel.IsDarkTheme ? ThemeVariant.Dark : ThemeVariant.Light;
-            }
+            themeService.ApplyTheme(viewModel.IsDarkTheme ? AppTheme.Dark : AppTheme.Light);
         }
 
         // Escape cancels the unsaved-changes prompt.

@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Rapture.Desktop.Services;
 using Rapture.Desktop.ViewModels;
+using Rapture.Ui.Services;
 
 namespace Rapture.Tests;
 

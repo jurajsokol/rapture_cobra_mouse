@@ -1,12 +1,26 @@
 using Avalonia.Controls;
+using Nightblade.ViewModels;
+using Nightblade.Views;
+using Rapture.Ui.Controls;
 
 namespace Nightblade
 {
     public partial class MainWindow : Window
     {
-        public MainWindow()
+        private readonly MainWindowViewModel viewModel;
+
+        public MainWindow(MainWindowViewModel viewModel, LightingPageView lightingPageView,
+            KeyMappingPageView keyMappingPageView)
         {
             InitializeComponent();
+            // On Windows the shared title bar (AppTitleBar) draws the caption and its buttons.
+            WindowChrome.UseCustomTitleBar(this);
+            this.viewModel = viewModel;
+            DataContext = viewModel;
+            // Each page view brings its own view model; the window only decides which page is visible.
+            LightingPageHost.Content = lightingPageView;
+            KeyMappingPageHost.Content = keyMappingPageView;
+            Closed += (_, _) => this.viewModel.Dispose();
         }
     }
 }

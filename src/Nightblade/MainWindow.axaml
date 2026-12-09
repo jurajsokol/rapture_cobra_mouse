@@ -1,111 +1,128 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="using:Nightblade.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:local="using:Nightblade"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1064" d:DesignHeight="760"
+        xmlns:vm="using:Nightblade.ViewModels"
+        xmlns:ui="using:Rapture.Ui.Controls"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="860"
         x:Class="Nightblade.MainWindow"
-        x:DataType="local:MainWindowViewModel"
-        Title="Nightblade" Width="1064" Height="760" MinWidth="380" MinHeight="460">
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="24" Spacing="16">
-            <TextBlock Text="CZC Nightblade GK600" FontSize="26" FontWeight="SemiBold" />
+        x:DataType="vm:MainWindowViewModel"
+        Width="1280" Height="860" MinWidth="760" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Title="Nightblade">
 
-            <controls:KeyboardPreview PaintKeyCommand="{Binding PaintKeyCommand}"
-                                      IsPaintingEnabled="{Binding SelectedEffect.IsCustom}"
-                                      KeyColors="{Binding KeyColors}"
-                                      PreviewColor="{Binding SelectedEffect.PreviewColor}"
-                                      Brightness="{Binding SelectedEffect.Brightness}"
-                                      IsSpectrum="{Binding SelectedEffect.IsSpectrum}"
-                                      Speed="{Binding SelectedEffect.Speed}"
-                                      IsEnabled="{Binding !IsBusy}" />
+    <Window.Styles>
+        <!-- Responsive layout. Wide placement is set here (not locally) so the queries can override it. -->
+        <!-- Wide: sidebar column on the left, the selected page beside it. -->
+        <Style Selector="Border#Sidebar">
+            <Setter Property="Grid.RowSpan" Value="2" />
+        </Style>
+        <Style Selector="Grid#PageHost">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.RowSpan" Value="2" />
+        </Style>
+        <Style Selector="ListBox.nav">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="{DynamicResource Space.Nav}" />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
 
-            <Border Padding="16" CornerRadius="8" BorderThickness="1"
-                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-                <StackPanel Spacing="12">
-                    <StackPanel Spacing="12" IsEnabled="{Binding !IsBusy}">
-                        <TextBlock Text="Keyboard lighting" FontSize="20" FontWeight="SemiBold" />
-                        <WrapPanel ItemSpacing="20" LineSpacing="12">
-                            <StackPanel Spacing="4" Width="156">
-                                <TextBlock Text="Effect" />
-                                <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="Lighting effect"
-                                          ItemsSource="{Binding Effects}" SelectedItem="{Binding SelectedEffect, Mode=TwoWay}">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="local:LightingEffectEditor">
-                                            <TextBlock Text="{Binding Name}" />
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                            </StackPanel>
-                            <StackPanel Spacing="4" Width="144" IsVisible="{Binding SelectedEffect.SupportsBrightness}">
-                                <TextBlock Text="Brightness" />
-                                <Slider AutomationProperties.Name="Lighting brightness" Minimum="1" Maximum="16"
-                                        TickFrequency="1" IsSnapToTickEnabled="True"
-                                        Value="{Binding SelectedEffect.Brightness, Mode=TwoWay}" />
-                            </StackPanel>
-                            <StackPanel Spacing="4" Width="144" IsVisible="{Binding SelectedEffect.SupportsSpeed}">
-                                <TextBlock Text="Speed" />
-                                <Slider AutomationProperties.Name="Lighting speed" Minimum="1" Maximum="16"
-                                        TickFrequency="1" IsSnapToTickEnabled="True"
-                                        Value="{Binding SelectedEffect.Speed, Mode=TwoWay}" />
-                            </StackPanel>
-                            <StackPanel Spacing="4" Width="98" IsVisible="{Binding SelectedEffect.SupportsDirection}">
-                                <TextBlock Text="Direction" />
-                                <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="Lighting direction"
-                                          ItemsSource="{Binding SelectedEffect.Directions}"
-                                          SelectedItem="{Binding SelectedEffect.Direction, Mode=TwoWay}" />
-                            </StackPanel>
-                            <StackPanel Spacing="4" IsVisible="{Binding SelectedEffect.SupportsColor}">
-                                <TextBlock Text="Color" />
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <ColorPicker AutomationProperties.Name="Effect color" IsAlphaEnabled="False"
-                                                 Color="{Binding SelectedEffect.Color, Mode=TwoWay}"
-                                                 IsEnabled="{Binding SelectedEffect.CanChooseColor}" />
-                                    <CheckBox Content="Multicolor" IsChecked="{Binding SelectedEffect.Multicolor, Mode=TwoWay}" />
-                                </StackPanel>
-                            </StackPanel>
-                        </WrapPanel>
-                        <StackPanel Spacing="8" IsVisible="{Binding SelectedEffect.IsCustom}">
-                            <TextBlock Text="Pick a color and select keys on the preview to paint them." TextWrapping="Wrap" />
-                            <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                <ColorPicker AutomationProperties.Name="Per-key paint color" IsAlphaEnabled="False"
-                                             Color="{Binding PaintColor, Mode=TwoWay}" />
-                                <Button Content="Fill all keys" Command="{Binding FillKeysCommand}" />
-                                <Button Content="Clear keys" Command="{Binding ClearKeysCommand}" />
-                            </WrapPanel>
-                        </StackPanel>
-                    </StackPanel>
-                    <WrapPanel ItemSpacing="8" LineSpacing="8">
-                        <Button Classes="accent" Content="Apply lighting" Command="{Binding ApplyLightingCommand}" />
-                        <Button Content="Sync lighting" Command="{Binding SynchronizeLightingCommand}"
-                                ToolTip.Tip="Send the GK600 lighting sync commands for the current device settings." />
-                        <Button Content="Read device info" Command="{Binding ReadDeviceInfoCommand}" />
-                    </WrapPanel>
-                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <!-- Narrow windows (900 px): the sidebar becomes a row of page tabs above the page. -->
+        <ContainerQuery Name="Shell" Query="max-width:900">
+            <Style Selector="Border#Sidebar">
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="Grid.RowSpan" Value="1" />
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="Padding" Value="{DynamicResource Space.Sidebar.Compact}" />
+            </Style>
+            <Style Selector="Grid#PageHost">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.RowSpan" Value="1" />
+            </Style>
+            <Style Selector="ListBox.nav">
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" ColumnSpacing="{DynamicResource Space.Nav}" />
+                    </ItemsPanelTemplate>
+                </Setter>
+            </Style>
+            <Style Selector="TextBlock.navSummary">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+        <!-- Every list here and in the hosted pages is short and unscrolled; selecting an item must not scroll the page. -->
+        <Style Selector="ListBox">
+            <Setter Property="AutoScrollToSelectedItem" Value="False" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <!-- ============================================================ Top bar -->
+        <!-- Shared title bar (Rapture.Ui): logo, brand and caption buttons; device status beside the brand, theme toggle at the end. -->
+        <ui:AppTitleBar DockPanel.Dock="Top" BrandText="Nightblade" LogoData="{StaticResource Icon.Logo}">
+            <ui:AppTitleBar.StartContent>
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}" VerticalAlignment="Center"
+                            WindowDecorationProperties.ElementRole="User"
+                            ToolTip.Tip="{Binding ConnectionText}">
+                    <Border Classes="connectionDot" Classes.connected="{Binding IsDeviceVerified}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{Binding ConnectionText}" />
+                    <TextBlock Classes="muted" Text="GK600" VerticalAlignment="Center" />
                 </StackPanel>
-            </Border>
+            </ui:AppTitleBar.StartContent>
+            <ui:AppTitleBar.EndContent>
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}" VerticalAlignment="Center">
+                    <Button Theme="{StaticResource IconButton}" Command="{Binding ToggleThemeCommand}"
+                            ToolTip.Tip="{Binding ThemeToggleLabel}"
+                            AutomationProperties.Name="{Binding ThemeToggleLabel}">
+                        <Panel>
+                            <Path Classes="icon" Data="{StaticResource Icon.Sun}" IsVisible="{Binding IsDarkTheme}" />
+                            <Path Classes="icon" Data="{StaticResource Icon.Moon}" IsVisible="{Binding !IsDarkTheme}" />
+                        </Panel>
+                    </Button>
+                </StackPanel>
+            </ui:AppTitleBar.EndContent>
+        </ui:AppTitleBar>
 
-            <Border IsVisible="{Binding HasDeviceInfo}" Padding="16" CornerRadius="8"
-                    BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
-                    <TextBlock Text="USB ID" />
-                    <TextBlock Grid.Column="1" FontWeight="SemiBold">
-                        <TextBlock.Text>
-                            <MultiBinding StringFormat="{}{0:X4}:{1:X4}">
-                                <Binding Path="DeviceInfo.VendorId" />
-                                <Binding Path="DeviceInfo.ProductId" />
-                            </MultiBinding>
-                        </TextBlock.Text>
-                    </TextBlock>
-                    <TextBlock Grid.Row="1" Text="Device revision" />
-                    <TextBlock Grid.Row="1" Grid.Column="1" FontWeight="SemiBold"
-                               Text="{Binding DeviceInfo.Revision, StringFormat='{}{0:X4}'}" />
-                    <TextBlock Grid.Row="2" Text="Verified checksum" />
-                    <TextBlock Grid.Row="2" Grid.Column="1" FontWeight="SemiBold"
-                               Text="{Binding DeviceInfo.Checksum, StringFormat='{}0x{0:X8}'}" />
+        <!-- ============================================================ Body: sidebar + selected page -->
+        <Panel Container.Name="Shell" Container.Sizing="Width">
+            <Grid MaxWidth="{DynamicResource Size.Shell.Max}" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
+                <!-- ======================================== Sidebar -->
+                <Border Name="Sidebar" Classes="sidebar">
+                    <ListBox Classes="nav" Theme="{StaticResource NavList}"
+                             SelectedIndex="{Binding SelectedPageIndex, Mode=TwoWay}"
+                             AutomationProperties.Name="Sections">
+                        <ListBoxItem AutomationProperties.Name="Lighting"
+                                     AutomationProperties.HelpText="{Binding LightingPage.SelectedEffect.Name}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
+                                <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.Lighting}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Classes="navTitle" Text="Lighting" />
+                                    <TextBlock Classes="navSummary" Text="{Binding LightingPage.SelectedEffect.Name}" />
+                                </StackPanel>
+                            </Grid>
+                        </ListBoxItem>
+                        <ListBoxItem AutomationProperties.Name="Key mapping"
+                                     AutomationProperties.HelpText="Not available yet">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
+                                <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.KeyMapping}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Classes="navTitle" Text="Key mapping" />
+                                    <TextBlock Classes="navSummary" Text="Not available yet" />
+                                </StackPanel>
+                            </Grid>
+                        </ListBoxItem>
+                    </ListBox>
+                </Border>
+
+                <!-- The pages are separate views (Views folder) created by dependency injection; MainWindow.axaml.cs
+                     puts them in these hosts. Only the selected page is visible. -->
+                <Grid Name="PageHost">
+                    <ContentControl Name="LightingPageHost" IsVisible="{Binding IsLightingPage}" />
+                    <ContentControl Name="KeyMappingPageHost" IsVisible="{Binding IsKeyMappingPage}" />
                 </Grid>
-            </Border>
-        </StackPanel>
-    </ScrollViewer>
+            </Grid>
+        </Panel>
+    </DockPanel>
 </Window>

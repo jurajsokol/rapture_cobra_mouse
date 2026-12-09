@@ -1,0 +1,194 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Nightblade.ViewModels"
+             xmlns:controls="using:Nightblade.Controls"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="900"
+             x:Class="Nightblade.Views.LightingPageView"
+             x:DataType="vm:LightingPageViewModel">
+    <UserControl.Styles>
+        <!-- Wide: the device card sits beside the lighting card. Set here (not locally) so the query can override it. -->
+        <Style Selector="Border#DeviceCard">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <!-- When the two cards no longer fit side by side they stack. -->
+        <ContainerQuery Name="Page" Query="max-width:880">
+            <Style Selector="Grid#LightingCards">
+                <Setter Property="RowSpacing" Value="{DynamicResource Space.Gap}" />
+            </Style>
+            <Style Selector="Border#DeviceCard">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Border#LightingCard">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <!-- The page container: the cards stack when the page gets narrow (see the "Page" container query). -->
+    <Panel Margin="{DynamicResource Space.Page}" Container.Name="Page" Container.Sizing="Width">
+        <ScrollViewer Name="LightingPageScroller" Background="Transparent"
+                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <Grid RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,24">
+                <StackPanel Spacing="{DynamicResource Space.PageHead}">
+                    <TextBlock Classes="pageTitle" Text="Lighting" />
+                    <TextBlock Classes="pageSubtitle" Text="Choose a lighting effect for the keyboard, paint single keys and apply it over USB." />
+                </StackPanel>
+
+                <!-- ==================== Live preview -->
+                <Border Name="PreviewCard" Grid.Row="1" Classes="card" Margin="0,16,0,0">
+                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{DynamicResource Space.Toolbar}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">
+                            <StackPanel Spacing="{DynamicResource Space.Tight}">
+                                <TextBlock Classes="eyebrow" Text="LIVE PREVIEW" />
+                                <TextBlock Classes="h1" Text="CZC Nightblade GK600" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Classes="meta" Text="{Binding SelectedEffect.Name}"
+                                       VerticalAlignment="Top" TextAlignment="Right" TextWrapping="Wrap" />
+                        </Grid>
+                        <controls:KeyboardPreview Grid.Row="1"
+                                                  PaintKeyCommand="{Binding PaintKeyCommand}"
+                                                  IsPaintingEnabled="{Binding SelectedEffect.IsCustom}"
+                                                  KeyColors="{Binding KeyColors}"
+                                                  PreviewColor="{Binding SelectedEffect.PreviewColor}"
+                                                  Brightness="{Binding SelectedEffect.Brightness}"
+                                                  IsSpectrum="{Binding SelectedEffect.IsSpectrum}"
+                                                  Speed="{Binding SelectedEffect.Speed}"
+                                                  IsEnabled="{Binding !IsBusy}" />
+                    </Grid>
+                </Border>
+
+                <Grid Name="LightingCards" Grid.Row="2" ColumnDefinitions="1.25*,*" RowDefinitions="Auto,Auto"
+                      Margin="0,20,0,0" ColumnSpacing="{DynamicResource Space.Gap}">
+
+                    <!-- ==================== Lighting -->
+                    <Border Name="LightingCard" Classes="card" VerticalAlignment="Top">
+                        <StackPanel Spacing="{DynamicResource Space.Section}">
+                            <TextBlock Classes="h2" Text="Keyboard lighting" />
+
+                            <StackPanel Spacing="{DynamicResource Space.Section}" IsEnabled="{Binding !IsBusy}">
+                                <StackPanel Spacing="{DynamicResource Space.Field}">
+                                    <TextBlock Classes="label" Text="Effect" />
+                                    <ComboBox Classes="toolbar" HorizontalAlignment="Stretch"
+                                              AutomationProperties.Name="Lighting effect"
+                                              ItemsSource="{Binding Effects}" SelectedItem="{Binding SelectedEffect, Mode=TwoWay}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:LightingEffectEditor">
+                                                <TextBlock Text="{Binding Name}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Spacing="{DynamicResource Space.Field}" IsVisible="{Binding SelectedEffect.SupportsBrightness}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">
+                                        <TextBlock Classes="label" Text="Brightness" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="value" Text="{Binding SelectedEffect.Brightness}" />
+                                    </Grid>
+                                    <Slider AutomationProperties.Name="Lighting brightness" Minimum="1" Maximum="16"
+                                            TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1"
+                                            Value="{Binding SelectedEffect.Brightness, Mode=TwoWay}" />
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="rangeLabel" Text="1" />
+                                        <TextBlock Grid.Column="1" Classes="rangeLabel" Text="16" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Spacing="{DynamicResource Space.Field}" IsVisible="{Binding SelectedEffect.SupportsSpeed}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">
+                                        <TextBlock Classes="label" Text="Speed" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="value" Text="{Binding SelectedEffect.Speed}" />
+                                    </Grid>
+                                    <Slider AutomationProperties.Name="Lighting speed" Minimum="1" Maximum="16"
+                                            TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1"
+                                            Value="{Binding SelectedEffect.Speed, Mode=TwoWay}" />
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="rangeLabel" Text="1" />
+                                        <TextBlock Grid.Column="1" Classes="rangeLabel" Text="16" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Spacing="{DynamicResource Space.Field}" IsVisible="{Binding SelectedEffect.SupportsDirection}">
+                                    <TextBlock Classes="label" Text="Direction" />
+                                    <ComboBox Classes="toolbar" HorizontalAlignment="Stretch"
+                                              AutomationProperties.Name="Lighting direction"
+                                              ItemsSource="{Binding SelectedEffect.Directions}"
+                                              SelectedItem="{Binding SelectedEffect.Direction, Mode=TwoWay}" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="{DynamicResource Space.Field}" IsVisible="{Binding SelectedEffect.SupportsColor}">
+                                    <TextBlock Classes="label" Text="Color" />
+                                    <WrapPanel ItemSpacing="{DynamicResource Space.Toolbar}" LineSpacing="{DynamicResource Space.Field}">
+                                        <ColorPicker AutomationProperties.Name="Effect color" IsAlphaEnabled="False"
+                                                     Color="{Binding SelectedEffect.Color, Mode=TwoWay}"
+                                                     IsEnabled="{Binding SelectedEffect.CanChooseColor}" />
+                                        <CheckBox Content="Multicolor" VerticalAlignment="Center"
+                                                  IsChecked="{Binding SelectedEffect.Multicolor, Mode=TwoWay}" />
+                                    </WrapPanel>
+                                </StackPanel>
+
+                                <Border Classes="notice" IsVisible="{Binding SelectedEffect.IsCustom}">
+                                    <StackPanel Spacing="{DynamicResource Space.Inline}">
+                                        <TextBlock Classes="note" Text="Pick a color and select keys on the preview to paint them." />
+                                        <WrapPanel ItemSpacing="{DynamicResource Space.Field}" LineSpacing="{DynamicResource Space.Field}">
+                                            <ColorPicker AutomationProperties.Name="Per-key paint color" IsAlphaEnabled="False"
+                                                         Color="{Binding PaintColor, Mode=TwoWay}" />
+                                            <Button Theme="{StaticResource SecondaryButton}" Content="Fill all keys"
+                                                    Command="{Binding FillKeysCommand}" />
+                                            <Button Theme="{StaticResource SecondaryButton}" Content="Clear keys"
+                                                    Command="{Binding ClearKeysCommand}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Spacing="{DynamicResource Space.Inline}">
+                                <WrapPanel ItemSpacing="{DynamicResource Space.Field}" LineSpacing="{DynamicResource Space.Field}">
+                                    <Button Theme="{StaticResource PrimaryButton}" Content="Apply lighting"
+                                            Command="{Binding ApplyLightingCommand}" />
+                                    <Button Theme="{StaticResource SecondaryButton}" Content="Sync lighting"
+                                            Command="{Binding SynchronizeLightingCommand}"
+                                            ToolTip.Tip="Send the GK600 lighting sync commands for the current device settings." />
+                                </WrapPanel>
+                                <TextBlock Classes="status" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ==================== Device -->
+                    <Border Name="DeviceCard" Classes="card" VerticalAlignment="Top">
+                        <StackPanel Spacing="{DynamicResource Space.Section}">
+                            <TextBlock Classes="h2" Text="Device" />
+                            <TextBlock Classes="note" Text="Read the device information to check that a supported GK600 is connected."
+                                       IsVisible="{Binding !HasDeviceInfo}" />
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="12"
+                                  IsVisible="{Binding HasDeviceInfo}">
+                                <TextBlock Classes="label" Text="USB ID" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="value">
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0:X4}:{1:X4}">
+                                            <Binding Path="DeviceInfo.VendorId" />
+                                            <Binding Path="DeviceInfo.ProductId" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <TextBlock Grid.Row="1" Classes="label" Text="Device revision" VerticalAlignment="Center" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Classes="value"
+                                           Text="{Binding DeviceInfo.Revision, StringFormat='{}{0:X4}'}" />
+                                <TextBlock Grid.Row="2" Classes="label" Text="Verified checksum" VerticalAlignment="Center" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Classes="value"
+                                           Text="{Binding DeviceInfo.Checksum, StringFormat='{}0x{0:X8}'}" />
+                            </Grid>
+                            <Button Theme="{StaticResource SecondaryButton}" Content="Read device info"
+                                    HorizontalAlignment="Left"
+                                    Command="{Binding ReadDeviceInfoCommand}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </ScrollViewer>
+    </Panel>
+</UserControl>

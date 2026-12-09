@@ -1,0 +1,9 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Mouse-only styles. App.axaml includes this after avares://Rapture.Ui/Styles/RaptureStyles.axaml.
+    -->
+    <StyleInclude Source="avares://Rapture.Desktop/Styles/DpiStage.axaml" />
+    <StyleInclude Source="avares://Rapture.Desktop/Styles/PollingRate.axaml" />
+    <StyleInclude Source="avares://Rapture.Desktop/Styles/Preview.axaml" />
+</Styles>

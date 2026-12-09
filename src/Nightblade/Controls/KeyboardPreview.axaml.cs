@@ -25,8 +25,16 @@ public partial class KeyboardPreview : UserControl
         AvaloniaProperty.Register<KeyboardPreview, bool>(nameof(IsSpectrum));
     public static readonly StyledProperty<int> SpeedProperty =
         AvaloniaProperty.Register<KeyboardPreview, int>(nameof(Speed), 12);
+    // Key selection mode (key mapping page). Painting, when enabled, takes precedence over selection.
+    public static readonly StyledProperty<ICommand?> SelectKeyCommandProperty =
+        AvaloniaProperty.Register<KeyboardPreview, ICommand?>(nameof(SelectKeyCommand));
+    public static readonly StyledProperty<bool> IsKeySelectionEnabledProperty =
+        AvaloniaProperty.Register<KeyboardPreview, bool>(nameof(IsKeySelectionEnabled));
+    public static readonly StyledProperty<string?> SelectedKeyIdProperty =
+        AvaloniaProperty.Register<KeyboardPreview, string?>(nameof(SelectedKeyId));
 
     private readonly List<Button> keyButtons = new();
+    private readonly List<Border> keyHitAreas = new();
 
     public ICommand? PaintKeyCommand
     {
@@ -70,6 +78,26 @@ public partial class KeyboardPreview : UserControl
         set => SetValue(SpeedProperty, value);
     }
 
+    // Executed with the key id (for example "LShift") when a key is clicked in selection mode.
+    public ICommand? SelectKeyCommand
+    {
+        get => GetValue(SelectKeyCommandProperty);
+        set => SetValue(SelectKeyCommandProperty, value);
+    }
+
+    public bool IsKeySelectionEnabled
+    {
+        get => GetValue(IsKeySelectionEnabledProperty);
+        set => SetValue(IsKeySelectionEnabledProperty, value);
+    }
+
+    // Id of the key outlined as selected; null outlines none.
+    public string? SelectedKeyId
+    {
+        get => GetValue(SelectedKeyIdProperty);
+        set => SetValue(SelectedKeyIdProperty, value);
+    }
+
     public KeyboardPreview()
     {
         InitializeComponent();
@@ -83,7 +111,8 @@ public partial class KeyboardPreview : UserControl
             {
                 Classes = { "paint-key" },
                 CommandParameter = key.LightingIndex,
-                IsVisible = false
+                IsVisible = false,
+                Tag = key
             };
             AutomationProperties.SetName(paint, $"Paint {key.Label}");
             Border hitArea = new()
@@ -91,9 +120,11 @@ public partial class KeyboardPreview : UserControl
                 Width = key.Width,
                 Height = key.Height,
                 Classes = { "keyboard-key" },
-                Child = paint
+                Child = paint,
+                Tag = key
             };
             keyButtons.Add(paint);
+            keyHitAreas.Add(hitArea);
             AutomationProperties.SetAutomationId(hitArea, key.Id);
             AutomationProperties.SetName(hitArea, key.Label);
             Canvas.SetLeft(hitArea, key.X - layout.ViewBox[0]);
@@ -105,12 +136,17 @@ public partial class KeyboardPreview : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == PaintKeyCommandProperty || change.Property == IsPaintingEnabledProperty)
+        if (change.Property == PaintKeyCommandProperty || change.Property == IsPaintingEnabledProperty ||
+            change.Property == SelectKeyCommandProperty || change.Property == IsKeySelectionEnabledProperty)
         {
-            foreach (Button button in keyButtons)
+            UpdateKeyButtons();
+        }
+
+        if (change.Property == SelectedKeyIdProperty)
+        {
+            foreach (Border hitArea in keyHitAreas)
             {
-                button.Command = PaintKeyCommand;
-                button.IsVisible = IsPaintingEnabled;
+                hitArea.Classes.Set("selected", hitArea.Tag is KeyboardKey key && key.Id == SelectedKeyId);
             }
         }
 
@@ -119,6 +155,33 @@ public partial class KeyboardPreview : UserControl
             change.Property == IsSpectrumProperty)
         {
             UpdateArtwork();
+        }
+    }
+
+    private void UpdateKeyButtons()
+    {
+        foreach (Button button in keyButtons)
+        {
+            if (button.Tag is not KeyboardKey key)
+            {
+                continue;
+            }
+
+            if (!IsPaintingEnabled && IsKeySelectionEnabled)
+            {
+                button.Command = SelectKeyCommand;
+                button.CommandParameter = key.Id;
+                button.IsVisible = true;
+                AutomationProperties.SetName(button, $"Select {key.Label}");
+            }
+            else
+            {
+                // Lighting: the per-key paint buttons, shown only while painting is enabled.
+                button.Command = PaintKeyCommand;
+                button.CommandParameter = key.LightingIndex;
+                button.IsVisible = IsPaintingEnabled;
+                AutomationProperties.SetName(button, $"Paint {key.Label}");
+            }
         }
     }
 

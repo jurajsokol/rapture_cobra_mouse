@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Rapture.Desktop.ViewModels;
+using Rapture.Ui.Services;
 
 namespace Rapture.Desktop.Services;
 

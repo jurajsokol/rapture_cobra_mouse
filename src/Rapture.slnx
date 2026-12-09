@@ -6,4 +6,5 @@
   <Project Path="Rapture.Desktop/Rapture.Desktop.csproj" />
   <Project Path="Rapture.Hid/Rapture.Hid.csproj" />
   <Project Path="Rapture.Tests/Rapture.Tests.csproj" />
+  <Project Path="Rapture.Ui/Rapture.Ui.csproj" />
 </Solution>

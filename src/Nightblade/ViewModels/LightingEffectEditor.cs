@@ -4,7 +4,7 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Nightblade.Device;
 
-namespace Nightblade;
+namespace Nightblade.ViewModels;
 
 public partial class LightingEffectEditor : ObservableObject
 {

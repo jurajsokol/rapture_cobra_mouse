@@ -6,14 +6,10 @@
     <!-- Resources are declared before styles so the style files can resolve every token. -->
     <Application.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceInclude x:Key="Dark" Source="avares://Rapture.Desktop/Themes/Colors.Dark.axaml" />
-                <ResourceInclude x:Key="Light" Source="avares://Rapture.Desktop/Themes/Colors.Light.axaml" />
-            </ResourceDictionary.ThemeDictionaries>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://Rapture.Desktop/Themes/Tokens.axaml" />
-                <ResourceInclude Source="avares://Rapture.Desktop/Themes/Brushes.axaml" />
-                <ResourceInclude Source="avares://Rapture.Desktop/Themes/Icons.axaml" />
+                <!-- Shared look (Rapture.Ui), then the mouse-only tokens, brushes and icons. -->
+                <ResourceInclude Source="avares://Rapture.Ui/Themes/ThemeResources.axaml" />
+                <ResourceInclude Source="avares://Rapture.Desktop/Themes/MouseThemeResources.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
@@ -21,6 +17,7 @@
     <Application.Styles>
         <FluentTheme />
         <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
-        <StyleInclude Source="avares://Rapture.Desktop/Styles/AppStyles.axaml" />
+        <StyleInclude Source="avares://Rapture.Ui/Styles/RaptureStyles.axaml" />
+        <StyleInclude Source="avares://Rapture.Desktop/Styles/MouseStyles.axaml" />
     </Application.Styles>
 </Application>

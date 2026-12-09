@@ -1,0 +1,22 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Merges every shared style. Apps include this after FluentTheme and the ColorPicker theme, so these
+        styles and control themes take precedence, and before their own app styles.
+        The resources these styles use come from avares://Rapture.Ui/Themes/ThemeResources.axaml.
+    -->
+    <StyleInclude Source="avares://Rapture.Ui/Styles/Typography.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/Buttons.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/CaptionButtons.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/TitleBar.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/SegmentedControl.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/Cards.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/UnsavedChanges.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/Sliders.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/Inputs.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/Swatches.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/Pills.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/Navigation.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/ColorPicker.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/Focus.axaml" />
+</Styles>

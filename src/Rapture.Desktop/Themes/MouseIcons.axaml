@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Mouse-only icons. The shared icons are in avares://Rapture.Ui/Themes/Icons.axaml. -->
+    <!-- Battery outline on a 22 x 12 grid; the level fill comes from BatteryLevelToIconConverter. -->
+    <StreamGeometry x:Key="Icon.Battery.Outline">M2.5,0.5 H16.5 A2,2 0 0 1 18.5,2.5 V9.5 A2,2 0 0 1 16.5,11.5 H2.5 A2,2 0 0 1 0.5,9.5 V2.5 A2,2 0 0 1 2.5,0.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Battery.Terminal">M19.5,4 H20.5 A1,1 0 0 1 21.5,5 V7 A1,1 0 0 1 20.5,8 H19.5 Z</StreamGeometry>
+    <!-- Sidebar page icons on a 24 x 24 grid: a gauge (Performance) and stacked profiles (Profiles). -->
+    <StreamGeometry x:Key="Icon.Page.Performance">M12,14 L16,10 M3.3,17 A9,9 0 1 1 20.7,17 M13.5,14 A1.5,1.5 0 1 1 10.5,14 A1.5,1.5 0 1 1 13.5,14 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Page.Profiles">M4,5 H20 V9 H4 Z M4,12 H20 V16 H4 Z M4,19 H20</StreamGeometry>
+</ResourceDictionary>

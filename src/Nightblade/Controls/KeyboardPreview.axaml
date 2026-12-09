@@ -12,9 +12,14 @@
             <Setter Property="BorderThickness" Value="2" />
             <Setter Property="CornerRadius" Value="4.5" />
         </Style>
+        <!-- Hover and selection use the shared accent brushes (Rapture.Ui), so they follow the app theme. -->
         <Style Selector="Border.keyboard-key:pointerover">
-            <Setter Property="Background" Value="#508FEBFF" />
-            <Setter Property="BorderBrush" Value="#FFF2FFFF" />
+            <Setter Property="Background" Value="{DynamicResource Brush.Accent.Subtle}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+        </Style>
+        <Style Selector="Border.keyboard-key.selected">
+            <Setter Property="Background" Value="{DynamicResource Brush.Accent.Subtle}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
         </Style>
         <Style Selector="Button.paint-key">
             <Setter Property="Background" Value="Transparent" />
@@ -31,7 +36,7 @@
             </Setter>
         </Style>
         <Style Selector="Button.paint-key:focus-visible">
-            <Setter Property="Background" Value="#508FEBFF" />
+            <Setter Property="Background" Value="{DynamicResource Brush.Accent.Subtle}" />
         </Style>
     </UserControl.Styles>
 

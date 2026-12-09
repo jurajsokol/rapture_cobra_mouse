@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Mouse-only resources, merged in App.axaml after avares://Rapture.Ui/Themes/ThemeResources.axaml.
+        The theme dictionaries follow Application.RequestedThemeVariant like the shared ones.
+    -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceInclude x:Key="Dark" Source="avares://Rapture.Desktop/Themes/MouseColors.Dark.axaml" />
+        <ResourceInclude x:Key="Light" Source="avares://Rapture.Desktop/Themes/MouseColors.Light.axaml" />
+    </ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Rapture.Desktop/Themes/MouseTokens.axaml" />
+        <ResourceInclude Source="avares://Rapture.Desktop/Themes/MouseBrushes.axaml" />
+        <ResourceInclude Source="avares://Rapture.Desktop/Themes/MouseIcons.axaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

@@ -23,7 +23,6 @@
     <Color x:Key="Color.Accent.Pressed">#254A09</Color>
     <Color x:Key="Color.Accent.Subtle">#4D3F7A12</Color>
     <Color x:Key="Color.Accent.Disabled">#C5D6B8</Color>
-    <Color x:Key="Color.Dpi.Selected">#EEF7E4</Color>
     <Color x:Key="Color.Badge">#B9DB98</Color>
     <Color x:Key="Color.Icon">#4A5466</Color>
     <!-- Dark enough that the white swatch stays visible on a white panel. -->
@@ -34,8 +33,6 @@
     <Color x:Key="Color.Success">#1E7A45</Color>
     <Color x:Key="Color.Focus.Ring">#3F7A12</Color>
     <Color x:Key="Color.Hover.Overlay">#0F0F172A</Color>
-    <!-- Mockup glow: the lighting color at about 25% alpha (hex 40) in the light theme. -->
-    <x:Double x:Key="Opacity.Preview.Glow">0.25</x:Double>
     <!-- Mockup: the selected segment sits on a subtle shadow (0 1px 3px #0F172A22). -->
     <BoxShadows x:Key="Shadow.Segment.Selected">0 1 3 0 #220F172A</BoxShadows>
 

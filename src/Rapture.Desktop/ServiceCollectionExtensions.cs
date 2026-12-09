@@ -5,6 +5,7 @@ using Rapture.Desktop.Services;
 using Rapture.Desktop.ViewModels;
 using Rapture.Desktop.Views;
 using Rapture.Hid;
+using Rapture.Ui;
 
 namespace Rapture.Desktop;
 
@@ -19,6 +20,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAppSettingsStore, JsonAppSettingsStore>();
         // XAML text ({loc:Tr}) uses LocalizationService.Instance, so the view models must share it.
         services.AddSingleton<ILocalizer>(_ => LocalizationService.Instance);
+        // Shared UI services (theme switching).
+        services.AddRaptureUi();
 
         // State shared by the window and its pages.
         services.AddSingleton<IDeviceSession, DeviceSession>();

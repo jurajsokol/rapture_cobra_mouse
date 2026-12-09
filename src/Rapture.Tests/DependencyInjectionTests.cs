@@ -5,6 +5,7 @@ using Rapture.Desktop;
 using Rapture.Desktop.Services;
 using Rapture.Desktop.ViewModels;
 using Rapture.Desktop.Views;
+using Rapture.Ui.Services;
 
 namespace Rapture.Tests;
 
@@ -84,7 +85,7 @@ public class DependencyInjectionTests
         ConstructorInfo window = typeof(MainWindow).GetConstructors().Single();
         Assert.That(window.GetParameters().Select(parameter => parameter.ParameterType), Is.EqualTo(new[]
         {
-            typeof(MainWindowViewModel), typeof(LightingPageView), typeof(PerformancePageView),
+            typeof(MainWindowViewModel), typeof(IThemeService), typeof(LightingPageView), typeof(PerformancePageView),
             typeof(ProfilesPageView)
         }));
     }

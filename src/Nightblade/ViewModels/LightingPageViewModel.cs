@@ -11,9 +11,10 @@ using Nightblade.Controls;
 using Nightblade.Device;
 using static Nightblade.Device.NightbladeLightingDirection;
 
-namespace Nightblade;
+namespace Nightblade.ViewModels;
 
-public partial class MainWindowViewModel : ObservableObject
+// The Lighting page: lighting effects, per-key painting, Apply / Sync to the keyboard and the device information.
+public partial class LightingPageViewModel : ObservableObject
 {
     private const string MissingDeviceStatus = "No supported GK600 was found. Check the USB connection and try again.";
 
@@ -41,7 +42,7 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ReadDeviceInfoCommand))]
     private bool isBusy;
 
-    public MainWindowViewModel(INightbladeDeviceService deviceService)
+    public LightingPageViewModel(INightbladeDeviceService deviceService)
     {
         this.deviceService = deviceService;
         selectedEffect = Effects[1];
