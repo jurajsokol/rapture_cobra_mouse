@@ -46,10 +46,25 @@ public class PageNavigationTests
         viewModel.PerformancePage.DpiStages[0].Dpi = 1000;
 
         viewModel.SelectedPage = AppPage.Performance;
+        viewModel.SelectedPageIndex = 3;
+        Assert.That(viewModel.IsButtonMappingPage, Is.True);
+
+        viewModel.LightingPage.ButtonRegionSelectedCommand.Execute(ButtonRegion.Rear);
+        ButtonMappingPageViewModel mapping = viewModel.ButtonMappingPage;
+        Assert.That(mapping.SelectedButton.Region, Is.EqualTo(ButtonRegion.Rear));
+        ButtonActionOption action = mapping.Actions[^1];
+        mapping.ActionSelection = action;
+
         viewModel.SelectedPage = AppPage.Lighting;
+        viewModel.LightingPage.ButtonRegionSelectedCommand.Execute(ButtonRegion.Wheel);
+        Assert.That(viewModel.IsButtonMappingPage, Is.True);
+        Assert.That(mapping.SelectedButton.Region, Is.EqualTo(ButtonRegion.Wheel));
+        Assert.That(mapping.SelectedButton.SelectedAction, Is.SameAs(mapping.Actions[0]));
+        mapping.SelectButtonCommand.Execute(ButtonRegion.Rear);
+        Assert.That(mapping.SelectedButton.SelectedAction, Is.SameAs(action));
 
         Assert.That(log.Calls, Is.Empty);
-        Assert.That(viewModel.PendingChangeCount, Is.EqualTo(2));
+        Assert.That(viewModel.PendingChangeCount, Is.EqualTo(3));
     }
 
     [Test]

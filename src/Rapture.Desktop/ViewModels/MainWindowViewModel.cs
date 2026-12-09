@@ -29,8 +29,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public MainWindowViewModel(ICobraDeviceService devices, IDeviceSession session,
         LightingPageViewModel lightingPage, PerformancePageViewModel performancePage,
-        ProfilesPageViewModel profilesPage, INavigationService navigation, IAppSettingsStore settingsStore,
-        ILocalizer localizer)
+        ProfilesPageViewModel profilesPage, ButtonMappingPageViewModel buttonMappingPage,
+        INavigationService navigation, IAppSettingsStore settingsStore, ILocalizer localizer)
     {
         this.devices = devices;
         this.session = session;
@@ -40,6 +40,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         LightingPage = lightingPage;
         PerformancePage = performancePage;
         ProfilesPage = profilesPage;
+        ButtonMappingPage = buttonMappingPage;
         appSettings = settingsStore.Load();
 
         // The language names are not translated; each language is shown in its own language.
@@ -69,6 +70,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         lightingPage.PropertyChanged += OnLightingPagePropertyChanged;
         lightingPage.ChangeStateUpdated += OnPageChangeStateUpdated;
         performancePage.ChangeStateUpdated += OnPageChangeStateUpdated;
+        buttonMappingPage.PropertyChanged += OnButtonMappingPagePropertyChanged;
         navigation.NavigationRequested += OnNavigationRequested;
         localizer.CultureChanged += OnCultureChanged;
     }
@@ -80,6 +82,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public PerformancePageViewModel PerformancePage { get; }
 
     public ProfilesPageViewModel ProfilesPage { get; }
+
+    public ButtonMappingPageViewModel ButtonMappingPage { get; }
 
     // ---------------------------------------------------------------- Language
 
@@ -158,6 +162,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsLightingPage))]
     [NotifyPropertyChangedFor(nameof(IsPerformancePage))]
     [NotifyPropertyChangedFor(nameof(IsProfilesPage))]
+    [NotifyPropertyChangedFor(nameof(IsButtonMappingPage))]
     [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
     private AppPage selectedPage;
 
@@ -177,6 +182,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public bool IsLightingPage => SelectedPage == AppPage.Lighting;
     public bool IsPerformancePage => SelectedPage == AppPage.Performance;
     public bool IsProfilesPage => SelectedPage == AppPage.Profiles;
+    public bool IsButtonMappingPage => SelectedPage == AppPage.ButtonMapping;
 
     partial void OnSelectedPageChanged(AppPage value)
     {
@@ -290,8 +296,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     // ---------------------------------------------------------------- Change tracking
 
-    // Number of reports Apply will send: lighting, DPI stages and polling rate count once each.
-    public int PendingChangeCount => LightingPage.LightingPendingCount + PerformancePage.PerformancePendingCount;
+    // Number of settings reports Apply will send, excluding preparation reports.
+    public int PendingChangeCount => LightingPage.LightingPendingCount + PerformancePage.PerformancePendingCount +
+        (ButtonMappingPage.HasPendingChanges ? 1 : 0);
 
     public bool HasPendingChanges => PendingChangeCount > 0;
 
@@ -301,10 +308,22 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         int count => localizer.FormatCount("ApplyAll", count, count, session.SelectedProfile?.Number.ToString() ?? "")
     };
 
-    public bool IsCurrentPageDirty => (IsLightingPage && LightingPage.IsLightingDirty) ||
-        (IsPerformancePage && PerformancePage.HasPerformancePending);
-    public bool HasUnsavedChanges => LightingPage.IsLightingDirty || PerformancePage.HasPerformancePending;
-    public string UnsavedChangesText => localizer[IsLightingPage ? "Unsaved_Lighting" : "Unsaved_Performance"];
+    public bool IsCurrentPageDirty => SelectedPage switch
+    {
+        AppPage.Lighting => LightingPage.IsLightingDirty,
+        AppPage.Performance => PerformancePage.HasPerformancePending,
+        AppPage.ButtonMapping => ButtonMappingPage.HasPendingChanges,
+        _ => false
+    };
+
+    public bool HasUnsavedChanges => LightingPage.IsLightingDirty || PerformancePage.HasPerformancePending ||
+        ButtonMappingPage.HasPendingChanges;
+    public string UnsavedChangesText => localizer[SelectedPage switch
+    {
+        AppPage.Lighting => "Unsaved_Lighting",
+        AppPage.ButtonMapping => "ButtonMapping_Unsaved",
+        _ => "Unsaved_Performance"
+    }];
     public string ApplyPageLabel => localizer.Format("Unsaved_Apply", session.SelectedProfile?.Name ?? "");
     public string LeavePrompt => localizer.Format("Unsaved_Prompt", session.SelectedProfile?.Name ?? "");
     public string SavedToastText => localizer.Format("Unsaved_Saved", SavedProfileName);
@@ -324,6 +343,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (e.PropertyName == nameof(LightingPageViewModel.IsHexInputInvalid))
         {
             ApplyPageCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private void OnButtonMappingPagePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ButtonMappingPageViewModel.HasPendingChanges))
+        {
+            OnPageChangeStateUpdated(sender, e);
         }
     }
 
@@ -402,7 +429,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private bool CanApplyAll() => !session.IsBusy && PendingChangeCount > 0;
 
-    // Primary Apply: sends dirty lighting first, then changed performance settings. Stops at the
+    // Primary Apply: sends dirty lighting, performance settings and button mappings in that order. Stops at the
     // first failure and reports which part failed.
     [RelayCommand(CanExecute = nameof(CanApplyAll))]
     private async Task ApplyAllAsync()
@@ -441,22 +468,36 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             sent.Add(performanceStatus);
         }
 
+        if (ButtonMappingPage.HasPendingChanges)
+        {
+            await ButtonMappingPage.ApplyCommand.ExecuteAsync(null);
+            Func<string> mappingStatus = session.CaptureStatus();
+            if (session.HasError || ButtonMappingPage.HasPendingChanges)
+            {
+                session.HasError = true;
+                session.SetStatus(() => localizer.Format("ButtonMapping_ApplyAllFailed", mappingStatus()));
+                return;
+            }
+            sent.Add(mappingStatus);
+        }
+
         if (sent.Count > 0)
         {
             session.SetStatus(() => string.Join(" ", sent.Select(part => part())));
         }
     }
 
-    private bool CanReset() => !session.IsBusy && (IsPerformancePage
-        ? PerformancePage.HasPerformancePending
-        : IsLightingPage && LightingPage.IsLightingDirty);
+    private bool CanReset() => !session.IsBusy && IsCurrentPageDirty;
 
     // Restores the selected page's settings for the current profile to their last applied values (or
     // the sample and factory values before the first Apply). The other page is left alone. Sends nothing.
     [RelayCommand(CanExecute = nameof(CanReset))]
     private void Reset()
     {
-        ResetPage(IsPerformancePage ? AppPage.Performance : AppPage.Lighting);
+        if (CanReset())
+        {
+            ResetPage(SelectedPage);
+        }
     }
 
     private void ResetPage(AppPage page)
@@ -471,6 +512,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             PerformancePage.ResetToApplied();
             statusKey = "Status_ResetPerformance";
+        }
+        else if (page == AppPage.ButtonMapping)
+        {
+            ButtonMappingPage.ResetToApplied();
+            statusKey = "ButtonMapping_Reset";
         }
         else
         {
@@ -498,10 +544,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool isSavedToastShown;
 
-    private bool CanApplyPage() => !session.IsResolvingChanges && IsCurrentPageDirty &&
-        (IsLightingPage
-            ? LightingPage.CanApply && !LightingPage.IsHexInputInvalid
-            : PerformancePage.CanApplyPerformance());
+    private bool CanApplyPage() => !session.IsResolvingChanges && IsCurrentPageDirty && (SelectedPage switch
+    {
+        AppPage.Lighting => LightingPage.CanApply && !LightingPage.IsHexInputInvalid,
+        AppPage.Performance => PerformancePage.CanApplyPerformance(),
+        AppPage.ButtonMapping => ButtonMappingPage.CanApply(),
+        _ => false
+    });
 
     [RelayCommand(CanExecute = nameof(CanApplyPage))]
     private async Task ApplyPageAsync()
@@ -514,6 +563,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (IsLightingPage)
         {
             await LightingPage.ApplyCommand.ExecuteAsync(null);
+        }
+        else if (IsButtonMappingPage)
+        {
+            await ButtonMappingPage.ApplyCommand.ExecuteAsync(null);
         }
         else
         {
@@ -560,7 +613,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ConfirmLeave(UnsavedChangesDecision decision) => leaveCompletion?.TrySetResult(decision);
 
-    // A single prompt covers both pages. Failed writes leave the original selection and edits intact.
+    // A single prompt covers all pending device settings. Failed writes keep the current selection.
     public async Task<bool> ResolveUnsavedChangesAsync()
     {
         if (session.IsBusy || session.IsResolvingChanges)
@@ -593,7 +646,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (decision == UnsavedChangesDecision.Apply)
             {
                 if ((LightingPage.IsLightingDirty && (!LightingPage.CanApply || LightingPage.IsHexInputInvalid)) ||
-                    (PerformancePage.HasPerformancePending && !PerformancePage.CanApplyPerformance()))
+                    (PerformancePage.HasPerformancePending && !PerformancePage.CanApplyPerformance()) ||
+                    (ButtonMappingPage.HasPendingChanges && !ButtonMappingPage.CanApply()))
                 {
                     session.HasError = true;
                     session.SetStatus(() => localizer["Unsaved_CannotApply"]);
@@ -604,6 +658,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             }
             ResetPage(AppPage.Lighting);
             ResetPage(AppPage.Performance);
+            if (ButtonMappingPage.HasPendingChanges)
+            {
+                ResetPage(AppPage.ButtonMapping);
+            }
             return true;
         }
         finally
@@ -678,11 +736,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         LightingPage.PropertyChanged -= OnLightingPagePropertyChanged;
         LightingPage.ChangeStateUpdated -= OnPageChangeStateUpdated;
         PerformancePage.ChangeStateUpdated -= OnPageChangeStateUpdated;
+        ButtonMappingPage.PropertyChanged -= OnButtonMappingPagePropertyChanged;
         navigation.NavigationRequested -= OnNavigationRequested;
         localizer.CultureChanged -= OnCultureChanged;
         LightingPage.Dispose();
         PerformancePage.Dispose();
         ProfilesPage.Dispose();
+        ButtonMappingPage.Dispose();
         session.Dispose();
     }
 }

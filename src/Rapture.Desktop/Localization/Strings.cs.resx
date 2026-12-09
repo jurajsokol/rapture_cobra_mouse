@@ -111,8 +111,8 @@
   <data name="Region_Rear" xml:space="preserve">
     <value>Zadní boční tlačítko</value>
   </data>
-  <data name="Region_MappingUnsupported" xml:space="preserve">
-    <value>Přiřazení tlačítek zatím není podporováno</value>
+  <data name="Region_OpenMapping" xml:space="preserve">
+    <value>Otevřít přiřazení tlačítek</value>
   </data>
   <data name="Summary_ChooseMode" xml:space="preserve">
     <value>Vyberte režim osvětlení</value>
@@ -556,7 +556,7 @@
     <value>Vyberte profil pro nastavení osvětlení nebo výkonu</value>
   </data>
   <data name="Unsaved_LeaveDetails" xml:space="preserve">
-    <value>Máte neuložené změny. Použít před odchodem uloží změny z obou stránek.</value>
+    <value>Máte neuložené změny. Tlačítko Použít je před odchodem odešle do myši.</value>
   </data>
   <data name="Unsaved_Cancel" xml:space="preserve">
     <value>Zrušit</value>
@@ -608,5 +608,74 @@
   </data>
   <data name="Error_ProfileSwitch" xml:space="preserve">
     <value>Profil se nepodařilo přepnout</value>
+  </data>
+  <data name="Page_ButtonMapping" xml:space="preserve">
+    <value>Přiřazení tlačítek</value>
+  </data>
+  <data name="ButtonMapping_Instructions" xml:space="preserve">
+    <value>Vyberte tlačítko myši na obrázku nebo v seznamu a přiřaďte mu akci.</value>
+  </data>
+  <data name="ButtonMapping_Notice" xml:space="preserve">
+    <value>Použít nahradí celé přiřazení tlačítek ve vybraném profilu. Editor používá výchozí hodnoty, dokud aplikace v této relaci do profilu nezapíše změny.</value>
+  </data>
+  <data name="ButtonMapping_SelectMouse" xml:space="preserve">
+    <value>Chcete-li upravit tlačítka, připojte Cobra Stealth a vyberte profil.</value>
+  </data>
+  <data name="ButtonMapping_Unsupported" xml:space="preserve">
+    <value>Přiřazení tlačítek je dostupné při připojení FA60.</value>
+  </data>
+  <data name="ButtonMapping_Sending" xml:space="preserve">
+    <value>Odesílám přiřazení tlačítek do profilu {0}…</value>
+  </data>
+  <data name="ButtonMapping_Sent" xml:space="preserve">
+    <value>Přiřazení tlačítek bylo odesláno do profilu {0}.</value>
+  </data>
+  <data name="ButtonMapping_Error" xml:space="preserve">
+    <value>Přiřazení tlačítek se nepodařilo použít</value>
+  </data>
+  <data name="ButtonMapping_Reset" xml:space="preserve">
+    <value>Přiřazení tlačítek v profilu {0} bylo obnoveno.</value>
+  </data>
+  <data name="ButtonMapping_ApplyAllFailed" xml:space="preserve">
+    <value>Zápis přiřazení tlačítek selhal. {0}</value>
+  </data>
+  <data name="ButtonMapping_Unsaved" xml:space="preserve">
+    <value>Neuložené změny přiřazení tlačítek</value>
+  </data>
+  <data name="ButtonMapping_KeepLeftClick" xml:space="preserve">
+    <value>Před změnou tohoto tlačítka přiřaďte kliknutí levým tlačítkem jinému tlačítku.</value>
+  </data>
+  <data name="ButtonMapping_Buttons" xml:space="preserve">
+    <value>Tlačítka myši</value>
+  </data>
+  <data name="ButtonMapping_Action" xml:space="preserve">
+    <value>Akce vybraného tlačítka</value>
+  </data>
+  <data name="ButtonAction_Default" xml:space="preserve">
+    <value>Výchozí akce</value>
+  </data>
+  <data name="ButtonAction_LeftClick" xml:space="preserve">
+    <value>Kliknutí levým tlačítkem</value>
+  </data>
+  <data name="ButtonAction_RightClick" xml:space="preserve">
+    <value>Kliknutí pravým tlačítkem</value>
+  </data>
+  <data name="ButtonAction_MiddleClick" xml:space="preserve">
+    <value>Kliknutí prostředním tlačítkem</value>
+  </data>
+  <data name="ButtonAction_Back" xml:space="preserve">
+    <value>Zpět</value>
+  </data>
+  <data name="ButtonAction_Forward" xml:space="preserve">
+    <value>Vpřed</value>
+  </data>
+  <data name="ButtonAction_DpiUp" xml:space="preserve">
+    <value>Zvýšit DPI</value>
+  </data>
+  <data name="ButtonAction_DpiDown" xml:space="preserve">
+    <value>Snížit DPI</value>
+  </data>
+  <data name="ButtonAction_Disabled" xml:space="preserve">
+    <value>Zakázáno</value>
   </data>
 </root>

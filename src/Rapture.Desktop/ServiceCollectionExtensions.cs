@@ -31,9 +31,11 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<LightingPageViewModel>();
         services.AddSingleton<PerformancePageViewModel>();
         services.AddSingleton<ProfilesPageViewModel>();
+        services.AddSingleton<ButtonMappingPageViewModel>();
         services.AddSingleton<LightingPageView>();
         services.AddSingleton<PerformancePageView>();
         services.AddSingleton<ProfilesPageView>();
+        services.AddSingleton<ButtonMappingPageView>();
 
         // Window.
         services.AddSingleton<MainWindowViewModel>();

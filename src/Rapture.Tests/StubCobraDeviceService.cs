@@ -19,6 +19,8 @@ internal sealed class StubCobraDeviceService : ICobraDeviceService
         (_, _, _, _, _) => Task.CompletedTask;
     public Func<CobraDeviceInfo, int, IReadOnlyList<int>?, int?, IReadOnlyList<RgbColor>?, byte, CancellationToken, Task>?
         ApplyPerformanceWithColors { get; set; }
+    public Func<CobraDeviceInfo, int, IReadOnlyDictionary<ButtonRegion, ButtonAction>, CancellationToken, Task>
+        ApplyButtonMappings { get; set; } = (_, _, _, _) => Task.CompletedTask;
 
     public Task<CobraDiscovery> DiscoverAsync(CancellationToken cancellationToken = default) =>
         Discover(cancellationToken);
@@ -70,4 +72,8 @@ internal sealed class StubCobraDeviceService : ICobraDeviceService
         byte enabledStageMask = CobraDpiProtocol.DefaultEnabledStageMask) =>
         ApplyPerformanceWithColors?.Invoke(device, profile, dpiStages, rateHz, stageColors, enabledStageMask, cancellationToken) ??
         ApplyPerformance(device, profile, dpiStages, rateHz, cancellationToken);
+
+    public Task ApplyButtonMappingsAsync(CobraDeviceInfo device, int profile,
+        IReadOnlyDictionary<ButtonRegion, ButtonAction> mappings, CancellationToken cancellationToken = default) =>
+        ApplyButtonMappings(device, profile, mappings, cancellationToken);
 }

@@ -2,7 +2,7 @@ using Rapture.Core;
 
 namespace Rapture.Tests;
 
-// Records every lighting and performance call a view model makes, in order.
+// Records the settings calls made by the view models, in order.
 internal sealed class DeviceCallLog
 {
     public List<string> Calls { get; } = [];
@@ -11,9 +11,14 @@ internal sealed class DeviceCallLog
 
     public List<(int Profile, IReadOnlyList<int>? DpiStages, int? RateHz)> Performance { get; } = [];
 
+    public List<(CobraDeviceInfo Device, int Profile, IReadOnlyDictionary<ButtonRegion, ButtonAction> Mapping)> ButtonMappings
+        { get; } = [];
+
     public Exception? LightingFailure { get; set; }
 
     public Exception? PerformanceFailure { get; set; }
+
+    public Exception? ButtonMappingFailure { get; set; }
 
     public StubCobraDeviceService CreateService() => new()
     {
@@ -28,6 +33,12 @@ internal sealed class DeviceCallLog
             Calls.Add("performance");
             Performance.Add((profile, dpiStages?.ToArray(), rateHz));
             return PerformanceFailure is null ? Task.CompletedTask : Task.FromException(PerformanceFailure);
+        },
+        ApplyButtonMappings = (device, profile, mappings, _) =>
+        {
+            Calls.Add("mapping");
+            ButtonMappings.Add((device, profile, new Dictionary<ButtonRegion, ButtonAction>(mappings)));
+            return ButtonMappingFailure is null ? Task.CompletedTask : Task.FromException(ButtonMappingFailure);
         }
     };
 }

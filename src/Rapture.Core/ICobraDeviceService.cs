@@ -17,4 +17,6 @@ public interface ICobraDeviceService
     Task ApplyPerformanceAsync(CobraDeviceInfo device, int profile, IReadOnlyList<int>? dpiStages, int? rateHz,
         CancellationToken cancellationToken = default, IReadOnlyList<RgbColor>? stageColors = null,
         byte enabledStageMask = CobraDpiProtocol.DefaultEnabledStageMask);
+    Task ApplyButtonMappingsAsync(CobraDeviceInfo device, int profile, IReadOnlyDictionary<ButtonRegion, ButtonAction> mappings,
+        CancellationToken cancellationToken = default);
 }

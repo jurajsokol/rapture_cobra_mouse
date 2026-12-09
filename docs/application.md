@@ -49,9 +49,8 @@ does not read or confirm the mouse's active profile.
 ### Pages
 
 The left sidebar has **Lighting** (live preview and lighting controls),
-**Performance** (DPI stages and polling rate), and **Profiles**. Each entry shows a
-short summary, for example *Breathing · #FFB400* or *5 stages · 1000 Hz*, and a
-count badge when that page has unapplied changes. Below a window width of about
+**Performance** (DPI stages and polling rate), **Profiles**, and **Button mapping**.
+The sidebar marks pages with unapplied changes. Below a window width of about
 900 px the sidebar becomes a row of page tabs above the page and the summaries
 are hidden. The last page shown is saved as `Page` in `settings.json`.
 Switching pages only changes the UI and sends nothing.
@@ -62,23 +61,30 @@ The app shows an unknown state when it has neither. Select a different
 profile to reveal **Apply**, which sends the profile switch on FA60. The
 profile picker on the settings pages still selects which profile to edit.
 
+**Button mapping** lets you select one of the seven mouse buttons from the
+diagram or list and choose an action. On FA60, **Apply** writes the complete
+button table to the selected profile. The editor uses factory defaults until
+the app successfully writes that mouse and profile in the current session.
+Use **Reset** to return to the last applied assignments or the defaults.
+Assign **Left click** to another button before reassigning the only button
+that performs it.
+
 ### Apply and Reset
 
-Both pages share one **Apply N changes to Profile N** button. It sends pending
-lighting and performance edits to the selected profile, regardless of which page
-is visible. Lighting, DPI stages and polling rate count once each. The button
+The toolbar's **Apply N changes to Profile N** button sends pending lighting,
+performance and button mapping edits regardless of which page is visible.
+Lighting, DPI stages, polling rate and the button table count once each. The button
 reads **No changes** when nothing is pending, and is disabled when nothing is
 pending or while busy.
 
-Apply sends changed lighting first, then edited DPI stages and/or a changed
-polling rate. If lighting fails, performance settings are not sent; the status
-line says which part failed and the failed edits stay pending. Lighting edits on
-a connection without lighting support do not count. There are no separate
-page-specific Apply buttons or re-send menu.
+The toolbar sends lighting first, then performance, then button mappings. It
+stops on the first failure and keeps the remaining edits pending. Use the
+floating **Apply to Profile N** button to send only the visible page's edits.
 
 **Reset** restores only the current page's settings for the selected profile
-to their last applied values (sample lighting, factory DPI and no polling rate
-before the first Apply) and sends nothing.
+to their last applied values and sends nothing. Before the first Apply the
+editor uses sample lighting, factory DPI and button assignments, and no
+selected polling rate.
 
 An edit is compared with the last values applied to that mouse and profile in
 this session, or with the sample values before the first Apply. Edited DPI
@@ -120,8 +126,8 @@ selected direction. Each point on the strip repeats its sequence about every
 across the strip in opposite directions, then pauses in the dark. Its loop takes
 about six seconds at speed 4. The recorded previews use estimated timing at
 other speeds. Breathing uses an illustrative pulse.
-Hovering or focusing a mouse button names it in the preview,
-but button mapping is not supported yet.
+Hovering or focusing a mouse button names it in the preview. Activating the
+button in the preview opens its assignment in **Button mapping**.
 
 ### Reports
 
@@ -326,5 +332,5 @@ Confirm the first color update, compare an optional replay capture with the
 vendor sequence, and check persistence. Then validate FA61 traffic and collect
 controlled captures for the newly implemented modes, Static brightness, and
 animated speed endpoints.
-Button assignments and macros still need protocol work
-before exposing those controls. Existing static analysis is a starting point.
+Verify button assignments on FA60 with a disposable profile. Macro uploads
+still need protocol work.

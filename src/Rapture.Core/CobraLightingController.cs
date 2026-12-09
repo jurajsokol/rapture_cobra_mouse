@@ -78,6 +78,18 @@ public sealed class CobraLightingController(
         return ApplySettingsAsync(device, profile, reports, cancellationToken);
     }
 
+    public Task ApplyButtonMappingsAsync(CobraDeviceInfo device, int profile,
+        IReadOnlyDictionary<ButtonRegion, ButtonAction> mappings, CancellationToken cancellationToken = default)
+    {
+        if (!device.SupportsButtonMapping)
+        {
+            throw new NotSupportedException("Button mapping is currently available on the FA60 connection.");
+        }
+
+        return ApplySettingsAsync(device, profile, [CobraButtonMappingProtocol.CreateReport(profile, mappings)],
+            cancellationToken);
+    }
+
     private async Task ApplySettingsAsync(CobraDeviceInfo device, int profile, IReadOnlyList<byte[]> reports,
         CancellationToken cancellationToken)
     {

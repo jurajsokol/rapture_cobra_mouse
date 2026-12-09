@@ -111,8 +111,8 @@
   <data name="Region_Rear" xml:space="preserve">
     <value>Zadné bočné tlačidlo</value>
   </data>
-  <data name="Region_MappingUnsupported" xml:space="preserve">
-    <value>Priradenie tlačidiel zatiaľ nie je podporované</value>
+  <data name="Region_OpenMapping" xml:space="preserve">
+    <value>Otvoriť priradenie tlačidiel</value>
   </data>
   <data name="Summary_ChooseMode" xml:space="preserve">
     <value>Vyberte režim osvetlenia</value>
@@ -556,7 +556,7 @@
     <value>Vyberte profil na nastavenie osvetlenia alebo výkonu</value>
   </data>
   <data name="Unsaved_LeaveDetails" xml:space="preserve">
-    <value>Máte neuložené zmeny. Použiť pred odchodom uloží zmeny z oboch stránok.</value>
+    <value>Máte neuložené zmeny. Tlačidlo Použiť ich pred odchodom odošle do myši.</value>
   </data>
   <data name="Unsaved_Cancel" xml:space="preserve">
     <value>Zrušiť</value>
@@ -608,5 +608,74 @@
   </data>
   <data name="Error_ProfileSwitch" xml:space="preserve">
     <value>Profil sa nepodarilo prepnúť</value>
+  </data>
+  <data name="Page_ButtonMapping" xml:space="preserve">
+    <value>Priradenie tlačidiel</value>
+  </data>
+  <data name="ButtonMapping_Instructions" xml:space="preserve">
+    <value>Vyberte tlačidlo myši na obrázku alebo v zozname a priraďte mu akciu.</value>
+  </data>
+  <data name="ButtonMapping_Notice" xml:space="preserve">
+    <value>Použiť nahradí celé priradenie tlačidiel vo vybranom profile. Editor používa predvolené hodnoty, kým aplikácia v tejto relácii do profilu nezapíše zmeny.</value>
+  </data>
+  <data name="ButtonMapping_SelectMouse" xml:space="preserve">
+    <value>Ak chcete upraviť tlačidlá, pripojte Cobra Stealth a vyberte profil.</value>
+  </data>
+  <data name="ButtonMapping_Unsupported" xml:space="preserve">
+    <value>Priradenie tlačidiel je dostupné pri pripojení FA60.</value>
+  </data>
+  <data name="ButtonMapping_Sending" xml:space="preserve">
+    <value>Odosielam priradenie tlačidiel do profilu {0}…</value>
+  </data>
+  <data name="ButtonMapping_Sent" xml:space="preserve">
+    <value>Priradenie tlačidiel bolo odoslané do profilu {0}.</value>
+  </data>
+  <data name="ButtonMapping_Error" xml:space="preserve">
+    <value>Priradenie tlačidiel sa nepodarilo použiť</value>
+  </data>
+  <data name="ButtonMapping_Reset" xml:space="preserve">
+    <value>Priradenie tlačidiel v profile {0} bolo obnovené.</value>
+  </data>
+  <data name="ButtonMapping_ApplyAllFailed" xml:space="preserve">
+    <value>Zápis priradenia tlačidiel zlyhal. {0}</value>
+  </data>
+  <data name="ButtonMapping_Unsaved" xml:space="preserve">
+    <value>Neuložené zmeny priradenia tlačidiel</value>
+  </data>
+  <data name="ButtonMapping_KeepLeftClick" xml:space="preserve">
+    <value>Pred zmenou tohto tlačidla priraďte kliknutie ľavým tlačidlom inému tlačidlu.</value>
+  </data>
+  <data name="ButtonMapping_Buttons" xml:space="preserve">
+    <value>Tlačidlá myši</value>
+  </data>
+  <data name="ButtonMapping_Action" xml:space="preserve">
+    <value>Akcia vybraného tlačidla</value>
+  </data>
+  <data name="ButtonAction_Default" xml:space="preserve">
+    <value>Predvolená akcia</value>
+  </data>
+  <data name="ButtonAction_LeftClick" xml:space="preserve">
+    <value>Kliknutie ľavým tlačidlom</value>
+  </data>
+  <data name="ButtonAction_RightClick" xml:space="preserve">
+    <value>Kliknutie pravým tlačidlom</value>
+  </data>
+  <data name="ButtonAction_MiddleClick" xml:space="preserve">
+    <value>Kliknutie stredným tlačidlom</value>
+  </data>
+  <data name="ButtonAction_Back" xml:space="preserve">
+    <value>Späť</value>
+  </data>
+  <data name="ButtonAction_Forward" xml:space="preserve">
+    <value>Dopredu</value>
+  </data>
+  <data name="ButtonAction_DpiUp" xml:space="preserve">
+    <value>Zvýšiť DPI</value>
+  </data>
+  <data name="ButtonAction_DpiDown" xml:space="preserve">
+    <value>Znížiť DPI</value>
+  </data>
+  <data name="ButtonAction_Disabled" xml:space="preserve">
+    <value>Zakázané</value>
   </data>
 </root>

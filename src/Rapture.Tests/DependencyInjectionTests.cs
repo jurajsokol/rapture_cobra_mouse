@@ -17,7 +17,8 @@ public class DependencyInjectionTests
     [
         (typeof(LightingPageView), typeof(LightingPageViewModel)),
         (typeof(PerformancePageView), typeof(PerformancePageViewModel)),
-        (typeof(ProfilesPageView), typeof(ProfilesPageViewModel))
+        (typeof(ProfilesPageView), typeof(ProfilesPageViewModel)),
+        (typeof(ButtonMappingPageView), typeof(ButtonMappingPageViewModel))
     ];
 
     [Test]
@@ -64,6 +65,7 @@ public class DependencyInjectionTests
         Assert.That(viewModel.LightingPage, Is.SameAs(provider.GetRequiredService<LightingPageViewModel>()));
         Assert.That(viewModel.PerformancePage, Is.SameAs(provider.GetRequiredService<PerformancePageViewModel>()));
         Assert.That(viewModel.ProfilesPage, Is.SameAs(provider.GetRequiredService<ProfilesPageViewModel>()));
+        Assert.That(viewModel.ButtonMappingPage, Is.SameAs(provider.GetRequiredService<ButtonMappingPageViewModel>()));
         Assert.That(viewModel.Session, Is.SameAs(provider.GetRequiredService<IDeviceSession>()));
         Assert.That(viewModel.LightingPage.Session, Is.SameAs(viewModel.Session));
         Assert.That(viewModel.PerformancePage.Session, Is.SameAs(viewModel.Session));
@@ -86,7 +88,7 @@ public class DependencyInjectionTests
         Assert.That(window.GetParameters().Select(parameter => parameter.ParameterType), Is.EqualTo(new[]
         {
             typeof(MainWindowViewModel), typeof(IThemeService), typeof(LightingPageView), typeof(PerformancePageView),
-            typeof(ProfilesPageView)
+            typeof(ProfilesPageView), typeof(ButtonMappingPageView)
         }));
     }
 

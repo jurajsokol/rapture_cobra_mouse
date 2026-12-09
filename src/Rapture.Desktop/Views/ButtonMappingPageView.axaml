@@ -1,0 +1,185 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Avalonia.Controls.Converters"
+             xmlns:core="using:Rapture.Core"
+             xmlns:loc="using:Rapture.Desktop.Localization"
+             xmlns:vm="using:Rapture.Desktop.ViewModels"
+             x:Class="Rapture.Desktop.Views.ButtonMappingPageView"
+             x:DataType="vm:ButtonMappingPageViewModel">
+    <UserControl.Resources>
+        <conv:EnumToBoolConverter x:Key="RegionSelection" />
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border#AssignmentsCard">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="Viewbox#MappingMouse">
+            <Setter Property="MaxHeight" Value="400" />
+        </Style>
+        <Style Selector="Button.region.selected > Path">
+            <Setter Property="Fill" Value="{DynamicResource Brush.Accent.Subtle}" />
+            <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
+        </Style>
+        <Style Selector="ListBox.mappingButtons > ListBoxItem" x:DataType="vm:ButtonMappingOption">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="AutomationProperties.HelpText" Value="{Binding SelectedAction.Name}" />
+        </Style>
+
+        <ContainerQuery Name="Page" Query="max-width:640">
+            <Style Selector="Border#MappingMouseCard, Border#AssignmentsCard">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="Border#AssignmentsCard">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="0" />
+            </Style>
+            <Style Selector="Grid#MappingCards">
+                <Setter Property="RowSpacing" Value="{DynamicResource Space.Gap}" />
+            </Style>
+            <Style Selector="Viewbox#MappingMouse">
+                <Setter Property="MaxHeight" Value="220" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <Panel Margin="{DynamicResource Space.Page.Scroller}" Container.Name="Page" Container.Sizing="Width">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="{DynamicResource Space.Page.Content}" Spacing="{DynamicResource Space.Gap}">
+                <StackPanel Spacing="{DynamicResource Space.PageHead}">
+                    <TextBlock Classes="pageTitle" Text="{loc:Tr Page_ButtonMapping}" />
+                    <TextBlock Classes="pageSubtitle" Text="{loc:Tr ButtonMapping_Instructions}" />
+                </StackPanel>
+
+                <Border Classes="notice">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.Inline}">
+                        <Path Classes="icon muted" Data="{StaticResource Icon.Info}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="note" TextWrapping="Wrap" Text="{loc:Tr ButtonMapping_Notice}" />
+                    </Grid>
+                </Border>
+                <Border Classes="notice" IsVisible="{Binding IsMappingUnavailable}">
+                    <TextBlock Classes="note" TextWrapping="Wrap" Text="{Binding MappingUnavailableText}" />
+                </Border>
+
+                <Grid Name="MappingCards" ColumnDefinitions="*,1.25*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="{DynamicResource Space.Gap}">
+                    <Border Name="MappingMouseCard" Classes="card">
+                        <Viewbox Name="MappingMouse" Stretch="Uniform" StretchDirection="DownOnly">
+                            <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}">
+                                <Canvas Width="{DynamicResource Size.Mouse.Width}" Height="{DynamicResource Size.Mouse.Height}"
+                                        Clip="{StaticResource Geometry.Mouse.Shell}" IsHitTestVisible="False">
+                                    <Rectangle Classes="mouseBody" Width="{DynamicResource Size.Mouse.Width}"
+                                               Height="{DynamicResource Size.Mouse.Height}" />
+                                    <Rectangle Classes="mouseEdge" Width="{DynamicResource Size.Mouse.Width}"
+                                               Height="{DynamicResource Size.Mouse.Height}" />
+                                    <Path Classes="mousePanel" Data="{StaticResource Geometry.Mouse.Panel}" />
+                                    <Path Classes="seam" Data="{StaticResource Geometry.Mouse.Seams}" />
+                                    <Path Classes="strip unlit" Data="{StaticResource Geometry.Mouse.Strip}" />
+                                </Canvas>
+                                <Canvas IsHitTestVisible="False">
+                                    <Rectangle Classes="sideButton" Canvas.Left="33" Canvas.Top="150"
+                                               Width="7" Height="52" RadiusX="3.5" RadiusY="3.5" />
+                                    <Rectangle Classes="sideButton" Canvas.Left="33.5" Canvas.Top="206"
+                                               Width="7" Height="54" RadiusX="3.5" RadiusY="3.5" />
+                                    <Rectangle Classes="wheel" Canvas.Left="120" Canvas.Top="71"
+                                               Width="27" Height="58" RadiusX="7" RadiusY="7" />
+                                    <Path Classes="wheelRidges" Data="{StaticResource Geometry.Mouse.WheelRidges}" />
+                                    <Rectangle Classes="dpiButton" Canvas.Left="123" Canvas.Top="146"
+                                               Width="22" Height="53" RadiusX="11" RadiusY="11" />
+                                    <Line Classes="dpiSeam" StartPoint="123,172" EndPoint="145,172" />
+                                    <Ellipse Classes="ring unlit" Canvas.Left="111" Canvas.Top="327" Width="46" Height="46" />
+                                </Canvas>
+                                <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                        Classes.selected="{Binding SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Left}}"
+                                        Command="{Binding SelectButtonCommand}" CommandParameter="{x:Static core:ButtonRegion.Left}"
+                                        AutomationProperties.Name="{loc:Tr Region_Left}" ToolTip.Tip="{loc:Tr Region_Left}">
+                                    <Path Data="{StaticResource Geometry.Region.Left}" />
+                                </Button>
+                                <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                        Classes.selected="{Binding SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Right}}"
+                                        Command="{Binding SelectButtonCommand}" CommandParameter="{x:Static core:ButtonRegion.Right}"
+                                        AutomationProperties.Name="{loc:Tr Region_Right}" ToolTip.Tip="{loc:Tr Region_Right}">
+                                    <Path Data="{StaticResource Geometry.Region.Right}" />
+                                </Button>
+                                <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                        Classes.selected="{Binding SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Wheel}}"
+                                        Command="{Binding SelectButtonCommand}" CommandParameter="{x:Static core:ButtonRegion.Wheel}"
+                                        AutomationProperties.Name="{loc:Tr Region_Wheel}" ToolTip.Tip="{loc:Tr Region_Wheel}">
+                                    <Path Data="{StaticResource Geometry.Region.Wheel}" />
+                                </Button>
+                                <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                        Classes.selected="{Binding SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Upper}}"
+                                        Command="{Binding SelectButtonCommand}" CommandParameter="{x:Static core:ButtonRegion.Upper}"
+                                        AutomationProperties.Name="{loc:Tr Region_Upper}" ToolTip.Tip="{loc:Tr Region_Upper}">
+                                    <Path Data="{StaticResource Geometry.Region.Upper}" />
+                                </Button>
+                                <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                        Classes.selected="{Binding SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Lower}}"
+                                        Command="{Binding SelectButtonCommand}" CommandParameter="{x:Static core:ButtonRegion.Lower}"
+                                        AutomationProperties.Name="{loc:Tr Region_Lower}" ToolTip.Tip="{loc:Tr Region_Lower}">
+                                    <Path Data="{StaticResource Geometry.Region.Lower}" />
+                                </Button>
+                                <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                        Classes.selected="{Binding SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Front}}"
+                                        Command="{Binding SelectButtonCommand}" CommandParameter="{x:Static core:ButtonRegion.Front}"
+                                        AutomationProperties.Name="{loc:Tr Region_Front}" ToolTip.Tip="{loc:Tr Region_Front}">
+                                    <Path Data="{StaticResource Geometry.Region.Front}" />
+                                </Button>
+                                <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                        Classes.selected="{Binding SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Rear}}"
+                                        Command="{Binding SelectButtonCommand}" CommandParameter="{x:Static core:ButtonRegion.Rear}"
+                                        AutomationProperties.Name="{loc:Tr Region_Rear}" ToolTip.Tip="{loc:Tr Region_Rear}">
+                                    <Path Data="{StaticResource Geometry.Region.Rear}" />
+                                </Button>
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+
+                    <Border Name="AssignmentsCard" Classes="card">
+                        <StackPanel Spacing="{DynamicResource Space.Toolbar}">
+                            <ListBox Classes="mappingButtons" Theme="{StaticResource NavList}"
+                                     ItemsSource="{Binding Buttons}" SelectedItem="{Binding SelectedButton, Mode=TwoWay}"
+                                     AutomationProperties.Name="{loc:Tr ButtonMapping_Buttons}">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="{DynamicResource Space.Tight}" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ButtonMappingOption">
+                                        <Grid ColumnDefinitions="1.4*,*" ColumnSpacing="{DynamicResource Space.Field}">
+                                            <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <TextBlock Grid.Column="1" Classes="note" Text="{Binding SelectedAction.Name}"
+                                                       TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <StackPanel Spacing="{DynamicResource Space.Field}">
+                                <TextBlock Name="ActionLabel" Classes="label" Text="{loc:Tr ButtonMapping_Action}" />
+                                <ComboBox Classes="toolbar" HorizontalAlignment="Stretch" AutomationProperties.LabeledBy="{Binding #ActionLabel}"
+                                          IsEnabled="{Binding CanEditMapping}"
+                                          ItemsSource="{Binding Actions}" SelectedItem="{Binding ActionSelection, Mode=TwoWay}">
+                                    <ComboBox.Styles>
+                                        <Style Selector="ComboBoxItem" x:DataType="vm:ButtonActionOption">
+                                            <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
+                                        </Style>
+                                    </ComboBox.Styles>
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ButtonActionOption">
+                                            <TextBlock Text="{Binding Name}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Classes="note" TextWrapping="Wrap" Text="{loc:Tr ButtonMapping_KeepLeftClick}"
+                                           IsVisible="{Binding IsSelectedButtonOnlyLeftClick}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <Panel Height="72" IsVisible="{Binding HasPendingChanges}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Panel>
+</UserControl>

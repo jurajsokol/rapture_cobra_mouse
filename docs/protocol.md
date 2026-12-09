@@ -255,6 +255,31 @@ encoding and Apply sequence are covered by offline tests. Physical cycling
 through stages 6–8 and the combined DPI and polling sequence still need
 hardware verification.
 
+### Button assignments
+
+The builder at `0x00411eb0` sends `08 4d <profile>`, followed by 24
+three-byte assignments and two zero bytes. For the supported actions, the
+first byte of each assignment is the operation and the other two bytes are
+zero. The action lookup table starts at `0x004160d0`. The factory assignments
+come from the table at `0x00416b20`, decoded through that lookup table.
+
+| Button | Slot (zero-based) | Default operation |
+| --- | ---: | --- |
+| Left | 0 | Left click, `02` |
+| Right | 1 | Right click, `03` |
+| Wheel | 2 | Middle click, `04` |
+| Front side | 3 | Forward, `06` |
+| Rear side | 4 | Back, `05` |
+| Upper under wheel | 6 | DPI up, `0e` |
+| Lower under wheel | 7 | DPI down, `0f` |
+
+Disabled is operation `01`. The app uses factory operations in the remaining
+slots and requires at least one of the seven editable slots to contain
+operation `02`. A write on FA60 uses the shared `0c 04 <profile> 05`
+preparation and 400 ms delays. The report layout and slot order are based
+on the vendor binary and button controls. A controlled FA60 write and physical
+button check are still needed. There is no confirmed profile mapping readback.
+
 ### Macros
 
 The macro builder loops through five profiles and 24 button/action records per

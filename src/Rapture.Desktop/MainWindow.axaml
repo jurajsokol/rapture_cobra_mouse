@@ -238,6 +238,14 @@
                                          IsVisible="{Binding ProfilesPage.HasPendingProfileSwitch}" />
                             </Grid>
                         </ListBoxItem>
+                        <ListBoxItem AutomationProperties.Name="{loc:Tr Page_ButtonMapping}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
+                                <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.ButtonMapping}" />
+                                <TextBlock Grid.Column="1" Classes="navTitle" Text="{loc:Tr Page_ButtonMapping}" VerticalAlignment="Center" />
+                                <Ellipse Grid.Column="2" Classes="unsavedDot" IsVisible="{Binding ButtonMappingPage.HasPendingChanges}"
+                                         ToolTip.Tip="{loc:Tr ButtonMapping_Unsaved}" />
+                            </Grid>
+                        </ListBoxItem>
                     </ListBox>
                 </Border>
 
@@ -247,6 +255,7 @@
                     <ContentControl Name="LightingPageHost" IsVisible="{Binding IsLightingPage}" />
                     <ContentControl Name="PerformancePageHost" IsVisible="{Binding IsPerformancePage}" />
                     <ContentControl Name="ProfilesPageHost" IsVisible="{Binding IsProfilesPage}" />
+                    <ContentControl Name="ButtonMappingPageHost" IsVisible="{Binding IsButtonMappingPage}" />
                 </Grid>
             </Grid>
         </Panel>

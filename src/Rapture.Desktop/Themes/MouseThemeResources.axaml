@@ -12,5 +12,6 @@
         <ResourceInclude Source="avares://Rapture.Desktop/Themes/MouseTokens.axaml" />
         <ResourceInclude Source="avares://Rapture.Desktop/Themes/MouseBrushes.axaml" />
         <ResourceInclude Source="avares://Rapture.Desktop/Themes/MouseIcons.axaml" />
+        <ResourceInclude Source="avares://Rapture.Desktop/Themes/MouseGeometry.axaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

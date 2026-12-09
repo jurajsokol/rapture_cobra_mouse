@@ -16,7 +16,8 @@ namespace Rapture.Desktop
         private bool canClose;
 
         public MainWindow(MainWindowViewModel viewModel, IThemeService themeService, LightingPageView lightingPageView,
-            PerformancePageView performancePageView, ProfilesPageView profilesPageView)
+            PerformancePageView performancePageView, ProfilesPageView profilesPageView,
+            ButtonMappingPageView buttonMappingPageView)
         {
             InitializeComponent();
             // On Windows the shared title bar (AppTitleBar) draws the caption and its buttons.
@@ -28,6 +29,7 @@ namespace Rapture.Desktop
             LightingPageHost.Content = lightingPageView;
             PerformancePageHost.Content = performancePageView;
             ProfilesPageHost.Content = profilesPageView;
+            ButtonMappingPageHost.Content = buttonMappingPageView;
             ApplyTheme();
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
             // Tunnel so Escape reaches the handler before a focused control can mark it handled.

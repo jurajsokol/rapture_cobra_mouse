@@ -64,6 +64,10 @@ public sealed class HidCobraDeviceService : ICobraDeviceService
     public IAsyncEnumerable<CobraBatteryStatus> WatchBatteryAsync(CobraDeviceInfo device,
         CancellationToken cancellationToken = default) => battery.WatchAsync(device, cancellationToken);
 
+    public Task ApplyButtonMappingsAsync(CobraDeviceInfo device, int profile,
+        IReadOnlyDictionary<ButtonRegion, ButtonAction> mappings, CancellationToken cancellationToken = default) =>
+        settingsController.ApplyButtonMappingsAsync(device, profile, mappings, cancellationToken);
+
     public IAsyncEnumerable<CobraDeviceStatus> WatchDeviceAsync(CobraDeviceInfo device,
         CancellationToken cancellationToken = default) => battery.WatchDeviceAsync(device, cancellationToken);
 

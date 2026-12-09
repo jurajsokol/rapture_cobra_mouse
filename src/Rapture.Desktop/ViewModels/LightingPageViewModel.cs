@@ -22,6 +22,7 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
     private readonly IDeviceSession session;
     private readonly ILocalizer localizer;
     private readonly INavigationService navigation;
+    private readonly ButtonMappingPageViewModel buttonMappingPage;
     private readonly Dictionary<int, CobraLightingSettings> profileSelections = [];
     private readonly Dictionary<(string DevicePath, int Profile), CobraLightingSettings> appliedLighting = [];
     private bool isSyncingHexInput;
@@ -30,12 +31,13 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
     private MouseProfileOption? editingProfile;
 
     public LightingPageViewModel(ICobraDeviceService devices, IDeviceSession session, ILocalizer localizer,
-        INavigationService navigation)
+        INavigationService navigation, ButtonMappingPageViewModel buttonMappingPage)
     {
         this.devices = devices;
         this.session = session;
         this.localizer = localizer;
         this.navigation = navigation;
+        this.buttonMappingPage = buttonMappingPage;
 
         // Nine mockup presets plus Yellow, a color verified by USB capture.
         ColorPresets = Array.AsReadOnly<ColorPresetOption>(
@@ -443,15 +445,17 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
 
     public string ButtonRegionLabel => HoveredButtonRegion is { } region
         ? localizer[$"Region_{region}"]
-        : localizer["Region_MappingUnsupported"];
+        : localizer["Region_OpenMapping"];
     public bool IsButtonRegionHighlighted => HoveredButtonRegion is not null;
 
     [RelayCommand]
     private void ButtonRegionSelected(ButtonRegion? region)
     {
-        // TODO: Button mapping needs protocol work (see docs/application.md, "Next features").
-        // Until assignments can be written, selecting a region only highlights it in the preview.
-        HoveredButtonRegion = region;
+        if (region is { } button)
+        {
+            buttonMappingPage.SelectButtonCommand.Execute(button);
+            navigation.NavigateTo(AppPage.ButtonMapping);
+        }
     }
 
     // ---------------------------------------------------------------- Change tracking

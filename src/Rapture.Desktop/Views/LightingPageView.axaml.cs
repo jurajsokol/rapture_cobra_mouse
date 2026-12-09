@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Rapture.Core;
 using Rapture.Desktop.ViewModels;
 
 namespace Rapture.Desktop.Views;

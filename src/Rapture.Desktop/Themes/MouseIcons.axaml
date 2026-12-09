@@ -7,4 +7,5 @@
     <!-- Sidebar page icons on a 24 x 24 grid: a gauge (Performance) and stacked profiles (Profiles). -->
     <StreamGeometry x:Key="Icon.Page.Performance">M12,14 L16,10 M3.3,17 A9,9 0 1 1 20.7,17 M13.5,14 A1.5,1.5 0 1 1 10.5,14 A1.5,1.5 0 1 1 13.5,14 Z</StreamGeometry>
     <StreamGeometry x:Key="Icon.Page.Profiles">M4,5 H20 V9 H4 Z M4,12 H20 V16 H4 Z M4,19 H20</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Page.ButtonMapping">M12,3 A7,7 0 0 1 19,10 V14 A7,7 0 0 1 5,14 V10 A7,7 0 0 1 12,3 Z M5,11 H19 M12,3 V11</StreamGeometry>
 </ResourceDictionary>

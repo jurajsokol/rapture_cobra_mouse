@@ -108,8 +108,8 @@
   <data name="Region_Rear" xml:space="preserve">
     <value>Rear side button</value>
   </data>
-  <data name="Region_MappingUnsupported" xml:space="preserve">
-    <value>Button mapping is not supported yet</value>
+  <data name="Region_OpenMapping" xml:space="preserve">
+    <value>Open Button mapping</value>
   </data>
   <data name="Summary_ChooseMode" xml:space="preserve">
     <value>Choose a lighting mode</value>
@@ -547,7 +547,7 @@
     <value>Choose a profile to configure lighting or performance</value>
   </data>
   <data name="Unsaved_LeaveDetails" xml:space="preserve">
-    <value>You have unsaved changes. Apply saves changes from both pages before leaving.</value>
+    <value>You have unsaved changes. Apply sends them to the mouse before leaving.</value>
   </data>
   <data name="Unsaved_Cancel" xml:space="preserve">
     <value>Cancel</value>
@@ -599,5 +599,74 @@
   </data>
   <data name="Error_ProfileSwitch" xml:space="preserve">
     <value>Could not switch profiles</value>
+  </data>
+  <data name="Page_ButtonMapping" xml:space="preserve">
+    <value>Button mapping</value>
+  </data>
+  <data name="ButtonMapping_Instructions" xml:space="preserve">
+    <value>Select a mouse button on the diagram or in the list, then choose its action.</value>
+  </data>
+  <data name="ButtonMapping_Notice" xml:space="preserve">
+    <value>Apply replaces the entire button map for the selected profile. The editor uses defaults until this app writes that profile during the current session.</value>
+  </data>
+  <data name="ButtonMapping_SelectMouse" xml:space="preserve">
+    <value>Connect a Cobra Stealth and select a profile to edit its buttons.</value>
+  </data>
+  <data name="ButtonMapping_Unsupported" xml:space="preserve">
+    <value>Button mapping is available on the FA60 connection.</value>
+  </data>
+  <data name="ButtonMapping_Sending" xml:space="preserve">
+    <value>Sending button mappings to Profile {0}…</value>
+  </data>
+  <data name="ButtonMapping_Sent" xml:space="preserve">
+    <value>Button mappings sent to Profile {0}.</value>
+  </data>
+  <data name="ButtonMapping_Error" xml:space="preserve">
+    <value>Could not apply button mappings</value>
+  </data>
+  <data name="ButtonMapping_Reset" xml:space="preserve">
+    <value>Button mappings for Profile {0} reset.</value>
+  </data>
+  <data name="ButtonMapping_ApplyAllFailed" xml:space="preserve">
+    <value>Button mapping failed. {0}</value>
+  </data>
+  <data name="ButtonMapping_Unsaved" xml:space="preserve">
+    <value>Unsaved button mapping changes</value>
+  </data>
+  <data name="ButtonMapping_KeepLeftClick" xml:space="preserve">
+    <value>Assign Left click to another button before changing this one.</value>
+  </data>
+  <data name="ButtonMapping_Buttons" xml:space="preserve">
+    <value>Mouse buttons</value>
+  </data>
+  <data name="ButtonMapping_Action" xml:space="preserve">
+    <value>Action for the selected button</value>
+  </data>
+  <data name="ButtonAction_Default" xml:space="preserve">
+    <value>Default action</value>
+  </data>
+  <data name="ButtonAction_LeftClick" xml:space="preserve">
+    <value>Left click</value>
+  </data>
+  <data name="ButtonAction_RightClick" xml:space="preserve">
+    <value>Right click</value>
+  </data>
+  <data name="ButtonAction_MiddleClick" xml:space="preserve">
+    <value>Middle click</value>
+  </data>
+  <data name="ButtonAction_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="ButtonAction_Forward" xml:space="preserve">
+    <value>Forward</value>
+  </data>
+  <data name="ButtonAction_DpiUp" xml:space="preserve">
+    <value>Increase DPI</value>
+  </data>
+  <data name="ButtonAction_DpiDown" xml:space="preserve">
+    <value>Decrease DPI</value>
+  </data>
+  <data name="ButtonAction_Disabled" xml:space="preserve">
+    <value>Disabled</value>
   </data>
 </root>
