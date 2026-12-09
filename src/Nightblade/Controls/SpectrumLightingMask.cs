@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
@@ -12,12 +13,12 @@ namespace Nightblade.Controls;
 
 internal static class SpectrumLightingMask
 {
-    public static IBrush Create()
+    // The light that shines around the keycaps (halos, glows and the space bar light strip).
+    public static IBrush CreateGlow()
     {
-        using Stream asset = AssetLoader.Open(new Uri("avares://Nightblade/Assets/keyboard.svg"));
-        XElement artwork = XElement.Load(asset);
+        XElement artwork = LoadArtwork();
         XNamespace svg = artwork.Name.Namespace;
-        XElement keys = artwork.Elements(svg + "g").Single(group => (string?)group.Attribute("id") == "keys");
+        XElement keys = GetKeys(artwork);
         XElement spaceLight = artwork.Elements(svg + "rect").Single(element =>
             (string?)element.Attribute("id") == "space-light");
 
@@ -35,11 +36,35 @@ internal static class SpectrumLightingMask
         XElement glow = new(svg + "g", new XAttribute("mask", "url(#cap-cutouts)"),
             keys.Descendants(svg + "rect").Where(element => (string?)element.Attribute("class") is "halo" or "glow")
                 .Select(element => WithFill(element, "white")));
-        XElement mask = new(svg + "svg", artwork.Attributes(), new XElement(svg + "defs", capCutouts), glow,
-            keys.Descendants(svg + "text").Where(element => (string?)element.Attribute("class") == "legend")
-                .Select(element => WithFill(element, "white")),
-            WithFill(spaceLight, "white"));
+        return Render(new XElement(svg + "svg", artwork.Attributes(), new XElement(svg + "defs", capCutouts), glow,
+            WithFill(spaceLight, "white")));
+    }
 
+    // The key legends, lit from behind by the same light.
+    public static IBrush CreateLegends()
+    {
+        XElement artwork = LoadArtwork();
+        XNamespace svg = artwork.Name.Namespace;
+        IEnumerable<XElement> legends = GetKeys(artwork).Descendants(svg + "text")
+            .Where(element => (string?)element.Attribute("class") == "legend")
+            .Select(element => WithFill(element, "white"));
+        return Render(new XElement(svg + "svg", artwork.Attributes(), legends));
+    }
+
+    private static XElement LoadArtwork()
+    {
+        using Stream asset = AssetLoader.Open(new Uri("avares://Nightblade/Assets/keyboard.svg"));
+        return XElement.Load(asset);
+    }
+
+    private static XElement GetKeys(XElement artwork)
+    {
+        XNamespace svg = artwork.Name.Namespace;
+        return artwork.Elements(svg + "g").Single(group => (string?)group.Attribute("id") == "keys");
+    }
+
+    private static IBrush Render(XElement mask)
+    {
         using SvgSource source = SvgSource.LoadFromSvg(mask.ToString(SaveOptions.DisableFormatting));
         SvgImage image = new() { Source = source };
         PixelSize pixels = PixelSize.FromSize(image.Size, 2);

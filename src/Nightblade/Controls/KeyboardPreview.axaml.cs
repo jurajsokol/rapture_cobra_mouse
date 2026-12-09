@@ -151,9 +151,14 @@ public partial class KeyboardPreview : UserControl
         }
 
         if (change.Property == PreviewColorProperty || change.Property == KeyColorsProperty ||
-            change.Property == IsPaintingEnabledProperty || change.Property == BrightnessProperty ||
-            change.Property == IsSpectrumProperty)
+            change.Property == IsPaintingEnabledProperty || change.Property == IsSpectrumProperty)
         {
+            UpdateArtwork();
+        }
+        else if (change.Property == BrightnessProperty && (IsPaintingEnabled || !IsSpectrum))
+        {
+            // The static glow and legend colours scale with the brightness. In Spectrum the artwork CSS does not
+            // depend on it; SpectrumPreview recolours its layers itself.
             UpdateArtwork();
         }
     }
@@ -194,7 +199,17 @@ public partial class KeyboardPreview : UserControl
         }
 
         StringBuilder css = new();
-        AppendLightingCss(css, "#keys", IsPaintingEnabled || IsSpectrum ? Colors.Black : PreviewColor.GetValueOrDefault());
+        if (IsSpectrum)
+        {
+            // The spectrum overlay (SpectrumPreview) draws the lit legends. Unlit grey legends underneath would show
+            // as a grey fringe around the coloured ones, most visibly at low brightness.
+            AppendLightingCss(css, "#keys", Colors.Black, "none");
+        }
+        else
+        {
+            AppendLightingCss(css, "#keys", IsPaintingEnabled ? Colors.Black : PreviewColor.GetValueOrDefault());
+        }
+
         if (IsPaintingEnabled && KeyColors is { Count: > 0 } colors)
         {
             foreach (KeyboardKey key in KeyboardLayout.Default.Keys)
@@ -209,10 +224,14 @@ public partial class KeyboardPreview : UserControl
         SvgControl.SetCurrentCss(KeyboardArt, css.ToString());
     }
 
-    private void AppendLightingCss(StringBuilder css, string selector, Color color)
+    // Both the glow and the lit legends follow the brightness (see LightingBrightness); black (Off, unpainted keys)
+    // leaves the legends unlit grey. legendFill overrides the legend colour derived from the light colour.
+    private void AppendLightingCss(StringBuilder css, string selector, Color color, string? legendFill = null)
     {
-        string glow = $"#{color.R * Brightness / 16:X2}{color.G * Brightness / 16:X2}{color.B * Brightness / 16:X2}";
-        string legend = glow == "#000000" ? "#A1A1AA" : $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+        bool isUnlit = color.R == 0 && color.G == 0 && color.B == 0;
+        string glow = ToCss(LightingBrightness.Scale(color, LightingBrightness.GlowScale(Brightness)));
+        string legend = legendFill ??
+            (isUnlit ? "#A1A1AA" : ToCss(LightingBrightness.Scale(color, LightingBrightness.LegendScale(Brightness))));
         string glowSelectors = $"{selector} .halo, {selector} .glow";
         if (selector is "#keys" or "#key-Space")
         {
@@ -222,4 +241,6 @@ public partial class KeyboardPreview : UserControl
         css.AppendLine($"{glowSelectors} {{ fill: {glow}; }}");
         css.AppendLine($"{selector} .legend {{ fill: {legend}; }}");
     }
+
+    private static string ToCss(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 }

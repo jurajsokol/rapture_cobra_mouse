@@ -44,7 +44,10 @@
     <rect id="plate" x="20" y="29" width="990" height="287" rx="6" fill="#0a0a0c"/>
   </g>
 
-  <g id="keys">
+  <!-- The (visually neutral) group opacity makes Skia draw the keys in an offscreen layer, which renders the legend
+       text with greyscale antialiasing. Without it Skia uses LCD subpixel text, whose orange/blue fringes make the
+       small, scaled-down legends look multicoloured and smeared. -->
+  <g id="keys" opacity="0.999">
   <g id="key-Esc" class="key" data-key="Esc">
     <rect class="halo" x="23.6" y="39.0" width="45.0" height="40.5" rx="7" fill="url(#kbRgb)" opacity="0.22"/>
     <rect class="glow" x="26.1" y="40.0" width="40.0" height="37.5" rx="5" fill="url(#kbRgb)" opacity="0.95"/>

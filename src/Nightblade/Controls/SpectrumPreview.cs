@@ -3,12 +3,13 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Nightblade.Controls;
 
-internal sealed class SpectrumPreview : Border
+internal sealed class SpectrumPreview : Panel
 {
     public static readonly StyledProperty<int> SpeedProperty =
         AvaloniaProperty.Register<SpectrumPreview, int>(nameof(Speed), 12);
@@ -18,14 +19,27 @@ internal sealed class SpectrumPreview : Border
     private const double SlowCycleSeconds = 12.0;
     private const double FastCycleSeconds = 1.55;
 
-    private readonly SolidColorBrush spectrumBrush = new();
+    // Two layers share the cycling hue. Like the static effects (KeyboardPreview), the brightness dims both the glow
+    // around the keycaps and the legends, the legends down to a floor so they stay readable (see LightingBrightness).
+    private readonly SolidColorBrush glowBrush = new();
+    private readonly SolidColorBrush legendBrush = new();
+    private readonly Border glowLayer;
+    private readonly Border legendLayer;
     private readonly DispatcherTimer timer;
     private long lastFrameTimestamp;
     private double phase;
 
     public SpectrumPreview()
     {
-        Background = spectrumBrush;
+        glowLayer = new Border { Background = glowBrush };
+        legendLayer = new Border { Background = legendBrush };
+        Children.Add(glowLayer);
+        Children.Add(legendLayer);
+
+        // The masks are rendered at twice the artwork size and usually drawn smaller; filter them smoothly so the thin
+        // legend strokes do not break up.
+        RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.HighQuality);
+
         timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.0 / 30) };
         timer.Tick += (_, _) => Advance(Speed);
     }
@@ -79,7 +93,8 @@ internal sealed class SpectrumPreview : Border
         }
         else if (!timer.IsEnabled)
         {
-            OpacityMask ??= SpectrumLightingMask.Create();
+            glowLayer.OpacityMask ??= SpectrumLightingMask.CreateGlow();
+            legendLayer.OpacityMask ??= SpectrumLightingMask.CreateLegends();
             phase = 0;
             lastFrameTimestamp = Stopwatch.GetTimestamp();
             UpdateColor();
@@ -102,8 +117,9 @@ internal sealed class SpectrumPreview : Border
 
     private void UpdateColor()
     {
-        double hue = 360 * (1 - phase);
-        double value = Math.Clamp(Brightness, 1, 16) / 16.0;
-        spectrumBrush.Color = new HsvColor(1, hue % 360, 1, value).ToRgb();
+        double hue = (360 * (1 - phase)) % 360;
+        Color color = new HsvColor(1, hue, 1, 1).ToRgb();
+        glowBrush.Color = LightingBrightness.Scale(color, LightingBrightness.GlowScale(Brightness));
+        legendBrush.Color = LightingBrightness.Scale(color, LightingBrightness.LegendScale(Brightness));
     }
 }
