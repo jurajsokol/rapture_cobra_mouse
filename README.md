@@ -1,73 +1,63 @@
-# Rapture Cobra configuration software research
+# Rapture Cobra Stealth
 
-Research toward an independent, open source configuration application for the
-Rapture Cobra mouse on Windows and Linux.
+An independent, open-source desktop app for the **Rapture Cobra Stealth** mouse.
+Customize RGB lighting, tune DPI and polling rate, remap buttons, and switch between five onboard profiles.
 
-The initial hardware target is **Rapture COBRA STEALTH, black**, Alza order code
-**RPTGM003d**. See the
-[hardware record](docs/hardware.md). Connected USB identities and configuration
-collections match the application.
-The first supplied USB capture now confirms the vendor's lighting report and
-preliminary report sequence on `fa60`; independent replay remains to be tested.
+![Rapture Cobra Stealth app showing the Lighting page with a live mouse preview and amber RGB controls](docs/cobra-lighting-preview.png)
 
-The Avalonia application implements battery monitoring and lighting controls for
-profiles 1–5 on the captured FA60 connection: Off, Static, Breathing, Neon, Cycle
-breathing, Static (DPI), Breathing (DPI), Wave, and Marquee mixed color. Seven
-modes offer eight brightness levels. Wave uses fixed brightness. The DPI modes
-can cycle the palette or use the wheel color at Apply. Static (DPI) holds each displayed color
-steady. Breathing (DPI) fades it in and out at one of eight speeds. Each profile retains its
-own lighting selection for the current app session; Apply sends it to the selected
-profile. Profiles 2–5 follow the vendor builder and still need hardware validation.
-The companion CLI
-retains its Breathing color command. Packet tests,
-Windows builds, and read-only device discovery pass. UI behavior, independent
-lighting changes, Linux operation, and reconnect persistence still need validation.
+## Features
 
-## Run
+| Feature | What you can do |
+| --- | --- |
+| **RGB lighting** | Preview nine lighting modes and adjust color, brightness, speed, and direction where supported. |
+| **Performance** | Configure up to eight DPI stages, set their wheel colors, and choose a polling rate from 125 to 1000 Hz. |
+| **Profiles and buttons** | Switch between five onboard profiles and remap seven buttons per profile. |
+| **Battery and interface** | Monitor the mouse battery and choose light or dark mode in English, Czech, or Slovak. |
 
-Requires the .NET 11 SDK.
+## Compatibility
 
-```powershell
+The hardware target is the **Rapture Cobra Stealth, black** (Alza order code `RPTGM003d`). Configuration support depends on the USB connection the app detects.
+
+| USB ID | Available controls |
+| --- | --- |
+| `1d57:fa60` | Lighting, DPI, polling rate, profile switching, button mapping, and battery monitoring |
+| `1d57:fa61` | Device discovery and battery monitoring |
+
+Windows hardware checks have focused on the FA60 connection. Linux device access, profiles 2–5, and settings persistence after reconnecting still need hardware validation. See the [hardware notes](docs/hardware.md) and [application guide](docs/application.md).
+
+## Run from source
+
+Install the **.NET 11 SDK** and run these commands from a terminal.
+
+```sh
+git clone https://github.com/jurajsokol/rapture_cobra_mouse.git
+cd rapture_cobra_mouse
 dotnet run --project src/Rapture.Desktop
 ```
 
-Select the detected FA60 mouse, choose a profile and mode, adjust its color or brightness
-where available, and click **Apply N changes to Profile N** in the bottom bar. Apply
-sends pending lighting and performance edits from both pages to the selected profile.
-It shows **No changes** and is disabled when nothing is pending. **Reset**
-discards unsent edits on the current page. The application discovers devices on
-startup and sends settings only on Apply. The sun/moon button switches between
-dark and light themes.
-Battery monitoring starts automatically for the selected mouse and listens without
-sending commands. Levels are reported in 10% steps; wake the mouse if it is waiting.
-See [application usage and development](docs/application.md) for CLI commands,
-Linux permissions, project structure, testing, and current limits.
+Connect the mouse, select it in the top bar, and choose the profile you want to edit. Click **Apply** to send your pending edits to that profile. The editors start with sample or factory values and remember the changes you apply during the session.
 
-## Research
+On Linux, follow the [hidraw permissions setup](docs/application.md#linux-permissions) so the app can access the mouse. For command-line discovery, battery readings, and lighting commands, see the [CLI guide](docs/application.md#cli).
 
-- [Research findings and development options](docs/research.md)
-- [Exact hardware target](docs/hardware.md)
-- [Next steps and first hardware milestone](docs/next-steps.md)
-- [Application usage and development](docs/application.md)
-- [First captured color-change sequence](docs/capture-mouse-2026-12-03.md)
-- [Battery protocol and manual validation](docs/battery.md)
-- [Analysis workflow and next steps](docs/reverse-engineering.md)
-- [Initial protocol observations](docs/protocol.md)
-- [Read-only Windows HID inspector](tools/reverse-engineering/Inspect-CobraHid.py)
-- [Offline capture analyzer](tools/reverse-engineering/Analyze-CobraCapture.py)
+## Nightblade keyboard
 
+This repository also includes an experimental lighting app for the **CZC Nightblade GK600** keyboard (USB ID `0c45:8006`, revision `0151`). Key remapping is still in development. See the [keyboard protocol notes](docs/nightblade-protocol.md).
 
-The protocol notes contain configuration payload examples and binary fingerprints,
-not vendor executables or decompiled implementation files.
+```sh
+dotnet run --project src/Nightblade
+```
+
+## Development
+
+```sh
+dotnet build src/Rapture.slnx
+dotnet test src/Rapture.slnx
+```
+
+- [Project layout and development guide](docs/application.md#source-layout)
+- [Cobra protocol notes](docs/protocol.md)
+- [Reverse-engineering notes](docs/research.md)
 
 ## License
 
-This project is licensed under the GNU General Public License, version 3 only
-(`GPL-3.0-only`). See [LICENSE](LICENSE) for the full terms.
-
-You may use, modify, and redistribute this software under those terms. When you
-distribute the application or a modified version, you must make the corresponding
-source available to recipients as required by the GPL. The software is provided
-without any warranty; see the license for details.
-
-Third-party components remain subject to their respective licenses.
+[GNU General Public License v3.0 only](LICENSE) (`GPL-3.0-only`).
