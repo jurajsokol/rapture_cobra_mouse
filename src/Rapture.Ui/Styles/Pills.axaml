@@ -36,6 +36,28 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
     </Style>
 
+    <!-- Compact device status beside the brand in the title bar: a connection dot, the device name and a short
+         state ("Verified" / "Not verified"). Neutral surface in both themes; the dot carries the state color. -->
+    <Style Selector="Border.statusChip">
+        <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Control}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Pill}" />
+        <Setter Property="Padding" Value="{DynamicResource Space.StatusChip}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.statusChip TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.statusChip TextBlock.chipTitle">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+    </Style>
+    <Style Selector="Border.statusChip TextBlock.chipStatus">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
+    </Style>
+
     <!-- Status dot in the device picker. -->
     <Style Selector="Ellipse.statusDot">
         <Setter Property="Width" Value="{DynamicResource Size.StatusDot}" />

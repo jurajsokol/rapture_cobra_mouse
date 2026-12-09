@@ -10,7 +10,7 @@
     <Style Selector="TextBlock.brand">
         <Setter Property="FontFamily" Value="{DynamicResource Font.Heading}" />
         <Setter Property="FontSize" Value="{DynamicResource FontSize.Brand}" />
-        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="LetterSpacing" Value="{DynamicResource LetterSpacing.Brand}" />
     </Style>
     <Style Selector="TextBlock.h1">

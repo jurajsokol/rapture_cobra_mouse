@@ -2,17 +2,21 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Design tokens shared by every app. Device-specific tokens live in the apps (for example MouseTokens.axaml). -->
 
-    <!-- Corner radii -->
-    <CornerRadius x:Key="Radius.Card">16</CornerRadius>
-    <CornerRadius x:Key="Radius.Control">10</CornerRadius>
-    <CornerRadius x:Key="Radius.Segment.Group">12</CornerRadius>
-    <CornerRadius x:Key="Radius.Segment">9</CornerRadius>
+    <!-- Corner radii. Office / Windows 11 Fluent proportions: 8 px panels, 6 px controls, 4 px compact
+         toolbar controls in the title bar. -->
+    <CornerRadius x:Key="Radius.Card">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Control">6</CornerRadius>
+    <CornerRadius x:Key="Radius.Control.Compact">4</CornerRadius>
+    <CornerRadius x:Key="Radius.Segment.Group">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Segment">5</CornerRadius>
     <CornerRadius x:Key="Radius.Pill">999</CornerRadius>
     <CornerRadius x:Key="Radius.Swatch">18</CornerRadius>
     <CornerRadius x:Key="Radius.SwatchRing">22</CornerRadius>
-    <CornerRadius x:Key="Radius.ColorSpectrum">12</CornerRadius>
+    <CornerRadius x:Key="Radius.ColorSpectrum">8</CornerRadius>
     <CornerRadius x:Key="Radius.Marker">4</CornerRadius>
-    <CornerRadius x:Key="Radius.NavItem">12</CornerRadius>
+    <CornerRadius x:Key="Radius.NavItem">6</CornerRadius>
+    <!-- Accent bar (wide) or underline (tab row) that marks the current page in the sidebar. -->
+    <CornerRadius x:Key="Radius.NavIndicator">1.5</CornerRadius>
 
     <!-- Thickness: borders and padding -->
     <Thickness x:Key="Thickness.Border">1</Thickness>
@@ -22,7 +26,24 @@
     <Thickness x:Key="Thickness.DividerTop">0,1,0,0</Thickness>
     <Thickness x:Key="Space.Card">24</Thickness>
     <Thickness x:Key="Space.Page">28,24</Thickness>
-    <Thickness x:Key="Space.Bar">28,14</Thickness>
+    <!-- Scrolling pages: the scroller keeps the left page gutter and a narrow right edge, and the content inside
+         it keeps Space.Page. The extra right content margin is the gutter the vertical scroll bar sits in, so the
+         bar never covers the card edges, and the top / bottom margins scroll with the content. -->
+    <Thickness x:Key="Space.Page.Scroller">28,0,8,0</Thickness>
+    <Thickness x:Key="Space.Page.Content">0,24,20,32</Thickness>
+    <!-- Title bar with native decorations: the same 40 px first row as the custom caption below
+         (4 + 32 px compact controls + 4). -->
+    <Thickness x:Key="Space.Bar">16,4</Thickness>
+    <!-- Title bar when the window draws its own caption (Windows). Office-like: a calm 40 px row, the logo close to
+         the left edge and every item vertically centred on one line. The bar itself has no top, right or bottom
+         padding so the 46 x 32 caption buttons sit flush in the top-right corner; the brand and the end slot
+         carry equal top and bottom margins instead, which with the 32 px compact controls set the height of the
+         first row (4 + 32 + 4 = 40 px). -->
+    <Thickness x:Key="Space.TitleBar.Caption">16,0,0,0</Thickness>
+    <Thickness x:Key="Space.TitleBar.Brand">0,4,0,4</Thickness>
+    <Thickness x:Key="Space.TitleBar.End">16,4,0,4</Thickness>
+    <Thickness x:Key="Space.TitleBar.End.Native">16,0,0,0</Thickness>
+    <Thickness x:Key="Space.TitleBarDivider">12,0,0,0</Thickness>
     <Thickness x:Key="Space.Segment.Group">4</Thickness>
     <Thickness x:Key="Space.Segment">10,6</Thickness>
     <Thickness x:Key="Space.Button">18,0</Thickness>
@@ -31,6 +52,7 @@
     <Thickness x:Key="Space.Pill">14,8</Thickness>
     <Thickness x:Key="Space.Badge">10,6</Thickness>
     <Thickness x:Key="Space.Tag">6,1</Thickness>
+    <Thickness x:Key="Space.StatusChip">10,5,12,5</Thickness>
     <!-- Padding of inset blocks such as notices. -->
     <Thickness x:Key="Space.Stage">14,12</Thickness>
     <Thickness x:Key="Space.Swatch">4</Thickness>
@@ -38,10 +60,10 @@
     <Thickness x:Key="Space.KnobInset">1</Thickness>
     <Thickness x:Key="Space.KnobOutset">-1</Thickness>
     <Thickness x:Key="Space.SegmentItem">2</Thickness>
-    <!-- Sidebar and its page entries (mockup: 240 px column, 28 px left gutter, 56 px items). -->
+    <!-- Sidebar and its page entries (240 px column, 28 px left gutter, compact 48 px Fluent-style items). -->
     <Thickness x:Key="Space.Sidebar">28,24,0,24</Thickness>
     <Thickness x:Key="Space.Sidebar.Compact">28,16,28,0</Thickness>
-    <Thickness x:Key="Space.NavItem">14,8</Thickness>
+    <Thickness x:Key="Space.NavItem">12,8</Thickness>
     <Thickness x:Key="Space.CountBadge">6,0</Thickness>
 
     <!-- Spacing between elements -->
@@ -51,14 +73,25 @@
     <x:Double x:Key="Space.Inline">10</x:Double>
     <x:Double x:Key="Space.Toolbar">16</x:Double>
     <x:Double x:Key="Space.Tight">4</x:Double>
-    <x:Double x:Key="Space.Nav">6</x:Double>
+    <x:Double x:Key="Space.Nav">4</x:Double>
     <x:Double x:Key="Space.NavItem.Gap">12</x:Double>
     <x:Double x:Key="Space.PageHead">4</x:Double>
 
     <!-- Sizes -->
     <x:Double x:Key="Size.ControlHeight">44</x:Double>
+    <!-- Toolbar-sized controls in the title bar (combo boxes, icon buttons), like Office's quick access row. -->
+    <x:Double x:Key="Size.ControlHeight.Compact">32</x:Double>
     <x:Double x:Key="Size.SegmentHeight">44</x:Double>
     <x:Double x:Key="Size.IconButton">44</x:Double>
+    <!-- Borderless icon button in the title bar (TitleBarIconButton), sized like a toolbar button. -->
+    <x:Double x:Key="Size.IconButton.Compact">32</x:Double>
+    <!-- Caption buttons: the native Windows 10 / 11 size (46 x 32 at 100 % scaling), flush with the top-right
+         corner of the window, and a 10 x 10 glyph box (the Geometry.Caption.* design space). -->
+    <x:Double x:Key="Size.CaptionButton.Width">46</x:Double>
+    <x:Double x:Key="Size.CaptionButton.Height">32</x:Double>
+    <x:Double x:Key="Size.CaptionButton.Glyph">10</x:Double>
+    <!-- Vertical rule between the app's title bar controls and the caption buttons, centred on the controls. -->
+    <x:Double x:Key="Size.TitleBarDivider">16</x:Double>
     <x:Double x:Key="Size.Icon">18</x:Double>
     <x:Double x:Key="Size.Swatch">36</x:Double>
     <x:Double x:Key="Size.SwatchHit">44</x:Double>
@@ -68,13 +101,19 @@
     <x:Double x:Key="Size.ColorSlider">20</x:Double>
     <x:Double x:Key="Size.ColorKnob">20</x:Double>
     <x:Double x:Key="Size.ColorChip">44</x:Double>
-    <x:Double x:Key="Size.Logo">28</x:Double>
+    <!-- Brand logo: drawn in a 28 x 28 design space (Icon.Logo) and scaled to a small title bar icon. -->
+    <x:Double x:Key="Size.Logo">20</x:Double>
+    <x:Double x:Key="Size.Logo.Design">28</x:Double>
     <x:Double x:Key="Size.StatusDot">8</x:Double>
     <x:Double x:Key="Size.Divider">1</x:Double>
     <x:Double x:Key="Size.BusyIndicator">120</x:Double>
     <x:Double x:Key="Size.Shell.Max">1480</x:Double>
     <x:Double x:Key="Size.Sidebar">240</x:Double>
-    <x:Double x:Key="Size.NavItemMinHeight">56</x:Double>
+    <x:Double x:Key="Size.NavItemMinHeight">48</x:Double>
+    <!-- Page tabs in the narrow layout (title only). -->
+    <x:Double x:Key="Size.NavItemMinHeight.Compact">40</x:Double>
+    <x:Double x:Key="Size.NavIndicator.Length">16</x:Double>
+    <x:Double x:Key="Size.NavIndicator.Thickness">3</x:Double>
     <x:Double x:Key="Size.NavIcon">20</x:Double>
     <x:Double x:Key="Size.CountBadge">20</x:Double>
     <x:Double x:Key="Size.Stroke.Icon">2</x:Double>
@@ -83,6 +122,7 @@
     <x:Double x:Key="Size.Stroke.Hairline">1</x:Double>
     <x:Double x:Key="Size.Stroke.Logo">3</x:Double>
     <x:Double x:Key="Opacity.Disabled">0.45</x:Double>
+    <x:Double x:Key="Opacity.Caption.Inactive">0.6</x:Double>
 
     <!-- Typography -->
     <!-- Inter is bundled through WithInterFont() in each app. -->
@@ -94,14 +134,15 @@
     <x:Double x:Key="FontSize.Small">12</x:Double>
     <x:Double x:Key="FontSize.Label">12</x:Double>
     <x:Double x:Key="FontSize.Value">13</x:Double>
-    <x:Double x:Key="FontSize.Brand">18</x:Double>
+    <!-- Brand text in the title bar: small and calm, like the document title in Office. -->
+    <x:Double x:Key="FontSize.Brand">15</x:Double>
     <!-- Pages mockup: 28 px page titles, 22 px preview heading, 20 px card headings. -->
     <x:Double x:Key="FontSize.PageTitle">28</x:Double>
     <x:Double x:Key="FontSize.H1">22</x:Double>
     <x:Double x:Key="FontSize.H2">20</x:Double>
     <x:Double x:Key="FontSize.Hex">15</x:Double>
     <x:Double x:Key="FontSize.Eyebrow">12</x:Double>
-    <x:Double x:Key="LetterSpacing.Brand">0.7</x:Double>
+    <x:Double x:Key="LetterSpacing.Brand">0.3</x:Double>
     <x:Double x:Key="LetterSpacing.Eyebrow">1.4</x:Double>
 
     <!-- FluentTheme size overrides -->

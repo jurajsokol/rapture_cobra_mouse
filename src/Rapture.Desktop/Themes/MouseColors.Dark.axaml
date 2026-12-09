@@ -1,7 +1,8 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Mouse-only dark theme tokens. The shared ones are in avares://Rapture.Ui/Themes/Colors.Dark.axaml. -->
-    <Color x:Key="Color.Dpi.Selected">#2A1A0D</Color>
+    <!-- Accent-tinted surface, still distinct from the lighter dark grey backdrop and panels. -->
+    <Color x:Key="Color.Dpi.Selected">#3A2614</Color>
     <!-- Mockup glow: the lighting color at about 33% alpha (hex 55) in the dark theme. -->
     <x:Double x:Key="Opacity.Preview.Glow">0.33</x:Double>
 </ResourceDictionary>

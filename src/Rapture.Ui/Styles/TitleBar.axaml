@@ -3,42 +3,83 @@
     <!--
         Look and wide layout of AppTitleBar (Controls/AppTitleBar.axaml). These styles live at application
         level so that a window's own styles (for example a ContainerQuery named "TitleBar" that moves
-        ContentControl#TitleBarEnd to a second row) take precedence over them.
+        ContentControl#TitleBarEnd to a second row) take precedence over them. RaptureStyles.axaml includes this
+        file after the other shared styles, so the compact title bar overrides below win over the general control
+        styles (Inputs.axaml) without depending on selector specificity; within this file a general style always
+        comes before the more specific one that refines it.
+        Office-like (Windows 11) title bar: one calm surface that shares the window backdrop, with no hairline
+        below it, a small logo and brand, toolbar-sized (32 px) controls vertically centred on one 40 px line,
+        and the native-size caption buttons flush in the top-right corner.
+        The grid has no row spacing: an empty second row would otherwise still add the spacing below the
+        first row. A window that moves the end slot to the second row gives it its own top or bottom margin.
     -->
     <Style Selector="Border.topBar">
-        <Setter Property="Background" Value="{DynamicResource Brush.Background}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
-        <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Divider}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Header.Background}" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="{DynamicResource Space.Bar}" />
     </Style>
-    <!-- The window draws its own caption (Windows): header colors, and room for the caption buttons on the right. -->
+    <!-- The window draws its own caption (Windows). The bar has no top, right or bottom padding so the 46 x 32
+         caption buttons sit flush in the top-right corner (top-aligned, see CaptionButtons.axaml); the brand and
+         the end slot carry equal top and bottom margins instead, so they share one centre line with the divider,
+         and those margins set the height of the first row. -->
     <Style Selector="Border.topBar.customCaption">
-        <Setter Property="Background" Value="{DynamicResource Brush.Header.Background}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Header.Line}" />
-        <Setter Property="Padding" Value="24,0,0,12" />
+        <Setter Property="Padding" Value="{DynamicResource Space.TitleBar.Caption}" />
     </Style>
-    <Style Selector="Border.topBar.customCaption WrapPanel#TitleBarBrand">
-        <Setter Property="Margin" Value="0,12,0,0" />
-    </Style>
-    <Style Selector="Border.topBar.customCaption ContentControl#TitleBarEnd">
-        <Setter Property="Margin" Value="16,12,0,0" />
-    </Style>
-    <!-- Interactive controls in the bar keep their input instead of dragging the window. -->
-    <Style Selector="Border.topBar ComboBox, Border.topBar Button, Border.topBar HyperlinkButton">
-        <Setter Property="WindowDecorationProperties.ElementRole" Value="User" />
-    </Style>
+
     <!-- Wide placement of the end slot. Set by a style (not locally) so a window's queries can override it. -->
     <Style Selector="ContentControl#TitleBarEnd">
         <Setter Property="Grid.Column" Value="1" />
         <Setter Property="HorizontalAlignment" Value="Right" />
-        <Setter Property="Margin" Value="16,0,0,0" />
+        <Setter Property="Margin" Value="{DynamicResource Space.TitleBar.End.Native}" />
+    </Style>
+    <Style Selector="Border.topBar.customCaption WrapPanel#TitleBarBrand">
+        <Setter Property="Margin" Value="{DynamicResource Space.TitleBar.Brand}" />
+    </Style>
+    <Style Selector="Border.topBar.customCaption ContentControl#TitleBarEnd">
+        <Setter Property="Margin" Value="{DynamicResource Space.TitleBar.End}" />
     </Style>
 
-    <!-- Brand logo. -->
+    <!-- Interactive controls in the bar keep their input instead of dragging the window. -->
+    <Style Selector="Border.topBar ComboBox, Border.topBar Button, Border.topBar HyperlinkButton">
+        <Setter Property="WindowDecorationProperties.ElementRole" Value="User" />
+    </Style>
+
+    <!-- Compact, toolbar-sized combo boxes in the bar (the page combo boxes keep Size.ControlHeight): 32 px high,
+         small corners and regular weight, like the quick access and search row in Office. -->
+    <Style Selector="Border.topBar ComboBox.toolbar">
+        <Setter Property="MinHeight" Value="{DynamicResource Size.ControlHeight.Compact}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control.Compact}" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+
+    <!-- Hairline between the app's own controls and the caption buttons. It is centred on the first row, the centre
+         line of the end slot's controls, rather than on the shorter, top-aligned caption buttons, so it reads as the
+         end of the app's controls. A short 16 px hairline so the bar keeps little visual weight. Shown only
+         when there is an end slot; a window hides it (style, not local value) when its end slot moves to a second
+         row. -->
+    <Style Selector="Border#TitleBarDivider">
+        <Setter Property="Width" Value="{DynamicResource Size.Divider}" />
+        <Setter Property="Height" Value="{DynamicResource Size.TitleBarDivider}" />
+        <Setter Property="Margin" Value="{DynamicResource Space.TitleBarDivider}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Border.Strong}" />
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.topBar.hasEnd Border#TitleBarDivider">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <!-- Brand logo: the Icon.Logo geometry keeps its 28 x 28 design space and the Viewbox scales it (stroke
+         included) to a small title bar icon. -->
+    <Style Selector="Viewbox.logo">
+        <Setter Property="Width" Value="{DynamicResource Size.Logo}" />
+        <Setter Property="Height" Value="{DynamicResource Size.Logo}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style Selector="Path.logo">
         <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
         <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Logo}" />
-        <Setter Property="Width" Value="{DynamicResource Size.Logo}" />
-        <Setter Property="Height" Value="{DynamicResource Size.Logo}" />
+        <Setter Property="Width" Value="{DynamicResource Size.Logo.Design}" />
+        <Setter Property="Height" Value="{DynamicResource Size.Logo.Design}" />
     </Style>
 </Styles>

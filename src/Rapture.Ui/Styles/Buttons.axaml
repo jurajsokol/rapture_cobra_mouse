@@ -3,7 +3,7 @@
     <Styles.Resources>
         <!-- Outlined button. Base for every other button look. -->
         <ControlTheme x:Key="SecondaryButton" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
             <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Control}" />
             <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
@@ -41,7 +41,6 @@
             </Setter>
             <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="Background" Value="{DynamicResource Brush.Hover.Overlay}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Text.Muted}" />
             </Style>
             <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="Background" Value="{DynamicResource Brush.Accent.Subtle}" />
@@ -86,6 +85,26 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="Width" Value="{DynamicResource Size.IconButton}" />
             <Setter Property="Height" Value="{DynamicResource Size.IconButton}" />
+        </ControlTheme>
+
+        <!-- Borderless, toolbar-sized (32 px) icon button for the title bar (for example the theme toggle next to the
+             caption buttons), like Office's quick access buttons. It shares the caption buttons' hover and pressed
+             fills, so the two read as one group, with small 4 px corners. -->
+        <ControlTheme x:Key="TitleBarIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Transparent}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control.Compact}" />
+            <Setter Property="Width" Value="{DynamicResource Size.IconButton.Compact}" />
+            <Setter Property="Height" Value="{DynamicResource Size.IconButton.Compact}" />
+            <Setter Property="MinHeight" Value="{DynamicResource Size.IconButton.Compact}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource Brush.Caption.Hover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Transparent}" />
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource Brush.Caption.Pressed}" />
+            </Style>
         </ControlTheme>
 
         <!-- "Open source" link badge. -->

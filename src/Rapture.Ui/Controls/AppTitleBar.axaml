@@ -4,23 +4,30 @@
              x:Class="Rapture.Ui.Controls.AppTitleBar">
     <!--
         App title bar: logo and brand text, an app-specific start slot beside the brand, an end slot and,
-        when the hosting window draws its own caption, the minimize / maximize / close buttons.
+        when the hosting window draws its own caption, a divider and the minimize / maximize / close buttons.
         Look and wide layout: Styles/TitleBar.axaml and Styles/CaptionButtons.axaml. The slot contents keep the
         DataContext of the window. The grid is the size container "TitleBar", so a window can restyle
-        ContentControl#TitleBarEnd from a ContainerQuery named "TitleBar".
+        ContentControl#TitleBarEnd (and hide Border#TitleBarDivider) from a ContainerQuery named "TitleBar".
+        The caption group fills the height of the first row: the native-size (46 x 32) caption buttons are
+        top-aligned in it, flush with the window's top-right corner, while the divider stays centred on the row,
+        that is on the centre line of the brand and the end slot it separates from the buttons. The bar shares
+        the window backdrop (Office-like), so the page below continues it without a separator line.
     -->
     <Border Name="TitleBarBorder" Classes="topBar"
             Classes.customCaption="{Binding $parent[controls:AppTitleBar].IsCustomCaption}"
             Classes.inactive="{Binding !$parent[controls:AppTitleBar].IsWindowActive}"
+            Classes.hasEnd="{Binding $parent[controls:AppTitleBar].EndContent, Converter={x:Static ObjectConverters.IsNotNull}}"
             WindowDecorationProperties.ElementRole="TitleBar">
         <Grid Name="TitleBarGrid" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto"
-              RowSpacing="{DynamicResource Space.Inline}"
               Container.Name="TitleBar" Container.Sizing="Width">
             <WrapPanel Name="TitleBarBrand" ItemSpacing="{DynamicResource Space.Toolbar}" LineSpacing="{DynamicResource Space.Inline}"
                        VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}" VerticalAlignment="Center">
-                    <Path Classes="logo" Data="{Binding $parent[controls:AppTitleBar].LogoData}"
-                          IsVisible="{Binding $parent[controls:AppTitleBar].LogoData, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}" VerticalAlignment="Center">
+                    <!-- The geometry keeps its design space; the Viewbox scales it to the small title bar icon size. -->
+                    <Viewbox Classes="logo"
+                             IsVisible="{Binding $parent[controls:AppTitleBar].LogoData, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Path Classes="logo" Data="{Binding $parent[controls:AppTitleBar].LogoData}" />
+                    </Viewbox>
                     <TextBlock Classes="brand" Text="{Binding $parent[controls:AppTitleBar].BrandText}" VerticalAlignment="Center" />
                 </StackPanel>
                 <ContentControl Name="TitleBarStart" VerticalAlignment="Center"
@@ -31,8 +38,10 @@
             <ContentControl Name="TitleBarEnd" VerticalAlignment="Center"
                             Content="{Binding $parent[controls:AppTitleBar].EndContent}" />
 
-            <StackPanel Name="TitleBarCaptions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,0,0,0"
+            <StackPanel Name="TitleBarCaptions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Stretch"
                         IsVisible="{Binding $parent[controls:AppTitleBar].IsCustomCaption}">
+                <!-- Not hit-testable: the window can still be dragged over it. -->
+                <Border Name="TitleBarDivider" IsHitTestVisible="False" />
                 <Button Classes="caption" Theme="{StaticResource CaptionButton}"
                         Content="{StaticResource Geometry.Caption.Minimize}"
                         ToolTip.Tip="Minimize" AutomationProperties.Name="Minimize"

@@ -1,11 +1,14 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Content panel floating on the window backdrop, like the ribbon and the page in Office: panel surface,
+         8 px corners, an understated 1 px border and a very soft shadow (Shadow.Card, per theme). -->
     <Style Selector="Border.card">
         <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
         <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
         <Setter Property="CornerRadius" Value="{DynamicResource Radius.Card}" />
         <Setter Property="Padding" Value="{DynamicResource Space.Card}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Card}" />
     </Style>
 
     <!-- Notice shown instead of a control group that the device or mode does not support. -->

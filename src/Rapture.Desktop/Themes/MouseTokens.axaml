@@ -2,10 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Mouse-only design tokens. The shared tokens are in avares://Rapture.Ui/Themes/Tokens.axaml. -->
 
-    <!-- Corner radii: DPI stages and polling rate cards. -->
-    <CornerRadius x:Key="Radius.Stage">12</CornerRadius>
-    <CornerRadius x:Key="Radius.DpiRow">12</CornerRadius>
-    <CornerRadius x:Key="Radius.Rate">12</CornerRadius>
+    <!-- Corner radii: DPI stages and polling rate cards, matching the shared 8 px card radius. -->
+    <CornerRadius x:Key="Radius.Stage">8</CornerRadius>
+    <CornerRadius x:Key="Radius.DpiRow">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Rate">8</CornerRadius>
     <CornerRadius x:Key="Radius.RateIndicator">9</CornerRadius>
     <CornerRadius x:Key="Radius.DpiBar">8,8,4,4</CornerRadius>
 
@@ -50,8 +50,9 @@
     <x:Double x:Key="Size.Mouse.Width">300</x:Double>
     <x:Double x:Key="Size.Mouse.Height">460</x:Double>
     <x:Double x:Key="Size.Preview.Max">460</x:Double>
-    <x:Double x:Key="Size.Battery.Width">44</x:Double>
-    <x:Double x:Key="Size.Battery.Height">24</x:Double>
+    <!-- Title bar battery: 1.5 x its 22 x 12 design space, sized for the 40 px compact title bar. -->
+    <x:Double x:Key="Size.Battery.Width">33</x:Double>
+    <x:Double x:Key="Size.Battery.Height">18</x:Double>
     <x:Double x:Key="Size.Stroke.Strip">5</x:Double>
     <x:Double x:Key="Size.Stroke.StripGlow">10</x:Double>
     <x:Double x:Key="Size.Stroke.Ring">4</x:Double>

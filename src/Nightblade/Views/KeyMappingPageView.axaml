@@ -11,11 +11,13 @@
         Key mapping page: UI only. Key mapping is not implemented yet; selecting a key or an action only changes
         what this page shows, and Apply / Reset stay disabled. Nothing is sent to the keyboard.
     -->
-    <Panel Margin="{DynamicResource Space.Page}">
+    <!-- Same page frame as the Lighting page: page margins inside the scroller with a scroll bar gutter on the
+         right, the "Page" size container for the keyboard height, 16 px below the header and 20 px between cards. -->
+    <Panel Margin="{DynamicResource Space.Page.Scroller}" Container.Name="Page" Container.Sizing="Width">
         <ScrollViewer Name="KeyMappingPageScroller" Background="Transparent"
                       HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <StackPanel Spacing="{DynamicResource Space.Gap}" Margin="0,0,0,24">
-                <StackPanel Spacing="{DynamicResource Space.PageHead}">
+            <StackPanel Spacing="{DynamicResource Space.Gap}" Margin="{DynamicResource Space.Page.Content}">
+                <StackPanel Spacing="{DynamicResource Space.PageHead}" Margin="0,0,0,-4">
                     <TextBlock Classes="pageTitle" Text="Key mapping" />
                     <TextBlock Classes="pageSubtitle" Text="Choose a key on the keyboard and the action it should perform." />
                 </StackPanel>
@@ -35,7 +37,7 @@
                             <TextBlock Classes="eyebrow" Text="KEYBOARD" />
                             <TextBlock Classes="h1" Text="Select a key" TextWrapping="Wrap" />
                         </StackPanel>
-                        <controls:KeyboardPreview Grid.Row="1"
+                        <controls:KeyboardPreview Grid.Row="1" Classes="cardPreview"
                                                   IsKeySelectionEnabled="True"
                                                   SelectKeyCommand="{Binding SelectKeyCommand}"
                                                   SelectedKeyId="{Binding SelectedKeyId}" />
@@ -43,7 +45,8 @@
                 </Border>
 
                 <!-- ==================== Selected key and action -->
-                <Border Name="MappingCard" Classes="card" MaxWidth="560" HorizontalAlignment="Left">
+                <Border Name="MappingCard" Classes="card" MaxWidth="{DynamicResource Size.MappingCard.MaxWidth}"
+                        HorizontalAlignment="Left">
                     <StackPanel Spacing="{DynamicResource Space.Section}">
                         <TextBlock Classes="h2" Text="Mapping" />
 

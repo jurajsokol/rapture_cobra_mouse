@@ -1,0 +1,18 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Nightblade.Controls">
+    <!--
+        Keyboard-only styles, included after the shared Rapture.Ui styles. The pages are size containers named
+        "Page" (their scroller panel), so the queries below follow the page width, not the window width.
+    -->
+
+    <!-- Keyboard drawing inside a page card: limited height so the card does not fill the whole viewport. -->
+    <Style Selector="controls|KeyboardPreview.cardPreview">
+        <Setter Property="MaxHeight" Value="{DynamicResource Size.KeyboardPreview.MaxHeight}" />
+    </Style>
+    <ContainerQuery Name="Page" Query="min-width:1100">
+        <Style Selector="controls|KeyboardPreview.cardPreview">
+            <Setter Property="MaxHeight" Value="{DynamicResource Size.KeyboardPreview.MaxHeight.Wide}" />
+        </Style>
+    </ContainerQuery>
+</Styles>

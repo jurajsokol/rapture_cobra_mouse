@@ -1,18 +1,23 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Dark theme color tokens. Brushes.axaml exposes them as brushes. -->
-    <Color x:Key="Color.Header.Background">#0E0F11</Color>
-    <Color x:Key="Color.Header.Line">#2A2C31</Color>
+    <!-- Office dark mode: a dark grey window backdrop that the title bar shares (no separate header fill and no
+         hairline below it), and slightly lighter grey panels with a faint 1 px border floating on it. -->
+    <Color x:Key="Color.Header.Background">#1B1B1E</Color>
     <Color x:Key="Color.Caption.Text">#F2F3F5</Color>
     <Color x:Key="Color.Caption.Focus">#A3E635</Color>
-    <Color x:Key="Color.Background">#0C0C0E</Color>
-    <Color x:Key="Color.Panel">#141416</Color>
-    <Color x:Key="Color.Control">#1A1A1D</Color>
-    <Color x:Key="Color.Border">#232327</Color>
-    <Color x:Key="Color.Border.Strong">#2E2E33</Color>
+    <!-- Native-style caption button fills: a subtle translucent white on the dark header. -->
+    <Color x:Key="Color.Caption.Hover">#1AFFFFFF</Color>
+    <Color x:Key="Color.Caption.Pressed">#2BFFFFFF</Color>
+    <Color x:Key="Color.Background">#1B1B1E</Color>
+    <Color x:Key="Color.Panel">#26262A</Color>
+    <!-- Resting fill of combo boxes, text fields and buttons: a step lighter than the panels they sit on. -->
+    <Color x:Key="Color.Control">#2F2F34</Color>
+    <Color x:Key="Color.Border">#323237</Color>
+    <Color x:Key="Color.Border.Strong">#414148</Color>
     <!-- Subtle outline shared by interactive controls in their resting state. -->
-    <Color x:Key="Color.Border.Control">#2E2E33</Color>
-    <Color x:Key="Color.Segment.Selected">#2A2A2F</Color>
+    <Color x:Key="Color.Border.Control">#414148</Color>
+    <Color x:Key="Color.Segment.Selected">#3A3A40</Color>
     <Color x:Key="Color.Segment.Shadow">#00000000</Color>
     <Color x:Key="Color.Text">#ECECEE</Color>
     <Color x:Key="Color.Text.Muted">#9A9AA3</Color>
@@ -26,12 +31,16 @@
     <Color x:Key="Color.Badge">#5C3313</Color>
     <Color x:Key="Color.Icon">#C9CFDB</Color>
     <Color x:Key="Color.Swatch.Ring">#6B6B75</Color>
-    <Color x:Key="Color.Swatch.Gap">#141416</Color>
+    <Color x:Key="Color.Swatch.Gap">#26262A</Color>
     <Color x:Key="Color.Error">#FF8A80</Color>
     <Color x:Key="Color.Warning">#FFC94D</Color>
     <Color x:Key="Color.Success">#7EE2A8</Color>
     <Color x:Key="Color.Focus.Ring">#FF8A2B</Color>
     <Color x:Key="Color.Hover.Overlay">#14FFFFFF</Color>
+    <!-- Subtle fill of the current sidebar page (Fluent selected list item), a step above the hover fill. -->
+    <Color x:Key="Color.Selected.Overlay">#1FFFFFFF</Color>
+    <!-- Cards: a faint shadow only; on the dark backdrop the lighter panel color does most of the lifting. -->
+    <BoxShadows x:Key="Shadow.Card">0 1 2 0 #33000000</BoxShadows>
     <!-- The dark theme raises the selected segment with fill only, without a shadow. -->
     <BoxShadows x:Key="Shadow.Segment.Selected">0 0 0 0 #00000000</BoxShadows>
 

@@ -4,6 +4,9 @@
         <!--
             One sidebar page entry. Entries use ListBox selection, so they are focusable, follow the
             arrow keys and expose their selected state to assistive technology.
+            Fluent / Office list item look: compact, 6 px corners, a subtle hover fill, and the current page marked by
+            a subtle fill plus a short accent bar on the left (PART_NavIndicator). A window's narrow layout can turn
+            the bar into an underline by restyling Border#PART_NavIndicator (style, not a template value).
         -->
         <ControlTheme x:Key="NavItem" TargetType="ListBoxItem">
             <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
@@ -38,18 +41,31 @@
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        <Border Name="PART_NavIndicator" IsHitTestVisible="False" />
                     </Panel>
                 </ControlTemplate>
             </Setter>
+            <!-- Current page marker: sized and placed by styles so a window's narrow layout can override them. -->
+            <Style Selector="^ /template/ Border#PART_NavIndicator">
+                <Setter Property="Width" Value="{DynamicResource Size.NavIndicator.Thickness}" />
+                <Setter Property="Height" Value="{DynamicResource Size.NavIndicator.Length}" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="CornerRadius" Value="{DynamicResource Radius.NavIndicator}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
             <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Hover.Overlay}" />
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
             </Style>
-            <!-- Current page: raised panel surface, outline and full-strength text (mockup aria-current). -->
+            <!-- Current page: subtle fill, full-strength text and the accent marker (state never relies on fill alone). -->
             <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Selected.Overlay}" />
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            </Style>
+            <Style Selector="^:selected /template/ Border#PART_NavIndicator">
+                <Setter Property="IsVisible" Value="True" />
             </Style>
             <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
                 <Setter Property="IsVisible" Value="True" />

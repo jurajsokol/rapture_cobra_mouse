@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Keyboard-only tokens. The shared tokens come from Rapture.Ui (Themes/Tokens.axaml). -->
+
+    <!-- Height limit of the keyboard drawing in the page cards (artwork 1016 x 428). At the default window size
+         the drawing then stays about 710 px wide, large enough to click single keys, and the controls below the
+         preview start within the first screen. Wide pages allow a larger drawing. -->
+    <x:Double x:Key="Size.KeyboardPreview.MaxHeight">300</x:Double>
+    <x:Double x:Key="Size.KeyboardPreview.MaxHeight.Wide">360</x:Double>
+    <!-- Mapping card width on the key mapping page, so its fields do not stretch across a wide page. -->
+    <x:Double x:Key="Size.MappingCard.MaxWidth">560</x:Double>
+</ResourceDictionary>

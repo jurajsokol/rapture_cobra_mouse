@@ -12,8 +12,9 @@
         <Style Selector="Border#DeviceCard">
             <Setter Property="Grid.Column" Value="1" />
         </Style>
-        <!-- When the two cards no longer fit side by side they stack. -->
-        <ContainerQuery Name="Page" Query="max-width:880">
+        <!-- When the two cards no longer fit side by side they stack. The "Page" container includes the 20 px
+             scroll bar gutter (Space.Page.Content), so 900 here is the former 880 px content width. -->
+        <ContainerQuery Name="Page" Query="max-width:900">
             <Style Selector="Grid#LightingCards">
                 <Setter Property="RowSpacing" Value="{DynamicResource Space.Gap}" />
             </Style>
@@ -28,11 +29,14 @@
         </ContainerQuery>
     </UserControl.Styles>
 
-    <!-- The page container: the cards stack when the page gets narrow (see the "Page" container query). -->
-    <Panel Margin="{DynamicResource Space.Page}" Container.Name="Page" Container.Sizing="Width">
+    <!-- The page container: the cards stack when the page gets narrow (see the "Page" container query).
+         The page margins sit inside the scroller (Space.Page.Content), so the header and cards scroll together up to
+         the title bar, and the content keeps a right gutter for the vertical scroll bar. Layout: a moderate-height
+         preview on top (the keyboard is too wide for a side-by-side layout), the controls directly below it. -->
+    <Panel Margin="{DynamicResource Space.Page.Scroller}" Container.Name="Page" Container.Sizing="Width">
         <ScrollViewer Name="LightingPageScroller" Background="Transparent"
                       HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <Grid RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,24">
+            <Grid RowDefinitions="Auto,Auto,Auto" Margin="{DynamicResource Space.Page.Content}">
                 <StackPanel Spacing="{DynamicResource Space.PageHead}">
                     <TextBlock Classes="pageTitle" Text="Lighting" />
                     <TextBlock Classes="pageSubtitle" Text="Choose a lighting effect for the keyboard, paint single keys and apply it over USB." />
@@ -49,7 +53,7 @@
                             <TextBlock Grid.Column="1" Classes="meta" Text="{Binding SelectedEffect.Name}"
                                        VerticalAlignment="Top" TextAlignment="Right" TextWrapping="Wrap" />
                         </Grid>
-                        <controls:KeyboardPreview Grid.Row="1"
+                        <controls:KeyboardPreview Grid.Row="1" Classes="cardPreview"
                                                   PaintKeyCommand="{Binding PaintKeyCommand}"
                                                   IsPaintingEnabled="{Binding SelectedEffect.IsCustom}"
                                                   KeyColors="{Binding KeyColors}"

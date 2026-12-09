@@ -1,21 +1,30 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Styles.Resources>
+        <!-- Native-style (Segoe Fluent "Chrome*") glyphs in a 10 x 10 design space, drawn with a 1 px stroke.
+             Coordinates sit on half pixels so the 1 px strokes stay crisp at 100 % scaling. -->
         <StreamGeometry x:Key="Geometry.Caption.Minimize">M0,5.5 H10</StreamGeometry>
         <StreamGeometry x:Key="Geometry.Caption.Maximize">
-            M2,0.5 H8 A1.5,1.5 0 0 1 9.5,2 V8 A1.5,1.5 0 0 1 8,9.5 H2
-            A1.5,1.5 0 0 1 0.5,8 V2 A1.5,1.5 0 0 1 2,0.5 Z
+            M1.5,0.5 H8.5 A1,1 0 0 1 9.5,1.5 V8.5 A1,1 0 0 1 8.5,9.5 H1.5
+            A1,1 0 0 1 0.5,8.5 V1.5 A1,1 0 0 1 1.5,0.5 Z
         </StreamGeometry>
+        <!-- Restore: a front square in the lower left and the visible corner of a second square behind it. -->
         <StreamGeometry x:Key="Geometry.Caption.Restore">
-            M2.5,2 A1.5,1.5 0 0 1 4,0.5 H8 A1.5,1.5 0 0 1 9.5,2 V6 A1.5,1.5 0 0 1 8,7.5
-            M2,2.5 H6 A1.5,1.5 0 0 1 7.5,4 V8 A1.5,1.5 0 0 1 6,9.5 H2
-            A1.5,1.5 0 0 1 0.5,8 V4 A1.5,1.5 0 0 1 2,2.5 Z
+            M2.5,1.5 A1,1 0 0 1 3.5,0.5 H8.5 A1,1 0 0 1 9.5,1.5 V6.5 A1,1 0 0 1 8.5,7.5
+            M1.5,2.5 H6.5 A1,1 0 0 1 7.5,3.5 V8.5 A1,1 0 0 1 6.5,9.5 H1.5
+            A1,1 0 0 1 0.5,8.5 V3.5 A1,1 0 0 1 1.5,2.5 Z
         </StreamGeometry>
         <StreamGeometry x:Key="Geometry.Caption.Close">M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5</StreamGeometry>
 
         <ControlTheme x:Key="CaptionButton" TargetType="Button">
-            <Setter Property="Width" Value="46" />
-            <Setter Property="Height" Value="40" />
+            <!-- Native Windows caption button: a fixed 46 x 32 box, top-aligned so the row of buttons sits flush in
+                 the window's top-right corner whatever the height of the title bar row. No border, corner radius or
+                 padding; only the background fill changes with the state. -->
+            <Setter Property="Width" Value="{DynamicResource Size.CaptionButton.Width}" />
+            <Setter Property="Height" Value="{DynamicResource Size.CaptionButton.Height}" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
             <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
             <Setter Property="Foreground" Value="{DynamicResource Brush.Caption.Text}" />
             <Setter Property="Cursor" Value="Arrow" />
@@ -23,7 +32,9 @@
             <Setter Property="Template">
                 <ControlTemplate TargetType="Button">
                     <Panel Background="{TemplateBinding Background}">
-                        <Canvas Name="CaptionGlyph" Width="10" Height="10"
+                        <Canvas Name="CaptionGlyph"
+                                Width="{DynamicResource Size.CaptionButton.Glyph}"
+                                Height="{DynamicResource Size.CaptionButton.Glyph}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center"
                                 IsHitTestVisible="False">
                             <Path Data="{TemplateBinding Content}" Stroke="{TemplateBinding Foreground}"
@@ -55,8 +66,9 @@
         </ControlTheme>
     </Styles.Resources>
 
+    <!-- Inactive window: the glyphs dim like native caption buttons, but stay legible on the header color. -->
     <Style Selector="Border.topBar.inactive Button.caption:not(:pointerover):not(:pressed) /template/ Canvas#CaptionGlyph">
-        <Setter Property="Opacity" Value="0.45" />
+        <Setter Property="Opacity" Value="{DynamicResource Opacity.Caption.Inactive}" />
     </Style>
     <Style Selector="Button.caption.maximize">
         <Setter Property="Content" Value="{StaticResource Geometry.Caption.Maximize}" />

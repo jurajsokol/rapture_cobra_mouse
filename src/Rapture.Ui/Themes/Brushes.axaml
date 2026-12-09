@@ -7,11 +7,10 @@
     -->
     <SolidColorBrush x:Key="Brush.Background" Color="{DynamicResource Color.Background}" />
     <SolidColorBrush x:Key="Brush.Header.Background" Color="{DynamicResource Color.Header.Background}" />
-    <SolidColorBrush x:Key="Brush.Header.Line" Color="{DynamicResource Color.Header.Line}" />
     <SolidColorBrush x:Key="Brush.Caption.Text" Color="{DynamicResource Color.Caption.Text}" />
     <SolidColorBrush x:Key="Brush.Caption.Focus" Color="{DynamicResource Color.Caption.Focus}" />
-    <SolidColorBrush x:Key="Brush.Caption.Hover" Color="#2E808080" />
-    <SolidColorBrush x:Key="Brush.Caption.Pressed" Color="#47808080" />
+    <SolidColorBrush x:Key="Brush.Caption.Hover" Color="{DynamicResource Color.Caption.Hover}" />
+    <SolidColorBrush x:Key="Brush.Caption.Pressed" Color="{DynamicResource Color.Caption.Pressed}" />
     <SolidColorBrush x:Key="Brush.Caption.Close.Hover" Color="#C42B1C" />
     <SolidColorBrush x:Key="Brush.Caption.Close.Pressed" Color="#A12619" />
     <SolidColorBrush x:Key="Brush.Caption.Close.Text" Color="#FFFFFF" />
@@ -40,6 +39,7 @@
     <SolidColorBrush x:Key="Brush.Success" Color="{DynamicResource Color.Success}" />
     <SolidColorBrush x:Key="Brush.Focus.Ring" Color="{DynamicResource Color.Focus.Ring}" />
     <SolidColorBrush x:Key="Brush.Hover.Overlay" Color="{DynamicResource Color.Hover.Overlay}" />
+    <SolidColorBrush x:Key="Brush.Selected.Overlay" Color="{DynamicResource Color.Selected.Overlay}" />
     <SolidColorBrush x:Key="Brush.Transparent" Color="Transparent" />
 
     <!-- Color knob rings (ColorPicker.axaml): white inner ring and dark outer ring in both themes. -->
@@ -72,10 +72,11 @@
     <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="Brush.Accent.Subtle" />
     <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="Brush.Accent.Subtle" />
 
-    <StaticResource x:Key="TextControlBackground" ResourceKey="Brush.Background" />
-    <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="Brush.Background" />
-    <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Brush.Background" />
-    <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="Brush.Control" />
+    <!-- Text fields share the combo boxes' control fill (Fluent), so inputs on a card read as one family. -->
+    <StaticResource x:Key="TextControlBackground" ResourceKey="Brush.Control" />
+    <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="Brush.Control" />
+    <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Brush.Control" />
+    <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="Brush.Background" />
     <StaticResource x:Key="TextControlBorderBrush" ResourceKey="Brush.Border.Control" />
     <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="Brush.Text.Muted" />
     <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Brush.Accent" />

@@ -51,6 +51,16 @@
             <Style Selector="TextBlock.navSummary">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
+            <!-- Page tabs: compact, and the current page marker becomes a short accent underline (Office tabs). -->
+            <Style Selector="ListBox.nav ListBoxItem">
+                <Setter Property="MinHeight" Value="{DynamicResource Size.NavItemMinHeight.Compact}" />
+            </Style>
+            <Style Selector="ListBox.nav ListBoxItem /template/ Border#PART_NavIndicator">
+                <Setter Property="Width" Value="{DynamicResource Size.NavIndicator.Length}" />
+                <Setter Property="Height" Value="{DynamicResource Size.NavIndicator.Thickness}" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Bottom" />
+            </Style>
         </ContainerQuery>
         <!-- Every list here and in the hosted pages is short and unscrolled; selecting an item must not scroll the page. -->
         <Style Selector="ListBox">
@@ -60,28 +70,34 @@
 
     <DockPanel>
         <!-- ============================================================ Top bar -->
-        <!-- Shared title bar (Rapture.Ui): logo, brand and caption buttons; device status beside the brand, theme toggle at the end. -->
+        <!-- Shared title bar (Rapture.Ui), Office-like: one 40 px line on the window backdrop with the small logo,
+             the brand and the device status chip left-weighted, and the theme toggle at the end. The toggle is a
+             borderless 32 px toolbar button (TitleBarIconButton) that shares the caption buttons' hover fill; the
+             shared soft divider, centred on the toggle, separates it from the native-size caption buttons in the
+             top-right corner. -->
         <ui:AppTitleBar DockPanel.Dock="Top" BrandText="Nightblade" LogoData="{StaticResource Icon.Logo}">
             <ui:AppTitleBar.StartContent>
-                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}" VerticalAlignment="Center"
-                            WindowDecorationProperties.ElementRole="User"
-                            ToolTip.Tip="{Binding ConnectionText}">
-                    <Border Classes="connectionDot" Classes.connected="{Binding IsDeviceVerified}" VerticalAlignment="Center"
-                            AutomationProperties.Name="{Binding ConnectionText}" />
-                    <TextBlock Classes="muted" Text="GK600" VerticalAlignment="Center" />
-                </StackPanel>
+                <!-- ElementRole User: the chip takes pointer input, so its tooltip (the full status) can open. -->
+                <Border Classes="statusChip" WindowDecorationProperties.ElementRole="User"
+                        ToolTip.Tip="{Binding ConnectionText}"
+                        AutomationProperties.Name="{Binding ConnectionText}">
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}">
+                        <Border Classes="connectionDot" Classes.connected="{Binding IsDeviceVerified}" VerticalAlignment="Center" />
+                        <TextBlock Classes="chipTitle" Text="GK600" />
+                        <TextBlock Classes="chipStatus" Text="Verified" IsVisible="{Binding IsDeviceVerified}" />
+                        <TextBlock Classes="chipStatus" Text="Not verified" IsVisible="{Binding !IsDeviceVerified}" />
+                    </StackPanel>
+                </Border>
             </ui:AppTitleBar.StartContent>
             <ui:AppTitleBar.EndContent>
-                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}" VerticalAlignment="Center">
-                    <Button Theme="{StaticResource IconButton}" Command="{Binding ToggleThemeCommand}"
-                            ToolTip.Tip="{Binding ThemeToggleLabel}"
-                            AutomationProperties.Name="{Binding ThemeToggleLabel}">
-                        <Panel>
-                            <Path Classes="icon" Data="{StaticResource Icon.Sun}" IsVisible="{Binding IsDarkTheme}" />
-                            <Path Classes="icon" Data="{StaticResource Icon.Moon}" IsVisible="{Binding !IsDarkTheme}" />
-                        </Panel>
-                    </Button>
-                </StackPanel>
+                <Button Theme="{StaticResource TitleBarIconButton}" Command="{Binding ToggleThemeCommand}"
+                        ToolTip.Tip="{Binding ThemeToggleLabel}"
+                        AutomationProperties.Name="{Binding ThemeToggleLabel}">
+                    <Panel>
+                        <Path Classes="icon" Data="{StaticResource Icon.Sun}" IsVisible="{Binding IsDarkTheme}" />
+                        <Path Classes="icon" Data="{StaticResource Icon.Moon}" IsVisible="{Binding !IsDarkTheme}" />
+                    </Panel>
+                </Button>
             </ui:AppTitleBar.EndContent>
         </ui:AppTitleBar>
 

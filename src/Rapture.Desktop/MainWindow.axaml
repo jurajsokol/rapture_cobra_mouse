@@ -39,13 +39,23 @@
             </Setter>
         </Style>
 
-        <!-- "TitleBar" is the size container inside AppTitleBar: below 1100 px its end slot moves to a second row. -->
+        <!-- "TitleBar" is the size container inside AppTitleBar: below 1100 px its end slot moves to a second row.
+             The title bar grid has no row spacing, so the second row brings its own: a gap above it with native
+             decorations, and the bar's bottom padding with the custom caption (the brand row already ends with a
+             4 px margin there, and the 32 px brand row lines up with the caption buttons). The divider before the
+             caption buttons only makes sense beside the end slot. -->
         <ContainerQuery Name="TitleBar" Query="max-width:1100">
             <Style Selector="ContentControl#TitleBarEnd">
                 <Setter Property="Grid.Row" Value="1" />
                 <Setter Property="Grid.Column" Value="0" />
                 <Setter Property="Grid.ColumnSpan" Value="3" />
-                <Setter Property="Margin" Value="0" />
+                <Setter Property="Margin" Value="0,6,0,0" />
+            </Style>
+            <Style Selector="Border.topBar.customCaption ContentControl#TitleBarEnd">
+                <Setter Property="Margin" Value="0,0,0,8" />
+            </Style>
+            <Style Selector="Border#TitleBarDivider">
+                <Setter Property="IsVisible" Value="False" />
             </Style>
         </ContainerQuery>
         <!-- Narrow windows (mockup: 900 px): the sidebar becomes a row of page tabs above the page. -->
@@ -70,6 +80,16 @@
             <Style Selector="TextBlock.navSummary">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
+            <!-- Page tabs: compact, and the current page marker becomes a short accent underline (Office tabs). -->
+            <Style Selector="ListBox.nav ListBoxItem">
+                <Setter Property="MinHeight" Value="{DynamicResource Size.NavItemMinHeight.Compact}" />
+            </Style>
+            <Style Selector="ListBox.nav ListBoxItem /template/ Border#PART_NavIndicator">
+                <Setter Property="Width" Value="{DynamicResource Size.NavIndicator.Length}" />
+                <Setter Property="Height" Value="{DynamicResource Size.NavIndicator.Thickness}" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Bottom" />
+            </Style>
         </ContainerQuery>
         <!-- Every list here and in the hosted pages is short and unscrolled; selecting an item must not scroll the page. -->
         <Style Selector="ListBox">
@@ -81,7 +101,9 @@
     <DockPanel IsEnabled="{Binding !IsConfirmationOpen}">
         <!-- ============================================================ Top bar -->
         <!-- Shared title bar (Rapture.Ui): logo, brand and caption buttons. The battery sits beside the brand;
-             the device, profile and language pickers, theme toggle, refresh and the open source link at the end. -->
+             the device, profile and language pickers, theme toggle, refresh and the open source link at the end.
+             The pickers get the compact 32 px title bar size from Rapture.Ui (TitleBar.axaml); theme toggle and
+             refresh are borderless toolbar buttons (TitleBarIconButton), as in Office's quick access row. -->
         <ui:AppTitleBar DockPanel.Dock="Top" BrandText="Rapture" LogoData="{StaticResource Icon.Logo}">
             <ui:AppTitleBar.StartContent>
                 <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}" VerticalAlignment="Center"
@@ -107,7 +129,7 @@
                            LineSpacing="{DynamicResource Space.Inline}"
                            VerticalAlignment="Center">
                     <Panel>
-                    <ComboBox Padding="28,8,12,8" Classes="toolbar" ItemsSource="{Binding Session.Devices}" SelectedItem="{Binding DeviceSelection, Mode=TwoWay}"
+                    <ComboBox Padding="28,5,12,7" Classes="toolbar" ItemsSource="{Binding Session.Devices}" SelectedItem="{Binding DeviceSelection, Mode=TwoWay}"
                               MinWidth="{DynamicResource Size.DeviceSelector}"
                               PlaceholderText="{loc:Tr Device_Placeholder}"
                               IsEnabled="{Binding !Session.IsBusy}"
@@ -151,7 +173,7 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <Button Theme="{StaticResource IconButton}" Command="{Binding ToggleThemeCommand}"
+                    <Button Theme="{StaticResource TitleBarIconButton}" Command="{Binding ToggleThemeCommand}"
                             ToolTip.Tip="{Binding ThemeToggleLabel}"
                             AutomationProperties.Name="{Binding ThemeToggleLabel}">
                         <Panel>
@@ -159,7 +181,7 @@
                             <Path Classes="icon" Data="{StaticResource Icon.Moon}" IsVisible="{Binding !IsDarkTheme}" />
                         </Panel>
                     </Button>
-                    <Button Theme="{StaticResource IconButton}" Command="{Binding RefreshSelectionCommand}"
+                    <Button Theme="{StaticResource TitleBarIconButton}" Command="{Binding RefreshSelectionCommand}"
                             ToolTip.Tip="{loc:Tr Refresh_Tooltip}" AutomationProperties.Name="{loc:Tr Refresh_Tooltip}">
                         <Path Classes="icon" Data="{StaticResource Icon.Refresh}" />
                     </Button>
