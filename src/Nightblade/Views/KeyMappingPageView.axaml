@@ -7,46 +7,30 @@
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="900"
              x:Class="Nightblade.Views.KeyMappingPageView"
              x:DataType="vm:KeyMappingPageViewModel">
-    <!--
-        Key mapping page: UI only. Key mapping is not implemented yet; selecting a key or an action only changes
-        what this page shows, and Apply / Reset stay disabled. Nothing is sent to the keyboard.
-    -->
-    <Panel Margin="{DynamicResource Space.Page.Scroller}" Container.Name="Page" Container.Sizing="Width">
-        <ScrollViewer Name="KeyMappingPageScroller" Background="Transparent"
-                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <StackPanel Spacing="{DynamicResource Space.Gap}" Margin="{DynamicResource Space.Page.Content}">
-                <StackPanel Spacing="{DynamicResource Space.PageHead}">
-                    <TextBlock Classes="pageTitle" Text="Key mapping" />
-                    <TextBlock Classes="pageSubtitle" Text="Choose a key on the keyboard and the action it should perform." />
-                </StackPanel>
-
-                <Border Classes="notice">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.Inline}">
-                        <Path Classes="icon muted" Data="{StaticResource Icon.Info}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1" Classes="note warning" VerticalAlignment="Center"
-                                   Text="{Binding MappingUnavailableText}" />
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Name="KeyMappingPageScroller" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="{DynamicResource Space.Gap}" Container.Name="Page" Container.Sizing="Width">
+                <Border Name="KeyboardCard" Classes="previewSurface keyboardPreview">
+                    <Grid>
+                        <Border Classes="previewDots" />
+                        <controls:KeyboardPreview IsKeySelectionEnabled="True"
+                                                  SelectKeyCommand="{Binding SelectKeyCommand}"
+                                                  SelectedKeyId="{Binding SelectedKeyId}"
+                                                  AutomationProperties.Name="Keyboard key selector" />
                     </Grid>
                 </Border>
 
-                <Border Name="KeyboardCard" Classes="card devicePreview keyboardCard">
-                    <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Classes="eyebrow previewTitle" Text="SELECT A KEY" />
-                            <Border Grid.Column="1" Classes="pill" Classes.on="{Binding HasSelectedKey}">
+                <Border Name="MappingCard" Classes="deck">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource Space.Gap}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="h2" Text="Key mapping" />
+                            <TextBlock Classes="note" Text="Select a key on the keyboard preview." />
+                            <Border Classes="pill" Classes.on="{Binding HasSelectedKey}" HorizontalAlignment="Left">
                                 <TextBlock Text="{Binding SelectedKeyText}" />
                             </Border>
-                        </Grid>
-                        <controls:KeyboardPreview Grid.Row="1" Classes="cardPreview"
-                                                  IsKeySelectionEnabled="True"
-                                                  SelectKeyCommand="{Binding SelectKeyCommand}"
-                                                  SelectedKeyId="{Binding SelectedKeyId}" />
-                    </Grid>
-                </Border>
-
-                <Border Name="MappingCard" Classes="card">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Gap}">
-                        <StackPanel Spacing="{DynamicResource Space.Field}">
-                            <TextBlock Classes="label" Text="Action" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="{DynamicResource Space.Field}">
+                            <TextBlock Classes="h2" Text="Assigned action" />
                             <ComboBox Classes="toolbar" HorizontalAlignment="Stretch"
                                       PlaceholderText="Choose an action"
                                       AutomationProperties.Name="Key action"
@@ -54,16 +38,17 @@
                                       SelectedItem="{Binding SelectedAction, Mode=TwoWay}"
                                       IsEnabled="{Binding HasSelectedKey}" />
                         </StackPanel>
-
-                        <WrapPanel Grid.Column="1" VerticalAlignment="Bottom" ItemSpacing="{DynamicResource Space.Field}" LineSpacing="{DynamicResource Space.Field}">
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Reset"
-                                    IsEnabled="{Binding IsMappingAvailable}" />
-                            <Button Theme="{StaticResource PrimaryButton}" Content="Apply mapping"
-                                    IsEnabled="{Binding IsMappingAvailable}" />
-                        </WrapPanel>
                     </Grid>
                 </Border>
             </StackPanel>
         </ScrollViewer>
-    </Panel>
+
+        <Grid Grid.Row="1" Classes="editorActions" ColumnDefinitions="*,Auto,Auto">
+            <TextBlock Classes="note warning" VerticalAlignment="Center" Text="{Binding MappingUnavailableText}" />
+            <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Content="Reset"
+                    IsEnabled="{Binding IsMappingAvailable}" />
+            <Button Grid.Column="2" Theme="{StaticResource PrimaryButton}" Content="Apply mapping"
+                    IsEnabled="{Binding IsMappingAvailable}" />
+        </Grid>
+    </Grid>
 </UserControl>

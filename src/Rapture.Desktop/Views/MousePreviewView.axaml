@@ -28,16 +28,9 @@
             <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
         </Style>
     </UserControl.Styles>
-    <Border CornerRadius="22" Background="{DynamicResource Brush.Preview.Surface}" ClipToBounds="True">
+    <Border Classes="previewSurface">
         <Panel>
-            <Border Name="LightSurface" Classes="previewDots" IsVisible="{DynamicResource Preview.UseLightSurface}">
-                <Border.OpacityMask>
-                    <RadialGradientBrush RadiusX="65%" RadiusY="65%">
-                        <GradientStop Offset="0.45" Color="Black" />
-                        <GradientStop Offset="1" Color="Transparent" />
-                    </RadialGradientBrush>
-                </Border.OpacityMask>
-            </Border>
+            <Border Name="LightSurface" Classes="previewDots" IsVisible="{DynamicResource Preview.UseLightSurface}" />
             <Viewbox Stretch="Uniform" AutomationProperties.Name="{loc:Tr Preview_AutomationName}"
                      ToolTip.Tip="{Binding LightingPage.LightingSummary}">
                 <Canvas Width="677" Height="580">
@@ -194,36 +187,36 @@
                     </Canvas>
                     <Canvas IsHitTestVisible="False" IsVisible="{Binding IsButtonMappingPage}">
                         <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Left}}">
-                            <Line StartPoint="160,130" EndPoint="225,130" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Line StartPoint="160,130" EndPoint="229,130" Stroke="#FFBE0A" StrokeThickness="2" />
                             <Border Canvas.Left="122" Canvas.Top="111" Width="38" Height="38" CornerRadius="19"
                                     BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
                                 <TextBlock Text="1" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </Canvas>
                         <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Right}}">
-                            <Line StartPoint="516,130" EndPoint="453,130" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Line StartPoint="516,130" EndPoint="448,130" Stroke="#FFBE0A" StrokeThickness="2" />
                             <Border Canvas.Left="516" Canvas.Top="111" Width="38" Height="38" CornerRadius="19"
                                     BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
                                 <TextBlock Text="2" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </Canvas>
                         <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Wheel}}">
-                            <Line StartPoint="516,100" EndPoint="362,100" Stroke="#FFBE0A" StrokeThickness="2" />
-                            <Border Canvas.Left="516" Canvas.Top="81" Width="38" Height="38" CornerRadius="19"
+                            <Line StartPoint="516,126" EndPoint="359,126" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Border Canvas.Left="516" Canvas.Top="107" Width="38" Height="38" CornerRadius="19"
                                     BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
                                 <TextBlock Text="3" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </Canvas>
                         <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Upper}}">
-                            <Line StartPoint="516,198" EndPoint="352,198" Stroke="#FFBE0A" StrokeThickness="2" />
-                            <Border Canvas.Left="516" Canvas.Top="179" Width="38" Height="38" CornerRadius="19"
+                            <Line StartPoint="516,205" EndPoint="353,205" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Border Canvas.Left="516" Canvas.Top="186" Width="38" Height="38" CornerRadius="19"
                                     BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
                                 <TextBlock Text="4" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </Canvas>
                         <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Lower}}">
-                            <Line StartPoint="516,222" EndPoint="352,222" Stroke="#FFBE0A" StrokeThickness="2" />
-                            <Border Canvas.Left="516" Canvas.Top="203" Width="38" Height="38" CornerRadius="19"
+                            <Line StartPoint="516,240" EndPoint="353,240" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Border Canvas.Left="516" Canvas.Top="221" Width="38" Height="38" CornerRadius="19"
                                     BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
                                 <TextBlock Text="5" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
@@ -258,7 +251,7 @@
                     </Panel>
                 </ToggleButton>
                 <Border Classes="pill" HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                        IsVisible="{Binding IsButtonRegionHighlighted}" Margin="6">
+                        IsVisible="{Binding IsButtonRegionHighlighted}" IsHitTestVisible="False" Margin="6">
                     <TextBlock Text="{Binding ButtonRegionLabel}" />
                 </Border>
             </Panel>

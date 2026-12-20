@@ -84,7 +84,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsKeyMappingPage))]
     private AppPage selectedPage;
 
-    // The tab list's selected index. Indexes that are not pages are ignored.
+    // Indexes that are not pages are ignored.
     public int SelectedPageIndex
     {
         get => (int)SelectedPage;
@@ -100,6 +100,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public bool IsLightingPage => SelectedPage == AppPage.Lighting;
 
     public bool IsKeyMappingPage => SelectedPage == AppPage.KeyMapping;
+
+    [RelayCommand]
+    private void ShowPage(AppPage page)
+    {
+        SelectedPage = page;
+    }
 
     private void OnNavigationRequested(object? sender, AppPage page)
     {

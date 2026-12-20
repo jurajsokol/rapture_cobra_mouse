@@ -132,8 +132,8 @@
         </ui:AppTitleBar>
 
 
-        <Grid MaxWidth="{DynamicResource Size.Shell.Max}" Margin="24,4,24,18" RowDefinitions="Auto,*,Auto">
-            <WrapPanel Orientation="Horizontal" ItemSpacing="8" Margin="0,0,0,14" AutomationProperties.Name="{loc:Tr Nav_AutomationName}">
+        <Grid Classes="editorShell" MaxWidth="{DynamicResource Size.Shell.Max}" RowDefinitions="Auto,*,Auto">
+            <WrapPanel Classes="editorTabs" Orientation="Horizontal" AutomationProperties.Name="{loc:Tr Nav_AutomationName}">
                 <Button Classes="tab" Classes.active="{Binding IsPerformancePage}"
                         ToolTip.Tip="{Binding PerformancePage.PerformancePageSummary}"
                         Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:AppPage.Performance}">
@@ -202,15 +202,15 @@
                 </ScrollViewer>
             </Panel>
             <ContentControl Grid.Row="1" Name="ProfilesPageHost" IsVisible="{Binding IsProfilesPage}" />
-            <Grid Grid.Row="2" IsVisible="{Binding !IsProfilesPage}" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16" Margin="0,18,0,0">
+            <Grid Grid.Row="2" Classes="editorActions" IsVisible="{Binding !IsProfilesPage}" ColumnDefinitions="*,Auto,Auto">
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Classes="note" Text="{loc:Tr Unsaved_SelectionHint}" IsVisible="{Binding Session.NeedsSelection}" />
                     <TextBlock Classes="note" Text="{Binding UnsavedChangesText}" IsVisible="{Binding IsCurrentPageDirty}" />
                     <TextBlock Classes="note error" Text="{Binding Session.Status}" IsVisible="{Binding Session.HasError}" />
                 </StackPanel>
-                <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Padding="28,12" Content="{loc:Tr Reset_Content}" Command="{Binding ResetCommand}" />
+                <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Content="{loc:Tr Reset_Content}" Command="{Binding ResetCommand}" />
                 <Button Grid.Column="2" Theme="{StaticResource PrimaryButton}" Content="{loc:Tr Apply_Changes}"
-                        Padding="28,12" ToolTip.Tip="{Binding ApplyPageLabel}" Command="{Binding ApplyPageCommand}" />
+                        ToolTip.Tip="{Binding ApplyPageLabel}" Command="{Binding ApplyPageCommand}" />
             </Grid>
         </Grid>
     </DockPanel>

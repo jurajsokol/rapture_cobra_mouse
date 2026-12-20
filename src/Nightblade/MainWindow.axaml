@@ -11,64 +11,85 @@
         WindowStartupLocation="CenterScreen"
         Title="Nightblade">
 
-    <DockPanel>
-        <ui:AppTitleBar DockPanel.Dock="Top" BrandText="Nightblade" LogoData="{StaticResource Icon.Logo}">
-            <ui:AppTitleBar.StartContent>
-                <!-- ElementRole User: the chip takes pointer input, so its tooltip (the full status) can open. -->
-                <Border Classes="statusChip" WindowDecorationProperties.ElementRole="User"
-                        ToolTip.Tip="{Binding ConnectionText}"
-                        AutomationProperties.Name="{Binding ConnectionText}">
+    <Grid>
+        <DockPanel>
+            <ui:AppTitleBar DockPanel.Dock="Top" BrandText="Nightblade">
+                <ui:AppTitleBar.EndContent>
                     <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}">
-                        <Border Classes="connectionDot" Classes.connected="{Binding IsDeviceVerified}" VerticalAlignment="Center" />
-                        <TextBlock Classes="chipTitle" Text="GK600" />
-                        <TextBlock Classes="chipStatus" Text="Verified" IsVisible="{Binding IsDeviceVerified}" />
-                        <TextBlock Classes="chipStatus" Text="Not verified" IsVisible="{Binding !IsDeviceVerified}" />
+                        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent" WindowDecorationProperties.ElementRole="User"
+                                    ToolTip.Tip="{Binding ConnectionText}"
+                                    AutomationProperties.Name="{Binding ConnectionText}">
+                            <TextBlock Classes="value" Text="GK600" VerticalAlignment="Center" />
+                            <Border Classes="connectionDot" Classes.connected="{Binding IsDeviceVerified}" VerticalAlignment="Center" />
+                            <TextBlock Classes="chipStatus" Text="Verified" IsVisible="{Binding IsDeviceVerified}" />
+                            <TextBlock Classes="chipStatus" Text="Not verified" IsVisible="{Binding !IsDeviceVerified}" />
+                        </StackPanel>
+                        <Button Theme="{StaticResource TitleBarIconButton}"
+                                AutomationProperties.Name="Device information" ToolTip.Tip="Device information">
+                            <Path Classes="icon" Data="{StaticResource Icon.Info}" />
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedRight">
+                                    <StackPanel Spacing="12" MinWidth="250">
+                                        <TextBlock Classes="h2" Text="CZC Nightblade GK600" />
+                                        <TextBlock Classes="note" Text="{Binding ConnectionText}" MaxWidth="260" />
+                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="10"
+                                              IsVisible="{Binding LightingPage.HasDeviceInfo}">
+                                            <TextBlock Classes="label" Text="USB ID" />
+                                            <TextBlock Grid.Column="1" Classes="value">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:X4}:{1:X4}">
+                                                        <Binding Path="LightingPage.DeviceInfo.VendorId" />
+                                                        <Binding Path="LightingPage.DeviceInfo.ProductId" />
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                            <TextBlock Grid.Row="1" Classes="label" Text="Device revision" />
+                                            <TextBlock Grid.Row="1" Grid.Column="1" Classes="value"
+                                                       Text="{Binding LightingPage.DeviceInfo.Revision, StringFormat='{}{0:X4}'}" />
+                                            <TextBlock Grid.Row="2" Classes="label" Text="Verified checksum" />
+                                            <TextBlock Grid.Row="2" Grid.Column="1" Classes="value"
+                                                       Text="{Binding LightingPage.DeviceInfo.Checksum, StringFormat='{}0x{0:X8}'}" />
+                                        </Grid>
+                                        <Button Theme="{StaticResource SecondaryButton}" Content="Read device info"
+                                                Command="{Binding LightingPage.ReadDeviceInfoCommand}" />
+                                        <TextBlock Classes="note" Text="{Binding LightingPage.Status}" MaxWidth="260"
+                                                   AutomationProperties.LiveSetting="Polite" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Theme="{StaticResource TitleBarIconButton}" Command="{Binding ToggleThemeCommand}"
+                                ToolTip.Tip="{Binding ThemeToggleLabel}"
+                                AutomationProperties.Name="{Binding ThemeToggleLabel}">
+                            <Panel>
+                                <Path Classes="icon" Data="{StaticResource Icon.Sun}" IsVisible="{Binding IsDarkTheme}" />
+                                <Path Classes="icon" Data="{StaticResource Icon.Moon}" IsVisible="{Binding !IsDarkTheme}" />
+                            </Panel>
+                        </Button>
                     </StackPanel>
-                </Border>
-            </ui:AppTitleBar.StartContent>
-            <ui:AppTitleBar.EndContent>
-                <Button Theme="{StaticResource TitleBarIconButton}" Command="{Binding ToggleThemeCommand}"
-                        ToolTip.Tip="{Binding ThemeToggleLabel}"
-                        AutomationProperties.Name="{Binding ThemeToggleLabel}">
-                    <Panel>
-                        <Path Classes="icon" Data="{StaticResource Icon.Sun}" IsVisible="{Binding IsDarkTheme}" />
-                        <Path Classes="icon" Data="{StaticResource Icon.Moon}" IsVisible="{Binding !IsDarkTheme}" />
-                    </Panel>
-                </Button>
-            </ui:AppTitleBar.EndContent>
-        </ui:AppTitleBar>
+                </ui:AppTitleBar.EndContent>
+            </ui:AppTitleBar>
 
-        <!-- ============================================================ Body: tabs + selected page -->
-        <Panel Container.Name="Shell" Container.Sizing="Width">
-            <Grid MaxWidth="{DynamicResource Size.Shell.Max}" RowDefinitions="Auto,*">
-                <Grid Margin="{DynamicResource Space.NavBar}">
-                    <ListBox Classes="nav" Theme="{StaticResource NavList}"
-                             SelectedIndex="{Binding SelectedPageIndex, Mode=TwoWay}"
-                             AutomationProperties.Name="Sections">
-                        <ListBoxItem AutomationProperties.Name="Lighting"
-                                     AutomationProperties.HelpText="{Binding LightingPage.SelectedEffect.Name}">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
-                                <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.Lighting}" />
-                                <TextBlock Grid.Column="1" Classes="navTitle" Text="Lighting" VerticalAlignment="Center" />
-                            </Grid>
-                        </ListBoxItem>
-                        <ListBoxItem AutomationProperties.Name="Key mapping"
-                                     AutomationProperties.HelpText="Not available yet">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
-                                <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.KeyMapping}" />
-                                <TextBlock Grid.Column="1" Classes="navTitle" Text="Key mapping" VerticalAlignment="Center" />
-                            </Grid>
-                        </ListBoxItem>
-                    </ListBox>
-                </Grid>
-
-                <!-- The pages are separate views (Views folder) created by dependency injection; MainWindow.axaml.cs
-                     puts them in these hosts. Only the selected page is visible. -->
-                <Grid Name="PageHost" Grid.Row="1">
+            <Grid Classes="editorShell" MaxWidth="{DynamicResource Size.Shell.Max}" RowDefinitions="Auto,*">
+                <WrapPanel Classes="editorTabs" Orientation="Horizontal" AutomationProperties.Name="Sections">
+                    <Button Classes="tab" Classes.active="{Binding IsLightingPage}"
+                            Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:AppPage.Lighting}">
+                        <TextBlock Text="Lighting" />
+                    </Button>
+                    <Button Classes="tab" Classes.active="{Binding IsKeyMappingPage}"
+                            Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:AppPage.KeyMapping}">
+                        <TextBlock Text="Key mapping" />
+                    </Button>
+                </WrapPanel>
+                <Grid Grid.Row="1" Name="PageHost">
                     <ContentControl Name="LightingPageHost" IsVisible="{Binding IsLightingPage}" />
                     <ContentControl Name="KeyMappingPageHost" IsVisible="{Binding IsKeyMappingPage}" />
                 </Grid>
             </Grid>
-        </Panel>
-    </DockPanel>
+        </DockPanel>
+        <ProgressBar IsVisible="{Binding LightingPage.IsBusy}" IsIndeterminate="True" Height="2"
+                     VerticalAlignment="Top" IsHitTestVisible="False" />
+    </Grid>
 </Window>

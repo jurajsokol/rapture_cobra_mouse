@@ -106,6 +106,20 @@ record uses mode `80` and brightness. It reads colors from an 8 × 18 matrix
 whose entries are `80 R G B`. The Off upload contains just the active-record
 marker. After a successful checksum comparison, the app sends `04 F0`.
 
+The December 18, 2026 Static brightness hardware check used red key backlighting
+on the GK600. The keys were visibly dimmer at minimum brightness and remained
+lit. The maximum setting is shown in `20261218_195649.heic` and the minimum in
+`20261218_195709.heic`. The photos have different exposures, so the comparison
+is qualitative.
+
+The December 18, 2026 Single on hardware check shows a steady red backlight on
+the GK600. Each pressed key temporarily turns blue, then returns to red while
+the other keys keep their red backlight. At maximum speed (16,
+`20261218_200038.mp4`), the last blue highlights clear between 6.30 and 6.63
+seconds in the clip. At minimum speed (1, `20261218_200128.mp4`), the blue
+highlights persist for several seconds after release. For example, Z is still
+blue at 7 seconds and is red again at 8 seconds.
+
 The December 8 recordings show Spectrum cycling all keys together through red,
 magenta, blue, cyan, green, and yellow. Repeated hues across four areas of the
 keyboard put a full cycle at about 12 seconds at speed 1 and 1.55 seconds at

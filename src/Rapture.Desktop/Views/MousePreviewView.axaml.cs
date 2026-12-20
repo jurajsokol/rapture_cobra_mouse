@@ -10,6 +10,7 @@ public partial class MousePreviewView : UserControl
 {
     private LightingPageViewModel? viewModel => (DataContext as MainWindowViewModel)?.LightingPage;
     private ButtonRegion? focusedButtonRegion;
+    private ButtonRegion? pointerButtonRegion;
 
     public MousePreviewView()
     {
@@ -18,35 +19,42 @@ public partial class MousePreviewView : UserControl
 
     private void OnButtonRegionPointerEntered(object? sender, PointerEventArgs e)
     {
-        if (viewModel is not null && sender is Button { CommandParameter: ButtonRegion region })
+        if (sender is Button { CommandParameter: ButtonRegion region })
         {
-            viewModel.HoveredButtonRegion = region;
+            pointerButtonRegion = region;
+            UpdateButtonRegionLabel();
         }
     }
 
     private void OnButtonRegionPointerExited(object? sender, PointerEventArgs e)
     {
-        if (viewModel is not null)
+        if (sender is Button { CommandParameter: ButtonRegion region } && pointerButtonRegion == region)
         {
-            viewModel.HoveredButtonRegion = focusedButtonRegion;
+            pointerButtonRegion = null;
+            UpdateButtonRegionLabel();
         }
     }
 
-    private void OnButtonRegionGotFocus(object? sender, RoutedEventArgs e)
+    private void OnButtonRegionGotFocus(object? sender, FocusChangedEventArgs e)
     {
-        if (viewModel is not null && sender is Button { CommandParameter: ButtonRegion region })
+        if (e.NavigationMethod != NavigationMethod.Pointer && sender is Button { CommandParameter: ButtonRegion region })
         {
             focusedButtonRegion = region;
-            viewModel.HoveredButtonRegion = region;
+            UpdateButtonRegionLabel();
         }
     }
 
     private void OnButtonRegionLostFocus(object? sender, RoutedEventArgs e)
     {
         focusedButtonRegion = null;
-        if (viewModel is not null)
+        UpdateButtonRegionLabel();
+    }
+
+    private void UpdateButtonRegionLabel()
+    {
+        if (viewModel is { } lightingPage)
         {
-            viewModel.HoveredButtonRegion = null;
+            lightingPage.HoveredButtonRegion = pointerButtonRegion ?? focusedButtonRegion;
         }
     }
 }

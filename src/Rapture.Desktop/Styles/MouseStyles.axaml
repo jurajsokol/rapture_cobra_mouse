@@ -6,18 +6,6 @@
     <StyleInclude Source="avares://Rapture.Desktop/Styles/DpiStage.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/PollingRate.axaml" />
     <StyleInclude Source="avares://Rapture.Desktop/Styles/Preview.axaml" />
-    <Style Selector="Border.deck">
-        <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
-        <Setter Property="CornerRadius" Value="22" />
-        <Setter Property="Padding" Value="20,14" />
-    </Style>
-    <Style Selector="Border.topBar.hasEnd Border#TitleBarDivider">
-        <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="Path.logo">
-        <Setter Property="Fill" Value="{DynamicResource Brush.Text}" />
-        <Setter Property="StrokeThickness" Value="0" />
-    </Style>
     <Style Selector="Path.batteryFill:not(.low), Path.batteryTerminal">
         <Setter Property="Fill" Value="{DynamicResource Brush.Success}" />
     </Style>
@@ -36,7 +24,7 @@
             <Setter Property="HorizontalAlignment" Value="Center" />
         </Style>
     </ContainerQuery>
-    <Style Selector="Button.tab, Button.step">
+    <Style Selector="Button.step">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
@@ -53,41 +41,5 @@
         <Setter Property="Width" Value="44" />
         <Setter Property="Height" Value="44" />
         <Setter Property="FontSize" Value="24" />
-    </Style>
-    <Style Selector="ComboBox.effect, ComboBox.toolbar">
-        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
-    </Style>
-    <Style Selector="ListBox.choices ListBoxItem, ListBox.mappingButtons ListBoxItem">
-        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
-    </Style>
-    <Style Selector="Button.tab.active">
-        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Subtle}" />
-    </Style>
-    <Style Selector="Button.tab.active TextBlock, ListBox.mappingButtons ListBoxItem:selected TextBlock, ListBox.choices ListBoxItem:selected TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="ListBox.choices">
-        <Setter Property="ItemsPanel">
-            <ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="8" /></ItemsPanelTemplate>
-        </Setter>
-    </Style>
-    <Style Selector="ListBox.choices ListBoxItem">
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
-        <Setter Property="Padding" Value="4,6" />
-        <Setter Property="BorderThickness" Value="0" />
-    </Style>
-    <Style Selector="ListBox.choices TextBlock, ListBox.mappingButtons TextBlock">
-        <Setter Property="FontSize" Value="16" />
-    </Style>
-    <Style Selector="ListBox.mappingButtons ListBoxItem">
-        <Setter Property="Padding" Value="12,5" />
-    </Style>
-    <Style Selector="ListBox.mappingButtons ListBoxItem:selected Border.number">
-        <Setter Property="Background" Value="{DynamicResource Brush.Accent.Subtle}" />
-    </Style>
-    <Style Selector="Border.number">
-        <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
     </Style>
 </Styles>

@@ -29,10 +29,10 @@
         <Setter Property="Stroke" Value="{DynamicResource Brush.Transparent}" />
         <Setter Property="StrokeThickness" Value="{DynamicResource Size.Stroke.Region}" />
     </Style>
-    <!-- Hover and keyboard focus: accent at 30% plus an accent outline. -->
+    <!-- The outline identifies the hovered or focused target. The fill marks the selected button. -->
     <Style Selector="Button.region:pointerover > Path, Button.region:focus-visible > Path">
-        <Setter Property="Fill" Value="{DynamicResource Brush.Accent.Subtle}" />
         <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
+        <Setter Property="StrokeThickness" Value="2.5" />
     </Style>
 
     <!-- Top bar battery indicator. -->

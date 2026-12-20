@@ -1,11 +1,27 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Coordinates shared with the 677 x 580 preview canvas. -->
-    <StreamGeometry x:Key="Geometry.Region.Left">M220 84 L314 29 V210 Q314 225 339 225 V253 Q286 253 241 232 Z</StreamGeometry>
-    <StreamGeometry x:Key="Geometry.Region.Right">M458 84 L363 29 V210 Q363 225 339 225 V253 Q392 253 441 232 Z</StreamGeometry>
-    <StreamGeometry x:Key="Geometry.Region.Wheel">M315 66 Q315 60 323 60 H354 Q362 60 362 66 V163 Q362 170 354 170 H323 Q315 170 315 163 Z</StreamGeometry>
-    <StreamGeometry x:Key="Geometry.Region.Upper">M324 208 V201 A14 14 0 0 1 352 201 V208 Z</StreamGeometry>
-    <StreamGeometry x:Key="Geometry.Region.Lower">M324 210 H352 V219 A14 14 0 0 1 324 219 Z</StreamGeometry>
-    <StreamGeometry x:Key="Geometry.Region.Front">M209 195 Q212 182 216 191 L222 254 Q219 265 213 256 Z</StreamGeometry>
-    <StreamGeometry x:Key="Geometry.Region.Rear">M214 268 Q216 258 223 265 L232 329 Q227 339 221 328 Z</StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Region.Left">
+        M224 83 Q257 54 312 32 L314 238 Q314 265 337 271 V298
+        Q287 297 246 275 Z
+    </StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Region.Right">
+        M453 83 Q419 54 366 32 L364 238 Q364 265 341 271 V298
+        Q390 297 432 275 Z
+    </StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Region.Wheel">
+        M326 88 H352 Q359 88 359 98 V158 Q359 167 352 167 H326 Q320 167 320 158 V98 Q320 88 326 88 Z
+    </StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Region.Upper">
+        M325 220 V201 C325 184 353 184 353 201 V220 Z
+    </StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Region.Lower">
+        M325 225 H353 V244 C353 261 325 261 325 244 Z
+    </StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Region.Front">
+        M213 192 Q215 187 216 192 L223 254 Q222 261 218 258 Q211 244 211 214 Q210 200 213 192 Z
+    </StreamGeometry>
+    <StreamGeometry x:Key="Geometry.Region.Rear">
+        M216 266 Q218 260 222 264 L231 328 Q232 337 228 334 Q220 325 216 266 Z
+    </StreamGeometry>
 </ResourceDictionary>

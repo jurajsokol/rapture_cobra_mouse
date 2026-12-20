@@ -1,18 +1,17 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Dark theme color tokens. Brushes.axaml exposes them as brushes. -->
-    <!-- Office dark mode: a dark grey window backdrop that the title bar shares (no separate header fill and no
-         hairline below it), and slightly lighter grey panels with a faint 1 px border floating on it. -->
-    <Color x:Key="Color.Header.Background">#09090B</Color>
+    <!-- The device editors share the same dark backdrop, panel, and control colors. -->
+    <Color x:Key="Color.Header.Background">#0B0C12</Color>
     <Color x:Key="Color.Caption.Text">#F2F3F5</Color>
     <Color x:Key="Color.Caption.Focus">#A3E635</Color>
     <!-- Native-style caption button fills: a subtle translucent white on the dark header. -->
     <Color x:Key="Color.Caption.Hover">#1AFFFFFF</Color>
     <Color x:Key="Color.Caption.Pressed">#2BFFFFFF</Color>
-    <Color x:Key="Color.Background">#09090B</Color>
-    <Color x:Key="Color.Panel">#121214</Color>
-    <!-- Resting fill of combo boxes, text fields and buttons: a step darker than the panels they sit on. -->
-    <Color x:Key="Color.Control">#0E0E10</Color>
+    <Color x:Key="Color.Background">#0B0C12</Color>
+    <Color x:Key="Color.Panel">#14161F</Color>
+    <!-- Resting fill of combo boxes, text fields and buttons. -->
+    <Color x:Key="Color.Control">#22242C</Color>
     <Color x:Key="Color.Border">#363639</Color>
     <Color x:Key="Color.Border.Strong">#48484F</Color>
     <!-- Subtle outline shared by interactive controls in their resting state. -->
@@ -34,7 +33,7 @@
     <Color x:Key="Color.Swatch.Gap">#121214</Color>
     <Color x:Key="Color.Error">#FF8A80</Color>
     <Color x:Key="Color.Warning">#FFC94D</Color>
-    <Color x:Key="Color.Success">#7EE2A8</Color>
+    <Color x:Key="Color.Success">#39FFAC</Color>
     <Color x:Key="Color.Focus.Ring">#FFB400</Color>
     <Color x:Key="Color.Hover.Overlay">#14FFFFFF</Color>
     <!-- Subtle fill of the current sidebar page (Fluent selected list item), a step above the hover fill. -->
@@ -53,4 +52,5 @@
     <Color x:Key="SystemAccentColorDark2">#BF5C12</Color>
     <Color x:Key="SystemAccentColorDark3">#8F440C</Color>
     <BoxShadows x:Key="Shadow.Floating">0 6 24 0 #600C0C0E</BoxShadows>
+    <SolidColorBrush x:Key="Brush.Preview.Surface" Color="#0E1017" />
 </ResourceDictionary>

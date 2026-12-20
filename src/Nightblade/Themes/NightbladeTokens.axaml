@@ -2,6 +2,5 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Keyboard-only tokens. The shared tokens come from Rapture.Ui (Themes/Tokens.axaml). -->
 
-    <!-- Allow the full 1016 x 428 keyboard artwork on both pages. -->
-    <x:Double x:Key="Size.KeyboardPreview.MaxHeight">428</x:Double>
+    <x:Double x:Key="Size.KeyboardPreview.MaxHeight">340</x:Double>
 </ResourceDictionary>

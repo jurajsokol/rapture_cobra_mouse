@@ -1,10 +1,16 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:Nightblade.Controls">
-    <Style Selector="controls|KeyboardPreview.cardPreview">
+    <Style Selector="controls|KeyboardPreview">
         <Setter Property="MaxHeight" Value="{DynamicResource Size.KeyboardPreview.MaxHeight}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Border.keyboardCard">
-        <Setter Property="Padding" Value="16,12,16,16" />
+    <Style Selector="Border.keyboardPreview">
+        <Setter Property="Padding" Value="22,16" />
     </Style>
+    <ContainerQuery Name="Page" Query="max-width:880">
+        <Style Selector="controls|KeyboardPreview">
+            <Setter Property="MaxHeight" Value="224" />
+        </Style>
+    </ContainerQuery>
 </Styles>
