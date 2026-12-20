@@ -4,6 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Rapture.Desktop.ViewModels"
         xmlns:core="using:Rapture.Core"
+        xmlns:views="using:Rapture.Desktop.Views"
         xmlns:conv="using:Rapture.Desktop.Converters"
         xmlns:loc="using:Rapture.Desktop.Localization"
         xmlns:ui="using:Rapture.Ui.Controls"
@@ -14,127 +15,44 @@
         Width="1240" Height="820" MinWidth="760" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         Title="Rapture · Cobra Stealth">
+    <Window.Styles>
+        <Style Selector="ScrollViewer#EditorScroll">
+            <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+        </Style>
+        <ContainerQuery Name="Editor" Query="max-height:569">
+            <Style Selector="ScrollViewer#EditorScroll">
+                <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            </Style>
+            <Style Selector="Grid#EditorCards">
+                <Setter Property="Height" Value="570" />
+            </Style>
+        </ContainerQuery>
+    </Window.Styles>
     <Window.Resources>
         <conv:DeviceNameConverter x:Key="DeviceNameConverter" />
         <conv:DeviceIdConverter x:Key="DeviceIdConverter" />
         <conv:BatteryLevelToIconConverter x:Key="BatteryLevelToIconConverter" />
     </Window.Resources>
 
-    <Window.Styles>
-        <!-- Responsive layout. Wide placement is set here (not locally) so the queries can override it.
-             The title bar look and the wide placement of its end slot come from Rapture.Ui (Styles/TitleBar.axaml). -->
-        <!-- Wide: sidebar column on the left, the selected page beside it. -->
-        <Style Selector="Border#Sidebar">
-            <Setter Property="Grid.RowSpan" Value="2" />
-        </Style>
-        <Style Selector="Grid#PageHost">
-            <Setter Property="Grid.Column" Value="1" />
-            <Setter Property="Grid.RowSpan" Value="2" />
-        </Style>
-        <Style Selector="ListBox.nav">
-            <Setter Property="ItemsPanel">
-                <ItemsPanelTemplate>
-                    <StackPanel Spacing="{DynamicResource Space.Nav}" />
-                </ItemsPanelTemplate>
-            </Setter>
-        </Style>
-
-        <!-- "TitleBar" is the size container inside AppTitleBar: below 1100 px its end slot moves to a second row.
-             The title bar grid has no row spacing, so the second row brings its own: a gap above it with native
-             decorations, and the bar's bottom padding with the custom caption (the brand row already ends with a
-             4 px margin there, and the 32 px brand row lines up with the caption buttons). The divider before the
-             caption buttons only makes sense beside the end slot. -->
-        <ContainerQuery Name="TitleBar" Query="max-width:1100">
-            <Style Selector="ContentControl#TitleBarEnd">
-                <Setter Property="Grid.Row" Value="1" />
-                <Setter Property="Grid.Column" Value="0" />
-                <Setter Property="Grid.ColumnSpan" Value="3" />
-                <Setter Property="Margin" Value="0,6,0,0" />
-            </Style>
-            <Style Selector="Border.topBar.customCaption ContentControl#TitleBarEnd">
-                <Setter Property="Margin" Value="0,0,0,8" />
-            </Style>
-            <Style Selector="Border#TitleBarDivider">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-        </ContainerQuery>
-        <!-- Narrow windows (mockup: 900 px): the sidebar becomes a row of page tabs above the page. -->
-        <ContainerQuery Name="Shell" Query="max-width:900">
-            <Style Selector="Border#Sidebar">
-                <Setter Property="Grid.Column" Value="1" />
-                <Setter Property="Grid.RowSpan" Value="1" />
-                <Setter Property="Width" Value="NaN" />
-                <Setter Property="Padding" Value="{DynamicResource Space.Sidebar.Compact}" />
-            </Style>
-            <Style Selector="Grid#PageHost">
-                <Setter Property="Grid.Row" Value="1" />
-                <Setter Property="Grid.RowSpan" Value="1" />
-            </Style>
-            <Style Selector="ListBox.nav">
-                <Setter Property="ItemsPanel">
-                    <ItemsPanelTemplate>
-                        <UniformGrid Rows="1" ColumnSpacing="{DynamicResource Space.Nav}" />
-                    </ItemsPanelTemplate>
-                </Setter>
-            </Style>
-            <Style Selector="TextBlock.navSummary">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-            <!-- Page tabs: compact, and the current page marker becomes a short accent underline (Office tabs). -->
-            <Style Selector="ListBox.nav ListBoxItem">
-                <Setter Property="MinHeight" Value="{DynamicResource Size.NavItemMinHeight.Compact}" />
-            </Style>
-            <Style Selector="ListBox.nav ListBoxItem /template/ Border#PART_NavIndicator">
-                <Setter Property="Width" Value="{DynamicResource Size.NavIndicator.Length}" />
-                <Setter Property="Height" Value="{DynamicResource Size.NavIndicator.Thickness}" />
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="VerticalAlignment" Value="Bottom" />
-            </Style>
-        </ContainerQuery>
-        <!-- Every list here and in the hosted pages is short and unscrolled; selecting an item must not scroll the page. -->
-        <Style Selector="ListBox">
-            <Setter Property="AutoScrollToSelectedItem" Value="False" />
-        </Style>
-    </Window.Styles>
-
     <Grid>
     <DockPanel IsEnabled="{Binding !IsConfirmationOpen}">
         <!-- ============================================================ Top bar -->
-        <!-- Shared title bar (Rapture.Ui): logo, brand and caption buttons. The battery sits beside the brand;
-             the device, profile and language pickers, theme toggle, refresh and the open source link at the end.
-             The pickers get the compact 32 px title bar size from Rapture.Ui (TitleBar.axaml); theme toggle and
-             refresh are borderless toolbar buttons (TitleBarIconButton), as in Office's quick access row. -->
-        <ui:AppTitleBar DockPanel.Dock="Top" BrandText="Rapture" LogoData="{StaticResource Icon.Logo}">
-            <ui:AppTitleBar.StartContent>
-                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Field}" VerticalAlignment="Center"
-                            WindowDecorationProperties.ElementRole="User">
-                    <Viewbox Classes="battery" ToolTip.Tip="{Binding BatteryDescription}">
-                        <!-- Keep the battery geometry and level fill in their 22 x 12 design space. -->
-                        <Canvas Width="22" Height="12">
-                            <Path Classes="batteryOutline" Data="{StaticResource Icon.Battery.Outline}" />
-                            <Path Classes="batteryTerminal" Data="{StaticResource Icon.Battery.Terminal}" />
-                            <Path Classes="batteryFill" Classes.low="{Binding IsBatteryLow}"
-                                  Data="{Binding Session.BatteryPercentage, Converter={StaticResource BatteryLevelToIconConverter}}" />
-                        </Canvas>
-                    </Viewbox>
-                    <TextBlock Classes="value" Text="{Binding BatteryShortText}"
-                               FontSize="{DynamicResource FontSize.Brand}" VerticalAlignment="Center"
-                               MaxWidth="{DynamicResource Size.BatteryText}" TextTrimming="CharacterEllipsis"
-                               ToolTip.Tip="{Binding BatteryDescription}"
-                               AutomationProperties.Name="{Binding BatteryDescription}" />
-                </StackPanel>
-            </ui:AppTitleBar.StartContent>
+        <ui:AppTitleBar DockPanel.Dock="Top" BrandText="R A P T U R E" LogoData="M1 6 L8 2 H23 L28 8 L22 15 H17 L27 26 H20 L11 16 L4 26 H0 L9 11 H21 L23 8 L21 6 Z">
             <ui:AppTitleBar.EndContent>
-                <WrapPanel Orientation="Horizontal" ItemSpacing="{DynamicResource Space.Inline}"
-                           LineSpacing="{DynamicResource Space.Inline}"
-                           VerticalAlignment="Center">
-                    <Panel>
-                    <ComboBox Padding="28,5,12,7" Classes="toolbar" ItemsSource="{Binding Session.Devices}" SelectedItem="{Binding DeviceSelection, Mode=TwoWay}"
-                              MinWidth="{DynamicResource Size.DeviceSelector}"
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4" VerticalAlignment="Center"
+                            WindowDecorationProperties.ElementRole="User">
+                    <ComboBox Padding="10,5,12,7" Classes="toolbar" ItemsSource="{Binding Session.Devices}" SelectedItem="{Binding DeviceSelection, Mode=TwoWay}"
+                              MinWidth="130" MaxWidth="225"
                               PlaceholderText="{loc:Tr Device_Placeholder}"
                               IsEnabled="{Binding !Session.IsBusy}"
                               AutomationProperties.Name="{loc:Tr Device_AutomationName}"
                               ToolTip.Tip="{Binding DeviceDescription}">
+                        <ComboBox.SelectionBoxItemTemplate>
+                            <DataTemplate x:DataType="core:CobraDeviceInfo">
+                                <TextBlock Text="{Binding Converter={StaticResource DeviceNameConverter}}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.SelectionBoxItemTemplate>
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="core:CobraDeviceInfo">
                                 <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.Inline}">
@@ -146,138 +64,161 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <Border Classes="connectionDot" Classes.connected="{Binding IsConnected}"
-                            HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
-                            WindowDecorationProperties.ElementRole="User"
-                            ToolTip.Tip="{Binding ConnectionText}" AutomationProperties.Name="{Binding ConnectionText}" />
-                    </Panel>
-                    <ComboBox Classes="toolbar" ItemsSource="{Binding Session.Profiles}"
-                              SelectedItem="{Binding ProfileSelection, Mode=TwoWay}"
-                              MinWidth="{DynamicResource Size.ProfileSelector}"
-                              IsVisible="{Binding !IsProfilesPage}"
-                              IsEnabled="{Binding !Session.IsBusy}"
-                              AutomationProperties.Name="{loc:Tr Profile_AutomationName}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:MouseProfileOption">
-                                <TextBlock Text="{Binding Name}" />
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                    <ComboBox Classes="toolbar" ItemsSource="{Binding Languages}"
-                              SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
-                              MinWidth="130"
-                              AutomationProperties.Name="{loc:Tr Language_AutomationName}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="loc:LanguageOption">
-                                <TextBlock Text="{Binding Name}" />
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                    <Button Theme="{StaticResource TitleBarIconButton}" Command="{Binding ToggleThemeCommand}"
-                            ToolTip.Tip="{Binding ThemeToggleLabel}"
-                            AutomationProperties.Name="{Binding ThemeToggleLabel}">
-                        <Panel>
-                            <Path Classes="icon" Data="{StaticResource Icon.Sun}" IsVisible="{Binding IsDarkTheme}" />
-                            <Path Classes="icon" Data="{StaticResource Icon.Moon}" IsVisible="{Binding !IsDarkTheme}" />
-                        </Panel>
-                    </Button>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Classes="connectionDot" Classes.connected="{Binding IsConnected}"
+                                HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0,0,0"
+                                WindowDecorationProperties.ElementRole="User"
+                                ToolTip.Tip="{Binding ConnectionText}" AutomationProperties.Name="{Binding ConnectionText}" />
+                        <TextBlock Text="{Binding ConnectionText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Viewbox Classes="battery" ToolTip.Tip="{Binding BatteryDescription}">
+                            <!-- Keep the battery geometry and level fill in their 22 x 12 design space. -->
+                            <Canvas Width="22" Height="12">
+                                <Path Classes="batteryOutline" Data="{StaticResource Icon.Battery.Outline}" />
+                                <Path Classes="batteryTerminal" Data="{StaticResource Icon.Battery.Terminal}" />
+                                <Path Classes="batteryFill" Classes.low="{Binding IsBatteryLow}"
+                                      Data="{Binding Session.BatteryPercentage, Converter={StaticResource BatteryLevelToIconConverter}}" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Classes="value" Text="{Binding BatteryShortText}"
+                                   FontSize="15" VerticalAlignment="Center"
+                                   MaxWidth="250" TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding BatteryDescription}"
+                                   AutomationProperties.Name="{Binding BatteryDescription}" />
+                    </StackPanel>
                     <Button Theme="{StaticResource TitleBarIconButton}" Command="{Binding RefreshSelectionCommand}"
                             ToolTip.Tip="{loc:Tr Refresh_Tooltip}" AutomationProperties.Name="{loc:Tr Refresh_Tooltip}">
                         <Path Classes="icon" Data="{StaticResource Icon.Refresh}" />
                     </Button>
-                    <HyperlinkButton Theme="{StaticResource BadgeLink}" Content="{loc:Tr OpenSource_Content}"
-                                     NavigateUri="https://github.com/jurajsokol/rapture_cobra_mouse"
-                                     ToolTip.Tip="{loc:Tr OpenSource_Tooltip}"
-                                     AutomationProperties.Name="{loc:Tr OpenSource_AutomationName}" />
                 </WrapPanel>
+
+                <Button Theme="{StaticResource TitleBarIconButton}" WindowDecorationProperties.ElementRole="User"
+                        ToolTip.Tip="{loc:Tr Settings_Title}" AutomationProperties.Name="{loc:Tr Settings_Title}">
+                    <Path Classes="icon" Data="M10 2 H14 L15 5 L17 6 L20 5 L22 9 L20 11 V13 L22 15 L20 19 L17 18 L15 19 L14 22 H10 L9 19 L7 18 L4 19 L2 15 L4 13 V11 L2 9 L4 5 L7 6 L9 5 Z M16 12 A4 4 0 1 1 8 12 A4 4 0 1 1 16 12 Z" />
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <StackPanel Spacing="12" MinWidth="200">
+                                <TextBlock Classes="h2" Text="{loc:Tr Settings_Title}" />
+                                <ComboBox Classes="toolbar" ItemsSource="{Binding Languages}"
+                                          SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                                          MinWidth="130"
+                                          AutomationProperties.Name="{loc:Tr Language_AutomationName}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="loc:LanguageOption">
+                                            <TextBlock Text="{Binding Name}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button Theme="{StaticResource SecondaryButton}" Command="{Binding ToggleThemeCommand}"
+                                        ToolTip.Tip="{Binding ThemeToggleLabel}"
+                                        AutomationProperties.Name="{Binding ThemeToggleLabel}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Path Classes="icon" Data="{StaticResource Icon.Sun}" IsVisible="{Binding IsDarkTheme}" />
+                                        <Path Classes="icon" Data="{StaticResource Icon.Moon}" IsVisible="{Binding !IsDarkTheme}" />
+                                        <TextBlock Text="{Binding ThemeToggleLabel}" />
+                                    </StackPanel>
+                                </Button>
+                                <HyperlinkButton Theme="{StaticResource BadgeLink}" Content="{loc:Tr OpenSource_Content}"
+                                                 NavigateUri="https://github.com/jurajsokol/rapture_cobra_mouse"
+                                                 ToolTip.Tip="{loc:Tr OpenSource_Tooltip}"
+                                                 AutomationProperties.Name="{loc:Tr OpenSource_AutomationName}" />
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                </StackPanel>
             </ui:AppTitleBar.EndContent>
         </ui:AppTitleBar>
 
 
-        <!-- ============================================================ Body: sidebar + selected page -->
-        <Panel Container.Name="Shell" Container.Sizing="Width">
-            <Grid MaxWidth="{DynamicResource Size.Shell.Max}" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
-                <!-- ======================================== Sidebar -->
-                <Border Name="Sidebar" Classes="sidebar">
-                    <ListBox Classes="nav" Theme="{StaticResource NavList}"
-                             SelectedIndex="{Binding SelectedPageIndex, Mode=TwoWay}"
-                             AutomationProperties.Name="{loc:Tr Nav_AutomationName}">
-                        <ListBoxItem AutomationProperties.Name="{loc:Tr Page_Lighting}"
-                                     AutomationProperties.HelpText="{Binding LightingPage.LightingPageSummary}">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
-                                <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.Lighting}" />
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Classes="navTitle" Text="{loc:Tr Page_Lighting}" />
-                                    <TextBlock Classes="navSummary" Text="{Binding LightingPage.LightingPageSummary}" />
-                                </StackPanel>
-                                <Ellipse Grid.Column="2" Classes="unsavedDot" IsVisible="{Binding LightingPage.IsLightingDirty}"
-                                         ToolTip.Tip="{Binding LightingPage.LightingPendingText}" />
-                            </Grid>
-                        </ListBoxItem>
-                        <ListBoxItem AutomationProperties.Name="{loc:Tr Page_Performance}"
-                                     AutomationProperties.HelpText="{Binding PerformancePage.PerformancePageSummary}">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
-                                <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.Performance}" />
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Classes="navTitle" Text="{loc:Tr Page_Performance}" />
-                                    <TextBlock Classes="navSummary" Text="{Binding PerformancePage.PerformancePageSummary}" />
-                                </StackPanel>
-                                <Ellipse Grid.Column="2" Classes="unsavedDot" IsVisible="{Binding PerformancePage.HasPerformancePending}"
-                                         ToolTip.Tip="{Binding PerformancePage.PerformancePendingText}" />
-                            </Grid>
-                        </ListBoxItem>
-                        <ListBoxItem AutomationProperties.Name="{loc:Tr Page_Profiles}"
-                                     AutomationProperties.HelpText="{Binding ProfilesPage.ProfilesPageSummary}">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
-                                <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.Profiles}" />
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Classes="navTitle" Text="{loc:Tr Page_Profiles}" />
-                                    <TextBlock Classes="navSummary" Text="{Binding ProfilesPage.ProfilesPageSummary}" />
-                                </StackPanel>
-                                <Ellipse Grid.Column="2" Classes="unsavedDot"
-                                         IsVisible="{Binding ProfilesPage.HasPendingProfileSwitch}" />
-                            </Grid>
-                        </ListBoxItem>
-                        <ListBoxItem AutomationProperties.Name="{loc:Tr Page_ButtonMapping}">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
-                                <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.ButtonMapping}" />
-                                <TextBlock Grid.Column="1" Classes="navTitle" Text="{loc:Tr Page_ButtonMapping}" VerticalAlignment="Center" />
-                                <Ellipse Grid.Column="2" Classes="unsavedDot" IsVisible="{Binding ButtonMappingPage.HasPendingChanges}"
-                                         ToolTip.Tip="{loc:Tr ButtonMapping_Unsaved}" />
-                            </Grid>
-                        </ListBoxItem>
-                    </ListBox>
-                </Border>
-
-                <!-- The pages are separate views (Views folder) created by dependency injection; MainWindow.axaml.cs
-                     puts them in these hosts. Only the selected page is visible. -->
-                <Grid Name="PageHost">
-                    <ContentControl Name="LightingPageHost" IsVisible="{Binding IsLightingPage}" />
-                    <ContentControl Name="PerformancePageHost" IsVisible="{Binding IsPerformancePage}" />
-                    <ContentControl Name="ProfilesPageHost" IsVisible="{Binding IsProfilesPage}" />
-                    <ContentControl Name="ButtonMappingPageHost" IsVisible="{Binding IsButtonMappingPage}" />
-                </Grid>
+        <Grid MaxWidth="{DynamicResource Size.Shell.Max}" Margin="24,4,24,18" RowDefinitions="Auto,*,Auto">
+            <WrapPanel Orientation="Horizontal" ItemSpacing="8" Margin="0,0,0,14" AutomationProperties.Name="{loc:Tr Nav_AutomationName}">
+                <Button Classes="tab" Classes.active="{Binding IsPerformancePage}"
+                        ToolTip.Tip="{Binding PerformancePage.PerformancePageSummary}"
+                        Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:AppPage.Performance}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{loc:Tr Page_Performance}" />
+                        <Ellipse Classes="unsavedDot" IsVisible="{Binding PerformancePage.HasPerformancePending}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="tab" Classes.active="{Binding IsLightingPage}"
+                        ToolTip.Tip="{Binding LightingPage.LightingPageSummary}"
+                        Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:AppPage.Lighting}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{loc:Tr Page_Lighting}" />
+                        <Ellipse Classes="unsavedDot" IsVisible="{Binding LightingPage.IsLightingDirty}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="tab" Classes.active="{Binding IsButtonMappingPage}"
+                        Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:AppPage.ButtonMapping}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{loc:Tr Nav_Buttons}" />
+                        <Ellipse Classes="unsavedDot" IsVisible="{Binding ButtonMappingPage.HasPendingChanges}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="tab" Classes.active="{Binding IsProfilesPage}" IsVisible="{Binding IsProfilesPage}"
+                        Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:AppPage.Profiles}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{loc:Tr Page_Profiles}" />
+                        <Ellipse Classes="unsavedDot" IsVisible="{Binding ProfilesPage.HasPendingProfileSwitch}" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+            <Panel Grid.Row="1" Container.Name="Editor" Container.Sizing="Height" IsVisible="{Binding !IsProfilesPage}">
+                <ScrollViewer Name="EditorScroll" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Name="EditorCards" MinHeight="570" ColumnDefinitions="1*,1.06*" ColumnSpacing="16">
+                        <Grid RowDefinitions="*,96" RowSpacing="16">
+                            <views:MousePreviewView />
+                            <Border Grid.Row="1" Classes="deck">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" VerticalAlignment="Center">
+                                    <Button Classes="tab" Padding="6,8" Command="{Binding ShowPageCommand}"
+                                            CommandParameter="{x:Static vm:AppPage.Profiles}" ToolTip.Tip="{loc:Tr Page_ProfilesSubtitle}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="{loc:Tr Profile_Label}" />
+                                            <TextBlock Text="›" />
+                                            <Ellipse Classes="unsavedDot" IsVisible="{Binding ProfilesPage.HasPendingProfileSwitch}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <ListBox Grid.Column="1" Classes="choices" Theme="{StaticResource NavList}"
+                                             SelectionMode="Single" ItemsSource="{Binding Session.Profiles}"
+                                             SelectedItem="{Binding ProfileSelection, Mode=TwoWay}" IsEnabled="{Binding !Session.IsBusy}"
+                                             AutomationProperties.Name="{loc:Tr Profile_AutomationName}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:MouseProfileOption">
+                                                <TextBlock Text="{Binding Number}" ToolTip.Tip="{Binding Name}" />
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        <Grid Grid.Column="1" Name="PageHost">
+                            <ContentControl Name="LightingPageHost" IsVisible="{Binding IsLightingPage}" />
+                            <ContentControl Name="PerformancePageHost" IsVisible="{Binding IsPerformancePage}" />
+                            <ContentControl Name="ButtonMappingPageHost" IsVisible="{Binding IsButtonMappingPage}" />
+                        </Grid>
+                    </Grid>
+                </ScrollViewer>
+            </Panel>
+            <ContentControl Grid.Row="1" Name="ProfilesPageHost" IsVisible="{Binding IsProfilesPage}" />
+            <Grid Grid.Row="2" IsVisible="{Binding !IsProfilesPage}" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16" Margin="0,18,0,0">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Classes="note" Text="{loc:Tr Unsaved_SelectionHint}" IsVisible="{Binding Session.NeedsSelection}" />
+                    <TextBlock Classes="note" Text="{Binding UnsavedChangesText}" IsVisible="{Binding IsCurrentPageDirty}" />
+                    <TextBlock Classes="note error" Text="{Binding Session.Status}" IsVisible="{Binding Session.HasError}" />
+                </StackPanel>
+                <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Padding="28,12" Content="{loc:Tr Reset_Content}" Command="{Binding ResetCommand}" />
+                <Button Grid.Column="2" Theme="{StaticResource PrimaryButton}" Content="{loc:Tr Apply_Changes}"
+                        Padding="28,12" ToolTip.Tip="{Binding ApplyPageLabel}" Command="{Binding ApplyPageCommand}" />
             </Grid>
-        </Panel>
+        </Grid>
     </DockPanel>
-    <Border Classes="floating unsavedBar" Classes.shown="{Binding IsCurrentPageDirty}"
-            IsVisible="{Binding IsCurrentPageDirty}" IsEnabled="{Binding !IsConfirmationOpen}"
-            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24">
-        <StackPanel Spacing="8">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-                <Ellipse Classes="unsavedDot" />
-                <TextBlock Text="{Binding UnsavedChangesText}" VerticalAlignment="Center" />
-                <Button Classes="floatingAction" Theme="{StaticResource SecondaryButton}" Content="{loc:Tr Reset_Content}"
-                        Command="{Binding ResetCommand}" />
-                <Button Classes="floatingAction" Theme="{StaticResource PrimaryButton}" Content="{Binding ApplyPageLabel}"
-                        Command="{Binding ApplyPageCommand}" />
-            </StackPanel>
-            <TextBlock Classes="note error" Text="{Binding Session.Status}" IsVisible="{Binding Session.HasError}" MaxWidth="520" />
-        </StackPanel>
-    </Border>
+    <ProgressBar IsVisible="{Binding Session.IsBusy}" IsIndeterminate="True" Height="2"
+                 VerticalAlignment="Top" IsHitTestVisible="False" />
     <Border Classes="floating toast" Classes.shown="{Binding IsSavedToastShown}"
             IsVisible="{Binding IsSavedToastVisible}" IsHitTestVisible="False" Focusable="False"
-            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24">
+            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16">
         <TextBlock Text="{Binding SavedToastText}" />
     </Border>
     <Border IsVisible="{Binding IsConfirmationOpen}" Background="{DynamicResource Brush.Hover.Overlay}">

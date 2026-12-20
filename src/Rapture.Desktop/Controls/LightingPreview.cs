@@ -80,6 +80,15 @@ public sealed class LightingPreview : Panel
         Color.FromRgb(0, 222, 239)
     ];
 
+    public static readonly StyledProperty<bool> IsPausedProperty =
+        AvaloniaProperty.Register<LightingPreview, bool>(nameof(IsPaused));
+
+    public bool IsPaused
+    {
+        get => GetValue(IsPausedProperty);
+        set => SetValue(IsPausedProperty, value);
+    }
+
     public static readonly StyledProperty<CobraLightingMode?> CycleModeProperty =
         AvaloniaProperty.Register<LightingPreview, CobraLightingMode?>(nameof(CycleMode));
 
@@ -100,6 +109,35 @@ public sealed class LightingPreview : Panel
 
     public static readonly DirectProperty<LightingPreview, IBrush?> StripBrushProperty =
         AvaloniaProperty.RegisterDirect<LightingPreview, IBrush?>(nameof(StripBrush), preview => preview.StripBrush);
+
+    // A diffuser has a lighter core than the colored spill around it. Preserve
+    // alpha so the core also fades during breathing and gaps in the marquee.
+    public SolidColorBrush LogoBrush { get; } = new();
+
+    private void UpdateLogo()
+    {
+        if (SolidBrush is not ISolidColorBrush source)
+        {
+            LogoBrush.Color = Colors.Transparent;
+            return;
+        }
+
+        Color color = source.Color;
+        double peak = Math.Max(color.R, Math.Max(color.G, color.B));
+        double highlight = (0.25 + 0.38 * PreviewGlow) * color.A / 255;
+        byte Lighten(byte channel) => (byte)Math.Round(channel + (peak - channel) * highlight);
+        LogoBrush.Color = Color.FromArgb(color.A, Lighten(color.R), Lighten(color.G), Lighten(color.B));
+        LogoBrush.Opacity = Math.Sqrt(source.Opacity);
+    }
+
+    public static readonly StyledProperty<double> PreviewGlowProperty =
+        AvaloniaProperty.Register<LightingPreview, double>(nameof(PreviewGlow));
+
+    public double PreviewGlow
+    {
+        get => GetValue(PreviewGlowProperty);
+        set => SetValue(PreviewGlowProperty, value);
+    }
 
     private readonly SolidColorBrush cycleBrush = new();
     private readonly LinearGradientBrush movingStripBrush = new()
@@ -160,7 +198,7 @@ public sealed class LightingPreview : Panel
     private bool usesDpiPalette => CycleMode is CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi;
     private bool usesCycleBrush => usesDpiPalette || isStripMoving ||
         CycleMode is CobraLightingMode.Neon or CobraLightingMode.CycleBreathing;
-    private bool animates => usesCycleBrush && !(CycleMode == CobraLightingMode.StaticDpi && IsDirectionReversed);
+    private bool animates => !IsPaused && usesCycleBrush && !(CycleMode == CobraLightingMode.StaticDpi && IsDirectionReversed);
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -177,10 +215,21 @@ public sealed class LightingPreview : Panel
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == IsPausedProperty)
+        {
+            previousFrame = null;
+            RequestFrame();
+        }
+
         if (change.Property == CycleOpacityProperty)
         {
             cycleBrush.Opacity = CycleOpacity;
             movingStripBrush.Opacity = CycleOpacity;
+            UpdateLogo();
+        }
+        if (change.Property == PreviewGlowProperty)
+        {
+            UpdateLogo();
         }
 
         if (change.Property == CycleModeProperty || change.Property == SpeedProperty)
@@ -212,6 +261,7 @@ public sealed class LightingPreview : Panel
         {
             SetAndRaise(SolidBrushProperty, ref solidBrush, usesCycleBrush ? cycleBrush : SelectedBrush);
             SetAndRaise(StripBrushProperty, ref stripBrush, isStripMoving ? movingStripBrush : solidBrush);
+            UpdateLogo();
         }
     }
 
@@ -268,6 +318,7 @@ public sealed class LightingPreview : Panel
             _ => GetSpectrumColor(neonKeyframes, cycleTime)
         };
 
+        UpdateLogo();
         if (isStripMoving)
         {
             foreach (GradientStop stop in movingStripBrush.GradientStops)

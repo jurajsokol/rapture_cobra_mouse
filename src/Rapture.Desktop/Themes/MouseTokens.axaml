@@ -29,10 +29,8 @@
     <x:Double x:Key="Size.StageMinHeight">72</x:Double>
     <x:Double x:Key="Size.StageMarker">8</x:Double>
     <x:Double x:Key="Size.Preview">360</x:Double>
-    <x:Double x:Key="Size.Preview.Glow">380</x:Double>
     <x:Double x:Key="Size.DeviceSelector">240</x:Double>
     <x:Double x:Key="Size.ProfileSelector">140</x:Double>
-    <x:Double x:Key="Size.BatteryText">260</x:Double>
     <x:Double x:Key="Size.DpiRangeLabel">44</x:Double>
     <x:Double x:Key="Size.DpiColorSwatch">20</x:Double>
     <x:Double x:Key="Size.DpiStageLabel">64</x:Double>
@@ -42,24 +40,22 @@
     <x:Double x:Key="Size.DpiBar.Tallest">84</x:Double>
     <x:Double x:Key="Size.RateMinHeight">64</x:Double>
     <x:Double x:Key="Size.RateIndicator">18</x:Double>
-    <x:Double x:Key="Size.Stroke.Seam">1.8</x:Double>
-    <x:Double x:Key="Size.Stroke.Ridge">1.6</x:Double>
-    <x:Double x:Key="Size.Stroke.Detail">0.8</x:Double>
-    <x:Double x:Key="Size.Stroke.DpiSeam">2</x:Double>
-    <!-- Design coordinate space of the mouse drawing (from the mockup SVG). -->
-    <x:Double x:Key="Size.Mouse.Width">300</x:Double>
-    <x:Double x:Key="Size.Mouse.Height">460</x:Double>
+    <!-- Shared coordinate space for the mouse artwork, lights and button overlays. -->
+    <x:Double x:Key="Size.Mouse.Width">677</x:Double>
+    <x:Double x:Key="Size.Mouse.Height">580</x:Double>
     <x:Double x:Key="Size.Preview.Max">460</x:Double>
     <!-- Title bar battery: 1.5 x its 22 x 12 design space, sized for the 40 px compact title bar. -->
     <x:Double x:Key="Size.Battery.Width">33</x:Double>
     <x:Double x:Key="Size.Battery.Height">18</x:Double>
     <x:Double x:Key="Size.Stroke.Strip">5</x:Double>
-    <x:Double x:Key="Size.Stroke.StripGlow">10</x:Double>
     <x:Double x:Key="Size.Stroke.Ring">4</x:Double>
     <x:Double x:Key="Size.Stroke.Region">1.5</x:Double>
-    <x:Double x:Key="Opacity.Preview.StripGlow">0.35</x:Double>
     <x:Double x:Key="Opacity.Pulse.Minimum">0.25</x:Double>
 
     <!-- Typography -->
     <x:Double x:Key="FontSize.Stage">22</x:Double>
+    <!-- Shared corner treatment for the mouse editor, including action buttons and selectors. -->
+    <CornerRadius x:Key="Radius.Control">12</CornerRadius>
+    <CornerRadius x:Key="Radius.Segment">12</CornerRadius>
+    <CornerRadius x:Key="Radius.Segment.Group">16</CornerRadius>
 </ResourceDictionary>

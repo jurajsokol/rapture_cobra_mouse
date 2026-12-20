@@ -1,0 +1,267 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="using:Rapture.Desktop.Views"
+             xmlns:av="using:Avalonia.Controls.Converters"
+             xmlns:vm="using:Rapture.Desktop.ViewModels"
+             xmlns:core="using:Rapture.Core"
+             xmlns:conv="using:Rapture.Desktop.Converters"
+             xmlns:controls="using:Rapture.Desktop.Controls"
+             xmlns:loc="using:Rapture.Desktop.Localization"
+             mc:Ignorable="d" d:DesignWidth="980" d:DesignHeight="760"
+             x:Class="Rapture.Desktop.Views.MousePreviewView"
+             x:DataType="vm:MainWindowViewModel">
+    <UserControl.Resources>
+        <StreamGeometry x:Key="RearArc">M224 459 C248 504 291 530 339 530 C388 530 430 504 455 459</StreamGeometry>
+        <StreamGeometry x:Key="LogoRing">M313 428 A32 27 0 0 1 368 457 M355 466 A32 27 0 0 1 310 439</StreamGeometry>
+        <StreamGeometry x:Key="LogoMark">M302 429 H353 Q359 429 359 435 V445 Q359 450 353 450 H349
+            L376 468 H364 L338 450 H330 V461 H322 V446 Q322 443 326 443 H351 V436 H314 Q304 436 302 429 Z</StreamGeometry>
+        <StreamGeometry x:Key="WheelRails">M319 95 Q320 91 324 91 V156 Q319 155 319 150 Z
+            M355 91 Q360 91 360 96 V150 Q360 155 355 156 Z</StreamGeometry>
+        <av:EnumToBoolConverter x:Key="RegionSelection" />
+        <conv:SpeedToPulseDurationConverter x:Key="SpeedToPulseDurationConverter" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Canvas.mapping Button.region.selected > Path">
+            <Setter Property="Fill" Value="{DynamicResource Brush.Accent.Subtle}" />
+            <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
+        </Style>
+    </UserControl.Styles>
+    <Border CornerRadius="22" Background="{DynamicResource Brush.Preview.Surface}" ClipToBounds="True">
+        <Panel>
+            <Border Name="LightSurface" Classes="previewDots" IsVisible="{DynamicResource Preview.UseLightSurface}">
+                <Border.OpacityMask>
+                    <RadialGradientBrush RadiusX="65%" RadiusY="65%">
+                        <GradientStop Offset="0.45" Color="Black" />
+                        <GradientStop Offset="1" Color="Transparent" />
+                    </RadialGradientBrush>
+                </Border.OpacityMask>
+            </Border>
+            <Viewbox Stretch="Uniform" AutomationProperties.Name="{loc:Tr Preview_AutomationName}"
+                     ToolTip.Tip="{Binding LightingPage.LightingSummary}">
+                <Canvas Width="677" Height="580">
+                    <Path Canvas.Top="9" Data="{DynamicResource Geometry.Preview.ImageClip}"
+                          IsVisible="{DynamicResource Preview.UseLightSurface}" Fill="#55202A39">
+                        <Path.Effect><BlurEffect Radius="24" /></Path.Effect>
+                    </Path>
+                    <Image Source="/Assets/CobraBody.png" Width="677" Height="580"
+                           Clip="{DynamicResource Geometry.Preview.ImageClip}" />
+                    <!-- The wheel indicates DPI independently of the body's RGB effect. -->
+                    <Path Data="{StaticResource WheelRails}" IsHitTestVisible="False"
+                          Fill="{Binding PerformancePage.StartingStage.WheelColorBrush, TargetNullValue=Blue}"
+                          IsVisible="{Binding !LightingPage.IsPreviewOff}" />
+                    <controls:LightingPreview Name="MouseLightingPreview" Width="677" Height="580"
+                            DataContext="{Binding LightingPage}" x:DataType="vm:LightingPageViewModel"
+                            IsPaused="{Binding IsPreviewPaused}" CycleMode="{Binding PreviewCycleMode}"
+                            Speed="{Binding Speed}" PreviewGlow="{Binding PreviewGlow}" CycleOpacity="{Binding PreviewCycleOpacity}"
+                            IsDirectionReversed="{Binding IsPreviewDirectionReversed}"
+                            SelectedBrush="{Binding MousePreviewBrush}" IsHitTestVisible="False">
+                        <!-- Keep the shell shading continuous behind the diffusers at every brightness. -->
+                        <Canvas Width="677" Height="580">
+                            <!-- Restore the shell reflections at the edges of the wheel recess. -->
+                            <Path Data="M299 85 H314 V171 H299 Z M365 85 H381 V171 H365 Z">
+                                <Path.Fill>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                        <GradientStop Offset="0" Color="#00333333" />
+                                        <GradientStop Offset="0.22" Color="#DF343434" />
+                                        <GradientStop Offset="0.75" Color="#D92C2C2C" />
+                                        <GradientStop Offset="1" Color="#00282828" />
+                                    </LinearGradientBrush>
+                                </Path.Fill>
+                            </Path>
+                            <Path IsVisible="{Binding IsPreviewOff}" Data="{StaticResource WheelRails}">
+                                <Path.Fill>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                        <GradientStop Offset="0" Color="#999EA5" />
+                                        <GradientStop Offset="0.35" Color="#CFD2D5" />
+                                        <GradientStop Offset="1" Color="#777D84" />
+                                    </LinearGradientBrush>
+                                </Path.Fill>
+                            </Path>
+                            <Ellipse Canvas.Left="286" Canvas.Top="384" Width="108" Height="108">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush>
+                                        <GradientStop Offset="0.6" Color="#19191A" />
+                                        <GradientStop Offset="1" Color="#0019191A" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <Path IsVisible="{Binding IsPreviewOff}" Stroke="#9DA1A5" StrokeThickness="4.6" Data="{StaticResource LogoRing}" />
+                            <Path IsVisible="{Binding IsPreviewOff}" Fill="#A9ADB1" Data="{StaticResource LogoMark}" />
+                            <Path Data="M220 451 C243 502 287 530 339 530 C389 530 434 503 459 451
+                                        L453 444 Q339 516 226 444 Z">
+                                <Path.Fill>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                        <GradientStop Offset="0" Color="#00171718" />
+                                        <GradientStop Offset="0.68" Color="#E5161617" />
+                                        <GradientStop Offset="1" Color="#101011" />
+                                    </LinearGradientBrush>
+                                </Path.Fill>
+                            </Path>
+                            <Path Data="M220 451 C243 502 287 530 339 530 C389 530 434 503 459 451
+                                        C469 487 411 557 339 557 C259 557 207 484 220 451 Z" Fill="#0E1017"
+                                  IsVisible="{Binding !IsVisible, ElementName=LightSurface}" />
+                            <Path Data="{StaticResource RearArc}"
+                                  Stroke="#303136" StrokeThickness="1.5" StrokeLineCap="Round" />
+                        </Canvas>
+                        <controls:PulseDecorator IsPulsing="{Binding IsPreviewPulsing}" IsPaused="{Binding IsPreviewPaused}"
+                                PulseDuration="{Binding Speed, Converter={StaticResource SpeedToPulseDurationConverter}}"
+                                MinimumOpacity="{DynamicResource Opacity.Pulse.Minimum}" IsVisible="{Binding !IsPreviewOff}">
+                            <Canvas Width="677" Height="580">
+                                <Canvas Width="677" Height="580" Opacity="{Binding PreviewGlow}">
+                                    <Border Canvas.Left="159" Canvas.Top="420" Width="360" Height="160"
+                                            Background="{Binding #MouseLightingPreview.StripBrush}"
+                                            OpacityMask="{x:Static views:DeskReflection.Mask}" />
+                                    <Ellipse Canvas.Left="297" Canvas.Top="417" Width="86" Height="56"
+                                             Fill="{Binding #MouseLightingPreview.SolidBrush}" Opacity="0.22">
+                                        <Ellipse.Effect><BlurEffect Radius="38" /></Ellipse.Effect>
+                                    </Ellipse>
+                                    <Path Data="{StaticResource RearArc}" StrokeThickness="13" Opacity="0.46"
+                                          Stroke="{Binding #MouseLightingPreview.StripBrush}">
+                                        <Path.Effect><BlurEffect Radius="14" /></Path.Effect>
+                                    </Path>
+                                    <Path Data="{StaticResource LogoRing}" StrokeThickness="10" Opacity="0.65"
+                                          Stroke="{Binding #MouseLightingPreview.SolidBrush}">
+                                        <Path.Effect><BlurEffect Radius="10" /></Path.Effect>
+                                    </Path>
+                                </Canvas>
+                                <Path Data="{StaticResource LogoRing}" StrokeThickness="5"
+                                      Stroke="{Binding #MouseLightingPreview.LogoBrush}" />
+                                <Path Data="{StaticResource LogoMark}" Fill="{Binding #MouseLightingPreview.LogoBrush}" />
+                                <Path Data="{StaticResource RearArc}" StrokeLineCap="Round"
+                                      StrokeThickness="{Binding PreviewStripWidth}" Stroke="{Binding #MouseLightingPreview.StripBrush}" />
+                            </Canvas>
+                        </controls:PulseDecorator>
+                    </controls:LightingPreview>
+                    <Canvas Width="677" Height="580" Classes.mapping="{Binding IsButtonMappingPage}">
+                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                Classes.selected="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Left}}"
+                                Command="{Binding LightingPage.ButtonRegionSelectedCommand}" CommandParameter="{x:Static core:ButtonRegion.Left}"
+                                ToolTip.Tip="{loc:Tr Region_Left}" AutomationProperties.Name="{loc:Tr Region_Left}"
+                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                            <Path Data="{StaticResource Geometry.Region.Left}" />
+                        </Button>
+                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                Classes.selected="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Right}}"
+                                Command="{Binding LightingPage.ButtonRegionSelectedCommand}" CommandParameter="{x:Static core:ButtonRegion.Right}"
+                                ToolTip.Tip="{loc:Tr Region_Right}" AutomationProperties.Name="{loc:Tr Region_Right}"
+                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                            <Path Data="{StaticResource Geometry.Region.Right}" />
+                        </Button>
+                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                Classes.selected="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Wheel}}"
+                                Command="{Binding LightingPage.ButtonRegionSelectedCommand}" CommandParameter="{x:Static core:ButtonRegion.Wheel}"
+                                ToolTip.Tip="{loc:Tr Region_Wheel}" AutomationProperties.Name="{loc:Tr Region_Wheel}"
+                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                            <Path Data="{StaticResource Geometry.Region.Wheel}" />
+                        </Button>
+                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                Classes.selected="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Upper}}"
+                                Command="{Binding LightingPage.ButtonRegionSelectedCommand}" CommandParameter="{x:Static core:ButtonRegion.Upper}"
+                                ToolTip.Tip="{loc:Tr Region_Upper}" AutomationProperties.Name="{loc:Tr Region_Upper}"
+                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                            <Path Data="{StaticResource Geometry.Region.Upper}" />
+                        </Button>
+                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                Classes.selected="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Lower}}"
+                                Command="{Binding LightingPage.ButtonRegionSelectedCommand}" CommandParameter="{x:Static core:ButtonRegion.Lower}"
+                                ToolTip.Tip="{loc:Tr Region_Lower}" AutomationProperties.Name="{loc:Tr Region_Lower}"
+                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                            <Path Data="{StaticResource Geometry.Region.Lower}" />
+                        </Button>
+                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                Classes.selected="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Front}}"
+                                Command="{Binding LightingPage.ButtonRegionSelectedCommand}" CommandParameter="{x:Static core:ButtonRegion.Front}"
+                                ToolTip.Tip="{loc:Tr Region_Front}" AutomationProperties.Name="{loc:Tr Region_Front}"
+                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                            <Path Data="{StaticResource Geometry.Region.Front}" />
+                        </Button>
+                        <Button Theme="{StaticResource ButtonRegion}" Classes="region"
+                                Classes.selected="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Rear}}"
+                                Command="{Binding LightingPage.ButtonRegionSelectedCommand}" CommandParameter="{x:Static core:ButtonRegion.Rear}"
+                                ToolTip.Tip="{loc:Tr Region_Rear}" AutomationProperties.Name="{loc:Tr Region_Rear}"
+                                PointerEntered="OnButtonRegionPointerEntered" PointerExited="OnButtonRegionPointerExited"
+                                GotFocus="OnButtonRegionGotFocus" LostFocus="OnButtonRegionLostFocus">
+                            <Path Data="{StaticResource Geometry.Region.Rear}" />
+                        </Button>
+                    </Canvas>
+                    <Canvas IsHitTestVisible="False" IsVisible="{Binding IsButtonMappingPage}">
+                        <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Left}}">
+                            <Line StartPoint="160,130" EndPoint="225,130" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Border Canvas.Left="122" Canvas.Top="111" Width="38" Height="38" CornerRadius="19"
+                                    BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
+                                <TextBlock Text="1" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Canvas>
+                        <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Right}}">
+                            <Line StartPoint="516,130" EndPoint="453,130" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Border Canvas.Left="516" Canvas.Top="111" Width="38" Height="38" CornerRadius="19"
+                                    BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
+                                <TextBlock Text="2" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Canvas>
+                        <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Wheel}}">
+                            <Line StartPoint="516,100" EndPoint="362,100" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Border Canvas.Left="516" Canvas.Top="81" Width="38" Height="38" CornerRadius="19"
+                                    BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
+                                <TextBlock Text="3" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Canvas>
+                        <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Upper}}">
+                            <Line StartPoint="516,198" EndPoint="352,198" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Border Canvas.Left="516" Canvas.Top="179" Width="38" Height="38" CornerRadius="19"
+                                    BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
+                                <TextBlock Text="4" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Canvas>
+                        <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Lower}}">
+                            <Line StartPoint="516,222" EndPoint="352,222" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Border Canvas.Left="516" Canvas.Top="203" Width="38" Height="38" CornerRadius="19"
+                                    BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
+                                <TextBlock Text="5" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Canvas>
+                        <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Front}}">
+                            <Line StartPoint="139,223" EndPoint="211,223" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Border Canvas.Left="101" Canvas.Top="204" Width="38" Height="38" CornerRadius="19"
+                                    BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
+                                <TextBlock Text="6" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Canvas>
+                        <Canvas IsVisible="{Binding ButtonMappingPage.SelectedButton.Region, Converter={StaticResource RegionSelection}, ConverterParameter={x:Static core:ButtonRegion.Rear}}">
+                            <Line StartPoint="139,298" EndPoint="218,298" Stroke="#FFBE0A" StrokeThickness="2" />
+                            <Border Canvas.Left="101" Canvas.Top="279" Width="38" Height="38" CornerRadius="19"
+                                    BorderThickness="2" BorderBrush="#FFBE0A" Background="#392708">
+                                <TextBlock Text="7" Foreground="#FFBE0A" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Canvas>
+                    </Canvas>
+                </Canvas>
+            </Viewbox>
+            <Panel DataContext="{Binding LightingPage}" x:DataType="vm:LightingPageViewModel">
+                <ToggleButton IsVisible="{Binding CanPausePreview}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" IsChecked="{Binding IsPreviewPaused, Mode=TwoWay}"
+                              Width="34" Height="34" CornerRadius="17" Padding="0"
+                              HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                              AutomationProperties.Name="{loc:Tr Preview_Pause}">
+                    <Panel>
+                        <Path Data="M1 1 V13 M8 1 V13" Stroke="{DynamicResource Brush.Text}" StrokeThickness="2"
+                              IsVisible="{Binding !IsPreviewPaused}" ToolTip.Tip="{loc:Tr Preview_Pause}" />
+                        <Path Data="M0 0 L10 6 L0 12 Z" Fill="{DynamicResource Brush.Text.OnAccent}"
+                              IsVisible="{Binding IsPreviewPaused}" ToolTip.Tip="{loc:Tr Preview_Resume}" />
+                    </Panel>
+                </ToggleButton>
+                <Border Classes="pill" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                        IsVisible="{Binding IsButtonRegionHighlighted}" Margin="6">
+                    <TextBlock Text="{Binding ButtonRegionLabel}" />
+                </Border>
+            </Panel>
+        </Panel>
+    </Border>
+</UserControl>

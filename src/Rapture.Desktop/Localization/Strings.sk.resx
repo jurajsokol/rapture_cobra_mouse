@@ -678,4 +678,54 @@
   <data name="ButtonAction_Disabled" xml:space="preserve">
     <value>Zakázané</value>
   </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Nastavenia</value>
+  </data>
+  <data name="Preview_Pause" xml:space="preserve">
+    <value>Pozastaviť náhľad</value>
+  </data>
+  <data name="Preview_Resume" xml:space="preserve">
+    <value>Pokračovať v náhľade</value>
+  </data>
+  <data name="Nav_Buttons" xml:space="preserve">
+    <value>Tlačidlá</value>
+  </data>
+  <data name="Effect_Label" xml:space="preserve">
+    <value>Efekt</value>
+  </data>
+  <data name="EffectHint_Off" xml:space="preserve">
+    <value>Vypne osvetlenie</value>
+  </data>
+  <data name="EffectHint_Static" xml:space="preserve">
+    <value>Svieti jednou farbou</value>
+  </data>
+  <data name="EffectHint_Breathing" xml:space="preserve">
+    <value>Plynule zosilňuje a zoslabuje jednu farbu</value>
+  </data>
+  <data name="EffectHint_Neon" xml:space="preserve">
+    <value>Prechádza farebným spektrom</value>
+  </data>
+  <data name="EffectHint_CycleBreathing" xml:space="preserve">
+    <value>Pulzuje v rôznych farbách</value>
+  </data>
+  <data name="EffectHint_StaticDpi" xml:space="preserve">
+    <value>Použije farby stupňov DPI</value>
+  </data>
+  <data name="EffectHint_BreathingDpi" xml:space="preserve">
+    <value>Pulzuje vo farbách stupňov DPI</value>
+  </data>
+  <data name="EffectHint_Wave" xml:space="preserve">
+    <value>Posúva farby po páse</value>
+  </data>
+  <data name="EffectHint_MarqueeMixedColor" xml:space="preserve">
+    <value>Strieda farby v oboch smeroch</value>
+  </data>
+  <data name="Recent_Colors" xml:space="preserve">
+    <value>Nedávne farby</value>
+  </data>
+  <data name="Profile_Label" xml:space="preserve"><value>Profil</value></data>
+  <data name="Apply_Changes" xml:space="preserve"><value>Použiť zmeny</value></data>
+  <data name="Sensitivity" xml:space="preserve"><value>Citlivosť</value></data>
+  <data name="Assignments" xml:space="preserve"><value>Priradenia tlačidiel</value></data>
+  <data name="Assigned_Action" xml:space="preserve"><value>Priradená akcia</value></data>
 </root>

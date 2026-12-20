@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Rapture.Ui.ViewModels;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Nightblade.Device;
@@ -16,6 +18,7 @@ public partial class LightingEffectEditor : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PreviewColor))]
+    [NotifyPropertyChangedFor(nameof(SelectedColorPreset))]
     private Color color = Colors.CornflowerBlue;
 
     [ObservableProperty]
@@ -50,8 +53,24 @@ public partial class LightingEffectEditor : ObservableObject
     public bool SupportsBrightness => Mode != NightbladeLightingMode.Off;
     public bool IsCustom => Mode == NightbladeLightingMode.Custom;
     public bool IsSpectrum => Mode == NightbladeLightingMode.Spectrum;
+    public bool IsSingleOn => Mode == NightbladeLightingMode.SingleOn;
     public bool CanChooseColor => SupportsColor && !Multicolor;
     public Color? PreviewColor => Mode == NightbladeLightingMode.Off ? Colors.Black : CanChooseColor ? Color : null;
+
+    public static IReadOnlyList<ColorPresetOption> ColorPresets { get; } =
+        ColorPresetOption.CreateLightingPalette(key => key["Color_".Length..]);
+
+    public ColorPresetOption? SelectedColorPreset
+    {
+        get => ColorPresets.FirstOrDefault(preset => preset.Brush.Color == Color);
+        set
+        {
+            if (value is not null)
+            {
+                Color = value.Brush.Color;
+            }
+        }
+    }
 
     public NightbladeLightingEffect CreateSettings() =>
         new(Mode, (byte)Brightness, (byte)Speed, new NightbladeRgbColor(Color.R, Color.G, Color.B), Multicolor, Direction);

@@ -18,6 +18,7 @@
     <StyleInclude Source="avares://Rapture.Ui/Styles/Pills.axaml" />
     <StyleInclude Source="avares://Rapture.Ui/Styles/Navigation.axaml" />
     <StyleInclude Source="avares://Rapture.Ui/Styles/ColorPicker.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/DevicePages.axaml" />
     <StyleInclude Source="avares://Rapture.Ui/Styles/Focus.axaml" />
     <StyleInclude Source="avares://Rapture.Ui/Styles/TitleBar.axaml" />
 </Styles>

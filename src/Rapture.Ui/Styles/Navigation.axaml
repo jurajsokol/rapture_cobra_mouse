@@ -1,13 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Styles.Resources>
-        <!--
-            One sidebar page entry. Entries use ListBox selection, so they are focusable, follow the
-            arrow keys and expose their selected state to assistive technology.
-            Fluent / Office list item look: compact, 6 px corners, a subtle hover fill, and the current page marked by
-            a subtle fill plus a short accent bar on the left (PART_NavIndicator). A window's narrow layout can turn
-            the bar into an underline by restyling Border#PART_NavIndicator (style, not a template value).
-        -->
         <ControlTheme x:Key="NavItem" TargetType="ListBoxItem">
             <Setter Property="Background" Value="{DynamicResource Brush.Transparent}" />
             <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
@@ -41,31 +34,16 @@
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-                        <Border Name="PART_NavIndicator" IsHitTestVisible="False" />
                     </Panel>
                 </ControlTemplate>
             </Setter>
-            <!-- Current page marker: sized and placed by styles so a window's narrow layout can override them. -->
-            <Style Selector="^ /template/ Border#PART_NavIndicator">
-                <Setter Property="Width" Value="{DynamicResource Size.NavIndicator.Thickness}" />
-                <Setter Property="Height" Value="{DynamicResource Size.NavIndicator.Length}" />
-                <Setter Property="HorizontalAlignment" Value="Left" />
-                <Setter Property="VerticalAlignment" Value="Center" />
-                <Setter Property="CornerRadius" Value="{DynamicResource Radius.NavIndicator}" />
-                <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
             <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="Background" Value="{DynamicResource Brush.Hover.Overlay}" />
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
             </Style>
-            <!-- Current page: subtle fill, full-strength text and the accent marker (state never relies on fill alone). -->
             <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource Brush.Selected.Overlay}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Accent.Subtle}" />
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
-            </Style>
-            <Style Selector="^:selected /template/ Border#PART_NavIndicator">
-                <Setter Property="IsVisible" Value="True" />
             </Style>
             <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
                 <Setter Property="IsVisible" Value="True" />
@@ -95,15 +73,13 @@
     <Style Selector="ListBoxItem:selected Path.navIcon">
         <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
     </Style>
+    <Style Selector="ListBoxItem:selected TextBlock.navTitle">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+    </Style>
     <Style Selector="TextBlock.navTitle">
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Label}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="TextBlock.navSummary">
-        <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
-        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-    </Style>
-
     <!-- Number of unapplied changes on a page. -->
     <Style Selector="Border.countBadge">
         <Setter Property="Background" Value="{DynamicResource Brush.Warning}" />
@@ -121,12 +97,6 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- Sidebar column; the compact layout (narrow windows) is set in MainWindow's container query. -->
-    <Style Selector="Border.sidebar">
-        <Setter Property="Padding" Value="{DynamicResource Space.Sidebar}" />
-        <Setter Property="Width" Value="{DynamicResource Size.Sidebar}" />
-    </Style>
-
     <!-- Page heading above the cards. -->
     <Style Selector="TextBlock.pageTitle">
         <Setter Property="FontFamily" Value="{DynamicResource Font.Heading}" />
@@ -136,5 +106,32 @@
     <Style Selector="TextBlock.pageSubtitle">
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
         <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="ListBox.nav">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="6" />
+            </ItemsPanelTemplate>
+        </Setter>
+    </Style>
+    <ContainerQuery Name="Shell" Query="max-width:950">
+        <Style Selector="ListBox.nav">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="4" /></ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="TextBlock.navTitle">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style Selector="ListBox.nav ListBoxItem">
+            <Setter Property="Padding" Value="8,6" />
+        </Style>
+        <Style Selector="Path.navIcon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ContainerQuery>
+    <!-- Every list here and in the hosted pages is short and unscrolled; selecting an item must not scroll the page. -->
+    <Style Selector="ListBox">
+        <Setter Property="AutoScrollToSelectedItem" Value="False" />
     </Style>
 </Styles>

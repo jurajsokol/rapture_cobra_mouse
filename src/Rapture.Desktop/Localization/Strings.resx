@@ -669,4 +669,54 @@
   <data name="ButtonAction_Disabled" xml:space="preserve">
     <value>Disabled</value>
   </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Preview_Pause" xml:space="preserve">
+    <value>Pause preview</value>
+  </data>
+  <data name="Preview_Resume" xml:space="preserve">
+    <value>Resume preview</value>
+  </data>
+  <data name="Nav_Buttons" xml:space="preserve">
+    <value>Buttons</value>
+  </data>
+  <data name="Effect_Label" xml:space="preserve">
+    <value>Effect</value>
+  </data>
+  <data name="EffectHint_Off" xml:space="preserve">
+    <value>Turn the lights off</value>
+  </data>
+  <data name="EffectHint_Static" xml:space="preserve">
+    <value>Keep one color on</value>
+  </data>
+  <data name="EffectHint_Breathing" xml:space="preserve">
+    <value>Fade one color in and out</value>
+  </data>
+  <data name="EffectHint_Neon" xml:space="preserve">
+    <value>Blend through the color spectrum</value>
+  </data>
+  <data name="EffectHint_CycleBreathing" xml:space="preserve">
+    <value>Breathe through a sequence of colors</value>
+  </data>
+  <data name="EffectHint_StaticDpi" xml:space="preserve">
+    <value>Use the DPI stage colors</value>
+  </data>
+  <data name="EffectHint_BreathingDpi" xml:space="preserve">
+    <value>Pulse the DPI stage colors</value>
+  </data>
+  <data name="EffectHint_Wave" xml:space="preserve">
+    <value>Move colors along the strip</value>
+  </data>
+  <data name="EffectHint_MarqueeMixedColor" xml:space="preserve">
+    <value>Sweep alternating colors back and forth</value>
+  </data>
+  <data name="Recent_Colors" xml:space="preserve">
+    <value>Recent colors</value>
+  </data>
+  <data name="Profile_Label" xml:space="preserve"><value>Profile</value></data>
+  <data name="Apply_Changes" xml:space="preserve"><value>Apply changes</value></data>
+  <data name="Sensitivity" xml:space="preserve"><value>Sensitivity</value></data>
+  <data name="Assignments" xml:space="preserve"><value>Button assignments</value></data>
+  <data name="Assigned_Action" xml:space="preserve"><value>Assigned action</value></data>
 </root>

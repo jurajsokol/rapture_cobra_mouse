@@ -3,39 +3,39 @@
     <!-- Dark theme color tokens. Brushes.axaml exposes them as brushes. -->
     <!-- Office dark mode: a dark grey window backdrop that the title bar shares (no separate header fill and no
          hairline below it), and slightly lighter grey panels with a faint 1 px border floating on it. -->
-    <Color x:Key="Color.Header.Background">#1B1B1E</Color>
+    <Color x:Key="Color.Header.Background">#09090B</Color>
     <Color x:Key="Color.Caption.Text">#F2F3F5</Color>
     <Color x:Key="Color.Caption.Focus">#A3E635</Color>
     <!-- Native-style caption button fills: a subtle translucent white on the dark header. -->
     <Color x:Key="Color.Caption.Hover">#1AFFFFFF</Color>
     <Color x:Key="Color.Caption.Pressed">#2BFFFFFF</Color>
-    <Color x:Key="Color.Background">#1B1B1E</Color>
-    <Color x:Key="Color.Panel">#26262A</Color>
-    <!-- Resting fill of combo boxes, text fields and buttons: a step lighter than the panels they sit on. -->
-    <Color x:Key="Color.Control">#2F2F34</Color>
-    <Color x:Key="Color.Border">#323237</Color>
-    <Color x:Key="Color.Border.Strong">#414148</Color>
+    <Color x:Key="Color.Background">#09090B</Color>
+    <Color x:Key="Color.Panel">#121214</Color>
+    <!-- Resting fill of combo boxes, text fields and buttons: a step darker than the panels they sit on. -->
+    <Color x:Key="Color.Control">#0E0E10</Color>
+    <Color x:Key="Color.Border">#363639</Color>
+    <Color x:Key="Color.Border.Strong">#48484F</Color>
     <!-- Subtle outline shared by interactive controls in their resting state. -->
-    <Color x:Key="Color.Border.Control">#414148</Color>
+    <Color x:Key="Color.Border.Control">#48484F</Color>
     <Color x:Key="Color.Segment.Selected">#3A3A40</Color>
     <Color x:Key="Color.Segment.Shadow">#00000000</Color>
-    <Color x:Key="Color.Text">#ECECEE</Color>
-    <Color x:Key="Color.Text.Muted">#9A9AA3</Color>
+    <Color x:Key="Color.Text">#FAFAFA</Color>
+    <Color x:Key="Color.Text.Muted">#A1A1AA</Color>
     <Color x:Key="Color.Text.Disabled">#6E6E77</Color>
     <Color x:Key="Color.Text.OnAccent">#0C0C0E</Color>
-    <Color x:Key="Color.Accent">#FF8A2B</Color>
-    <Color x:Key="Color.Accent.Hover">#FFB27A</Color>
-    <Color x:Key="Color.Accent.Pressed">#E5711A</Color>
-    <Color x:Key="Color.Accent.Subtle">#4DFF8A2B</Color>
+    <Color x:Key="Color.Accent">#FFB400</Color>
+    <Color x:Key="Color.Accent.Hover">#FFC433</Color>
+    <Color x:Key="Color.Accent.Pressed">#E6A200</Color>
+    <Color x:Key="Color.Accent.Subtle">#32FFB400</Color>
     <Color x:Key="Color.Accent.Disabled">#4A3A2E</Color>
     <Color x:Key="Color.Badge">#5C3313</Color>
     <Color x:Key="Color.Icon">#C9CFDB</Color>
     <Color x:Key="Color.Swatch.Ring">#6B6B75</Color>
-    <Color x:Key="Color.Swatch.Gap">#26262A</Color>
+    <Color x:Key="Color.Swatch.Gap">#121214</Color>
     <Color x:Key="Color.Error">#FF8A80</Color>
     <Color x:Key="Color.Warning">#FFC94D</Color>
     <Color x:Key="Color.Success">#7EE2A8</Color>
-    <Color x:Key="Color.Focus.Ring">#FF8A2B</Color>
+    <Color x:Key="Color.Focus.Ring">#FFB400</Color>
     <Color x:Key="Color.Hover.Overlay">#14FFFFFF</Color>
     <!-- Subtle fill of the current sidebar page (Fluent selected list item), a step above the hover fill. -->
     <Color x:Key="Color.Selected.Overlay">#1FFFFFFF</Color>
@@ -45,11 +45,11 @@
     <BoxShadows x:Key="Shadow.Segment.Selected">0 0 0 0 #00000000</BoxShadows>
 
     <!-- FluentTheme accent overrides so built-in controls use the palette. -->
-    <Color x:Key="SystemAccentColor">#FF8A2B</Color>
-    <Color x:Key="SystemAccentColorLight1">#FFA057</Color>
-    <Color x:Key="SystemAccentColorLight2">#FFB27A</Color>
+    <Color x:Key="SystemAccentColor">#FFB400</Color>
+    <Color x:Key="SystemAccentColorLight1">#FFB400</Color>
+    <Color x:Key="SystemAccentColorLight2">#FFC433</Color>
     <Color x:Key="SystemAccentColorLight3">#FFC9A3</Color>
-    <Color x:Key="SystemAccentColorDark1">#E5711A</Color>
+    <Color x:Key="SystemAccentColorDark1">#E6A200</Color>
     <Color x:Key="SystemAccentColorDark2">#BF5C12</Color>
     <Color x:Key="SystemAccentColorDark3">#8F440C</Color>
     <BoxShadows x:Key="Shadow.Floating">0 6 24 0 #600C0C0E</BoxShadows>

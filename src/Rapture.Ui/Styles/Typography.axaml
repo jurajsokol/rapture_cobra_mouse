@@ -31,11 +31,11 @@
     </Style>
     <Style Selector="TextBlock.label">
         <Setter Property="FontSize" Value="{DynamicResource FontSize.Label}" />
-        <Setter Property="FontWeight" Value="Medium" />
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
     </Style>
     <Style Selector="TextBlock.value">
-        <Setter Property="FontSize" Value="{DynamicResource FontSize.Value}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Label}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="TextBlock.number">

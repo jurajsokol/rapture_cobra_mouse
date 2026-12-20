@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -9,13 +10,14 @@ using CommunityToolkit.Mvvm.Input;
 using Rapture.Core;
 using Rapture.Desktop.Localization;
 using Rapture.Desktop.Services;
+using Rapture.Ui.ViewModels;
 
 namespace Rapture.Desktop.ViewModels;
 
 // The lighting page: the lighting editor, color presets, the live preview and the lighting Apply.
 public partial class LightingPageViewModel : ObservableObject, IDisposable
 {
-    private const double minimumPreviewOpacity = 0.35;
+    private const double minimumPreviewOpacity = 0.72;
     private static readonly RgbColor sampleColor = new(255, 180, 0);
 
     private readonly ICobraDeviceService devices;
@@ -40,19 +42,7 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
         this.buttonMappingPage = buttonMappingPage;
 
         // Nine mockup presets plus Yellow, a color verified by USB capture.
-        ColorPresets = Array.AsReadOnly<ColorPresetOption>(
-        [
-            CreateColorPreset("Color_Amber", "#FFB400"),
-            CreateColorPreset("Color_Orange", "#FF6A00"),
-            CreateColorPreset("Color_Red", "#FF3B3B"),
-            CreateColorPreset("Color_Pink", "#FF4FD8"),
-            CreateColorPreset("Color_Violet", "#8B5CF6"),
-            CreateColorPreset("Color_Blue", "#3B82F6"),
-            CreateColorPreset("Color_Cyan", "#22D3EE"),
-            CreateColorPreset("Color_Lime", "#9BE15D"),
-            CreateColorPreset("Color_White", "#FFFFFF"),
-            CreateColorPreset("Color_Yellow", "#FFFF00")
-        ]);
+        ColorPresets = ColorPresetOption.CreateLightingPalette(key => localizer[key]);
 
         LightingModes = Array.AsReadOnly<LightingModeOption>(
         [
@@ -149,6 +139,7 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
         foreach (LightingModeOption mode in LightingModes)
         {
             mode.Name = GetLightingModeName(mode.Mode);
+            mode.Description = localizer[$"EffectHint_{mode.Mode}"];
         }
         RefreshDirectionNames();
         foreach (ColorPresetOption preset in ColorPresets)
@@ -186,10 +177,8 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
 
     private string GetLightingModeName(CobraLightingMode mode) => localizer[$"Mode_{mode}"];
 
-    private ColorPresetOption CreateColorPreset(string resourceKey, string hex) =>
-        new(resourceKey, localizer[resourceKey], hex);
-
-    private LightingModeOption CreateLightingMode(CobraLightingMode mode) => new(mode, GetLightingModeName(mode));
+    private LightingModeOption CreateLightingMode(CobraLightingMode mode) =>
+        new(mode, GetLightingModeName(mode)) { Description = localizer[$"EffectHint_{mode}"] };
 
     // ---------------------------------------------------------------- Summaries
 
@@ -240,13 +229,44 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(MousePreviewBrush))]
     [NotifyPropertyChangedFor(nameof(IsPreviewOff))]
     [NotifyPropertyChangedFor(nameof(IsPreviewPulsing))]
+    [NotifyPropertyChangedFor(nameof(CanPausePreview))]
     [NotifyPropertyChangedFor(nameof(PreviewCycleMode))]
     [NotifyPropertyChangedFor(nameof(PreviewCycleOpacity))]
+    [NotifyPropertyChangedFor(nameof(PreviewGlow))]
+    [NotifyPropertyChangedFor(nameof(PreviewStripWidth))]
     [NotifyPropertyChangedFor(nameof(LightingPageSummary))]
+    [NotifyPropertyChangedFor(nameof(ShowsDirection))]
     private LightingModeOption? selectedLightingMode;
+
+    private readonly Dictionary<int, CobraLightingMode> lastEnabledModes = new();
+
+    [ObservableProperty]
+    private bool isPreviewPaused;
+
+    public bool ShowsDirection => SelectedLightingMode?.Mode is CobraLightingMode.Wave or
+        CobraLightingMode.MarqueeMixedColor or CobraLightingMode.StaticDpi or CobraLightingMode.BreathingDpi;
+
+    [RelayCommand]
+    private void ToggleLighting()
+    {
+        int profile = session.SelectedProfile?.Number ?? 0;
+        CobraLightingMode next = CobraLightingMode.Off;
+        if (IsPreviewOff)
+        {
+            next = lastEnabledModes.GetValueOrDefault(profile, CobraLightingMode.Breathing);
+        }
+
+        SelectedLightingMode = LightingModes.Single(option => option.Mode == next);
+    }
+
 
     partial void OnSelectedLightingModeChanged(LightingModeOption? value)
     {
+        if (value is { Mode: not CobraLightingMode.Off })
+        {
+            lastEnabledModes[session.SelectedProfile?.Number ?? 0] = value.Mode;
+        }
+
         RefreshDirectionNames();
         UpdateChangeState();
     }
@@ -272,6 +292,8 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(LightingSummary))]
     [NotifyPropertyChangedFor(nameof(MousePreviewBrush))]
     [NotifyPropertyChangedFor(nameof(PreviewCycleOpacity))]
+    [NotifyPropertyChangedFor(nameof(PreviewGlow))]
+    [NotifyPropertyChangedFor(nameof(PreviewStripWidth))]
     private int brightness = CobraLightingSettings.MaximumBrightness;
 
     partial void OnBrightnessChanged(int value)
@@ -336,6 +358,7 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(PreviewBrush))]
     [NotifyPropertyChangedFor(nameof(MousePreviewBrush))]
     [NotifyPropertyChangedFor(nameof(SelectedColorPreset))]
+    [NotifyPropertyChangedFor(nameof(RecentSelection))]
     [NotifyPropertyChangedFor(nameof(LightingSummary))]
     [NotifyPropertyChangedFor(nameof(LightingPageSummary))]
     private Color selectedColor = Color.FromRgb(255, 180, 0);
@@ -364,6 +387,34 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
                 isSyncingHexInput = false;
             }
         }
+    }
+
+    public ObservableCollection<ColorPresetOption> RecentColors { get; } = [];
+
+    public void CommitColor()
+    {
+        if (IsHexInputInvalid)
+        {
+            return;
+        }
+
+        HexInput = HexColor;
+        if (SelectedColorPreset is null)
+        {
+            ColorPresetOption recent = new(string.Empty, HexColor, HexColor);
+            RecentColors.Remove(recent);
+            RecentColors.Insert(0, recent);
+            if (RecentColors.Count > 5)
+            {
+                RecentColors.RemoveAt(5);
+            }
+        }
+    }
+
+    public ColorPresetOption? RecentSelection
+    {
+        get => RecentColors.FirstOrDefault(color => color.Hex == HexColor);
+        set => SelectedColorPreset = value;
     }
 
     // The preset matching the current color, if any. Setting it chooses that preset.
@@ -405,9 +456,16 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
     // ---------------------------------------------------------------- Live preview
 
     // The low setting remains lit; interpolate the levels in between.
-    private double previewBrightness => minimumPreviewOpacity + (1 - minimumPreviewOpacity) *
-        (Brightness - CobraLightingSettings.MinimumBrightness) /
-        (CobraLightingSettings.MaximumBrightness - CobraLightingSettings.MinimumBrightness);
+    // The logo stays legible at level one. Most of the visible change is the
+    // spread of the light around it and the apparent width of the rear diffuser.
+    private double previewLevel => IsPreviewOff ? 0 : SelectedLightingMode?.SupportsBrightness == true
+        ? (Brightness - CobraLightingSettings.MinimumBrightness) /
+            (double)(CobraLightingSettings.MaximumBrightness - CobraLightingSettings.MinimumBrightness)
+        : 1;
+
+    private double previewBrightness => minimumPreviewOpacity + (1 - minimumPreviewOpacity) * previewLevel;
+    public double PreviewGlow => IsPreviewOff ? 0 : 0.08 + 0.92 * previewLevel;
+    public double PreviewStripWidth => 1.5 + 4 * previewLevel;
 
     public IBrush MousePreviewBrush => SelectedLightingMode?.SupportsColor == true
         ? new SolidColorBrush(SelectedColor, previewBrightness) : PreviewBrush;
@@ -423,6 +481,7 @@ public partial class LightingPageViewModel : ObservableObject, IDisposable
     public double PreviewCycleOpacity => PreviewCycleMode is not null &&
         SelectedLightingMode?.SupportsBrightness == true ? previewBrightness : 1;
     public bool IsPreviewDirectionReversed => SelectedLightingDirection?.Value == 0;
+    public bool CanPausePreview => IsPreviewPulsing || PreviewCycleMode is not null;
     public bool IsPreviewPulsing => SelectedLightingMode?.Mode == CobraLightingMode.Breathing;
 
     public string LightingSummary => SelectedLightingMode?.Mode switch

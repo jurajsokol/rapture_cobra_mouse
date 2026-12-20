@@ -1,4 +1,5 @@
 <Styles xmlns="https://github.com/avaloniaui"
+        xmlns:shared="using:Rapture.Ui.ViewModels"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Styles.Resources>
         <!--
@@ -74,5 +75,20 @@
         <Setter Property="CornerRadius" Value="{DynamicResource Radius.Swatch}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Swatch.Ring}" />
         <Setter Property="BorderThickness" Value="{DynamicResource Thickness.Border}" />
+    </Style>
+
+    <Style Selector="ListBox.lightingSwatches">
+        <Setter Property="ItemTemplate">
+            <DataTemplate x:DataType="shared:ColorPresetOption">
+                <Border Classes="swatch" Background="{Binding Brush}">
+                    <Path IsVisible="{Binding $parent[ListBoxItem].IsSelected}" Data="M0 6 L5 11 L16 0" Stroke="{Binding CheckBrush}"
+                          StrokeThickness="2" Width="18" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </DataTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ListBox.lightingSwatches > ListBoxItem" x:DataType="shared:ColorPresetOption">
+        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        <Setter Property="ToolTip.Tip" Value="{Binding Tooltip}" />
     </Style>
 </Styles>

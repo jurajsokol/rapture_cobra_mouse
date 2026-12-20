@@ -2,7 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:shared="using:Rapture.Ui.ViewModels"
              xmlns:vm="using:Rapture.Desktop.ViewModels"
+             xmlns:controls="using:Rapture.Desktop.Controls"
              xmlns:conv="using:Rapture.Desktop.Converters"
              xmlns:loc="using:Rapture.Desktop.Localization"
              mc:Ignorable="d" d:DesignWidth="980" d:DesignHeight="760"
@@ -13,201 +15,195 @@
         <conv:DpiBarHeightConverter x:Key="DpiBarHeightConverter" />
     </UserControl.Resources>
     <UserControl.Styles>
-        <!-- Wide: the polling card sits beside the DPI card. Set here (not locally) so the query can override it. -->
-        <Style Selector="Border#PollingCard">
-            <Setter Property="Grid.Column" Value="1" />
-        </Style>
-        <!-- When the two cards no longer fit side by side they stack (mockup flex-wrap). -->
-        <ContainerQuery Name="Page" Query="max-width:880">
-            <Style Selector="Border#DpiCard">
-                <Setter Property="Grid.ColumnSpan" Value="2" />
-            </Style>
-            <Style Selector="Border#PollingCard">
-                <Setter Property="Grid.Row" Value="1" />
-                <Setter Property="Grid.Column" Value="0" />
-                <Setter Property="Grid.ColumnSpan" Value="2" />
-            </Style>
-        </ContainerQuery>
-
         <!-- Accessible names for data-bound rate and stage color items. -->
         <Style Selector="ListBox.rates > ListBoxItem" x:DataType="vm:PollingRateOption">
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
             <Setter Property="AutomationProperties.HelpText" Value="{Binding Description}" />
         </Style>
-        <Style Selector="ListBox.swatches > ListBoxItem" x:DataType="vm:ColorPresetOption">
+        <Style Selector="ListBox.swatches > ListBoxItem" x:DataType="shared:ColorPresetOption">
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
             <Setter Property="ToolTip.Tip" Value="{Binding Name}" />
         </Style>
     </UserControl.Styles>
 
-    <!-- The page container: the cards stack when the page gets narrow (see the "Page" container queries). -->
-    <Panel Margin="{DynamicResource Space.Page}" Container.Name="Page" Container.Sizing="Width">
-        <ScrollViewer Name="PerformancePageScroller" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="0,0,0,96" Spacing="{DynamicResource Space.Gap}">
-            <StackPanel Spacing="{DynamicResource Space.PageHead}">
-                <TextBlock Classes="pageTitle" Text="{loc:Tr Page_Performance}" />
-                <TextBlock Classes="pageSubtitle" Text="{loc:Tr Page_PerformanceSubtitle}" />
-            </StackPanel>
-            <Border Classes="notice" IsVisible="{Binding Session.NeedsSelection}">
-                <TextBlock Classes="note" Text="{loc:Tr Unsaved_SelectionHint}" />
-            </Border>
-            <TextBlock Classes="note error" Text="{Binding Session.Status}" IsVisible="{Binding Session.HasError}" />
-            <Grid ColumnDefinitions="1.6*,*" RowDefinitions="Auto,Auto"
-                  ColumnSpacing="{DynamicResource Space.Gap}" RowSpacing="{DynamicResource Space.Gap}">
+    <Grid RowDefinitions="*,96" RowSpacing="16">
+        <Border Classes="deck">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <TextBlock Classes="note" Text="{Binding PerformanceUnavailableText}" IsVisible="{Binding IsPerformanceUnavailable}" />
+                <ToggleButton Name="Advanced" HorizontalAlignment="Right" CornerRadius="{DynamicResource Radius.Control}" Padding="12,5"
+                              Content="{loc:Tr Dpi_Heading}" IsVisible="{Binding HasDpiStages}" ToolTip.Tip="{loc:Tr Dpi_Hint}" />
+                <Grid Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding !#Advanced.IsChecked}" IsEnabled="{Binding CanEditPerformance}">
+                    <Grid RowDefinitions="*,Auto" IsVisible="{Binding HasDpiStages}">
+                        <Viewbox Margin="0,0,0,8" Stretch="Uniform">
+                            <Panel Width="400" Height="355" DataContext="{Binding SelectedDpiStage}" x:DataType="vm:DpiStageViewModel">
+                                <controls:AdjustmentDial Width="400" Height="400" VerticalAlignment="Top"
+                                        Dpi="{Binding Dpi, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}" />
+                                <StackPanel VerticalAlignment="Center" Margin="0,30,0,0" Spacing="6" HorizontalAlignment="Center">
+                                    <TextBlock Text="{loc:Tr Sensitivity}" FontSize="18" LetterSpacing="4"
+                                               HorizontalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBox Classes="dpiInput" Width="244" Height="100" FontSize="72" Padding="0" BorderThickness="0"
+                                                 TextAlignment="Center" Text="{Binding DpiInput, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                 AutomationProperties.Name="{Binding InputName}" />
+                                        <TextBlock Text="{loc:Tr Dpi_Unit}" FontSize="18" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding ShortName}" FontSize="17" LetterSpacing="2" Foreground="{DynamicResource Brush.Accent}" />
+                                        <TextBlock Text="/" FontSize="17" Foreground="{DynamicResource Brush.Accent}" />
+                                        <TextBlock Text="{Binding $parent[UserControl].((vm:PerformancePageViewModel)DataContext).LastEnabledStageNumber}" FontSize="17" Foreground="{DynamicResource Brush.Accent}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Center" Spacing="56">
+                                    <Button Classes="step" Command="{Binding DecreaseCommand}" Content="−" />
+                                    <Button Classes="step" Command="{Binding IncreaseCommand}" Content="+" />
+                                </StackPanel>
+                            </Panel>
+                        </Viewbox>
+                        <Viewbox Grid.Row="1" StretchDirection="DownOnly">
+                            <ListBox Classes="choices" Theme="{StaticResource NavList}" ItemsSource="{Binding EnabledDpiStages}"
+                                     SelectedItem="{Binding SelectedDpiStage, Mode=TwoWay}" AutomationProperties.Name="{loc:Tr Dpi_Heading}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DpiStageViewModel">
+                                        <Grid Width="76" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                                            <TextBlock Text="{Binding Dpi}" HorizontalAlignment="Center" />
+                                            <Ellipse Classes="editMarker" IsVisible="{Binding HasEdits}" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Viewbox>
+                    </Grid>
+                </Grid>
+                <ScrollViewer Grid.Row="1" Margin="0,8,0,0" IsVisible="{Binding #Advanced.IsChecked}" HorizontalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="{DynamicResource Space.Toolbar}" IsVisible="{Binding HasDpiStages}"
+                                IsEnabled="{Binding CanEditPerformance}">
+                        <ItemsControl ItemsSource="{Binding DpiStages}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="{DynamicResource Space.DpiRows}" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DpiStageViewModel">
+                                    <Border Classes="dpiRow">
+                                        <Grid MinWidth="450" ColumnDefinitions="Auto,Auto,*,Auto"
+                                              ColumnSpacing="{DynamicResource Space.Toolbar}">
+                                            <Button Name="StageWheelColorButton" Theme="{StaticResource IconButton}"
+                                                    AutomationProperties.Name="{Binding WheelColorName}"
+                                                    ToolTip.Tip="{Binding WheelColorName}">
+                                                <Ellipse Classes="dpiColorSwatch" Fill="{Binding WheelColorBrush}" />
+                                                <Button.Flyout>
+                                                    <Flyout Placement="BottomEdgeAlignedLeft">
+                                                        <StackPanel DataContext="{Binding #StageWheelColorButton.DataContext}"
+                                                                    x:DataType="vm:DpiStageViewModel"
+                                                                    Spacing="{DynamicResource Space.Inline}">
+                                                            <TextBlock Classes="label" Text="{Binding WheelColorName}" />
+                                                            <ListBox Classes="swatches" Theme="{StaticResource StageList}"
+                                                                     ItemsSource="{Binding ColorPresets}"
+                                                                     SelectedItem="{Binding SelectedColorPreset, Mode=TwoWay}"
+                                                                     AutomationProperties.Name="{loc:Tr Presets_AutomationName}">
+                                                                <ListBox.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <UniformGrid Columns="4" ColumnSpacing="{DynamicResource Space.Tight}"
+                                                                                     RowSpacing="{DynamicResource Space.Tight}" />
+                                                                    </ItemsPanelTemplate>
+                                                                </ListBox.ItemsPanel>
+                                                                <ListBox.ItemTemplate>
+                                                                    <DataTemplate x:DataType="shared:ColorPresetOption">
+                                                                        <StackPanel Spacing="{DynamicResource Space.Tight}" HorizontalAlignment="Center">
+                                                                            <Ellipse Classes="dpiColorSwatch" Fill="{Binding Brush}" HorizontalAlignment="Center" />
+                                                                            <TextBlock Text="{Binding Name}" TextAlignment="Center" />
+                                                                        </StackPanel>
+                                                                    </DataTemplate>
+                                                                </ListBox.ItemTemplate>
+                                                            </ListBox>
+                                                        </StackPanel>
+                                                    </Flyout>
+                                                </Button.Flyout>
+                                            </Button>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                        Spacing="{DynamicResource Space.Field}">
+                                                <TextBlock Classes="stageName" Text="{Binding ShortName}"
+                                                           IsVisible="{Binding !CanToggleEnabled}" />
+                                                <CheckBox Content="{Binding ShortName}"
+                                                          IsVisible="{Binding CanToggleEnabled}"
+                                                          IsChecked="{Binding IsStageEnabled, Mode=TwoWay}"
+                                                          AutomationProperties.Name="{Binding EnableName}"
+                                                          ToolTip.Tip="{Binding EnableName}" />
+                                                <Ellipse Classes="editMarker" IsVisible="{Binding HasEdits}"
+                                                         ToolTip.Tip="{loc:Tr DpiStage_Edited}" />
+                                            </StackPanel>
+                                            <!-- Snaps to the same steps as the protocol: 100 DPI through
+                                                 5000, then 200 DPI through 10000. -->
+                                            <Slider Grid.Column="2" MinWidth="135" Minimum="100" Maximum="10000"
+                                                    Ticks="{x:Static vm:DpiStageViewModel.Ticks}"
+                                                    IsSnapToTickEnabled="True" SmallChange="100" LargeChange="1000"
+                                                    VerticalAlignment="Center"
+                                                    Value="{Binding Dpi, Mode=TwoWay}"
+                                                    AutomationProperties.Name="{Binding Name}" />
+                                            <!-- Commits on Enter or when focus leaves; the view model
+                                                 snaps and clamps the number. -->
+                                            <TextBox Grid.Column="3" Classes="dpiInput"
+                                                     Text="{Binding DpiInput, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                     AutomationProperties.Name="{Binding InputName}">
+                                                <TextBox.InnerRightContent>
+                                                    <TextBlock Classes="inputPrefix" Text="{loc:Tr Dpi_Unit}" />
+                                                </TextBox.InnerRightContent>
+                                            </TextBox>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                <!-- ==================== DPI stages: one row per stage, then the overview -->
-                <Border Name="DpiCard" Classes="card" VerticalAlignment="Top">
-                    <StackPanel Spacing="{DynamicResource Space.Toolbar}">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.Field}">
-                            <TextBlock Classes="h2" Text="{loc:Tr Dpi_Heading}" />
-                            <TextBlock Grid.Column="1" Classes="note" VerticalAlignment="Center"
-                                       Text="{loc:Tr Dpi_Hint}" IsVisible="{Binding HasDpiStages}" />
-                        </Grid>
-                        <StackPanel Spacing="{DynamicResource Space.Toolbar}" IsVisible="{Binding HasDpiStages}"
-                                    IsEnabled="{Binding CanEditPerformance}">
-                            <ItemsControl ItemsSource="{Binding DpiStages}">
+                        <StackPanel Spacing="{DynamicResource Space.Inline}">
+                            <TextBlock Classes="label" Text="{loc:Tr Dpi_Overview}" />
+                            <ItemsControl ItemsSource="{Binding EnabledDpiStages}"
+                                          Height="{DynamicResource Size.DpiChart}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <StackPanel Spacing="{DynamicResource Space.DpiRows}" />
+                                        <UniformGrid Rows="1" ColumnSpacing="{DynamicResource Space.Inline}" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:DpiStageViewModel">
-                                        <Border Classes="dpiRow">
-                                            <Grid ColumnDefinitions="Auto,Auto,*,Auto"
-                                                  ColumnSpacing="{DynamicResource Space.Toolbar}">
-                                                <Button Name="StageWheelColorButton" Theme="{StaticResource IconButton}"
-                                                        AutomationProperties.Name="{Binding WheelColorName}"
-                                                        ToolTip.Tip="{Binding WheelColorName}">
-                                                    <Ellipse Classes="dpiColorSwatch" Fill="{Binding WheelColorBrush}" />
-                                                    <Button.Flyout>
-                                                        <Flyout Placement="BottomEdgeAlignedLeft">
-                                                            <StackPanel DataContext="{Binding #StageWheelColorButton.DataContext}"
-                                                                        x:DataType="vm:DpiStageViewModel"
-                                                                        Spacing="{DynamicResource Space.Inline}">
-                                                                <TextBlock Classes="label" Text="{Binding WheelColorName}" />
-                                                                <ListBox Classes="swatches" Theme="{StaticResource StageList}"
-                                                                         ItemsSource="{Binding ColorPresets}"
-                                                                         SelectedItem="{Binding SelectedColorPreset, Mode=TwoWay}"
-                                                                         AutomationProperties.Name="{loc:Tr Presets_AutomationName}">
-                                                                    <ListBox.ItemsPanel>
-                                                                        <ItemsPanelTemplate>
-                                                                            <UniformGrid Columns="4" ColumnSpacing="{DynamicResource Space.Tight}"
-                                                                                         RowSpacing="{DynamicResource Space.Tight}" />
-                                                                        </ItemsPanelTemplate>
-                                                                    </ListBox.ItemsPanel>
-                                                                    <ListBox.ItemTemplate>
-                                                                        <DataTemplate x:DataType="vm:ColorPresetOption">
-                                                                            <StackPanel Spacing="{DynamicResource Space.Tight}" HorizontalAlignment="Center">
-                                                                                <Ellipse Classes="dpiColorSwatch" Fill="{Binding Brush}" HorizontalAlignment="Center" />
-                                                                                <TextBlock Text="{Binding Name}" TextAlignment="Center" />
-                                                                            </StackPanel>
-                                                                        </DataTemplate>
-                                                                    </ListBox.ItemTemplate>
-                                                                </ListBox>
-                                                            </StackPanel>
-                                                        </Flyout>
-                                                    </Button.Flyout>
-                                                </Button>
-                                                <StackPanel Grid.Column="1" Orientation="Horizontal"
-                                                            Spacing="{DynamicResource Space.Field}">
-                                                    <TextBlock Classes="stageName" Text="{Binding ShortName}"
-                                                               IsVisible="{Binding !CanToggleEnabled}" />
-                                                    <CheckBox Content="{Binding ShortName}"
-                                                              IsVisible="{Binding CanToggleEnabled}"
-                                                              IsChecked="{Binding IsStageEnabled, Mode=TwoWay}"
-                                                              AutomationProperties.Name="{Binding EnableName}"
-                                                              ToolTip.Tip="{Binding EnableName}" />
-                                                    <Ellipse Classes="editMarker" IsVisible="{Binding HasEdits}"
-                                                             ToolTip.Tip="{loc:Tr DpiStage_Edited}" />
-                                                </StackPanel>
-                                                <!-- Snaps to the same steps as the protocol: 100 DPI through
-                                                     5000, then 200 DPI through 10000. -->
-                                                <Slider Grid.Column="2" Minimum="100" Maximum="10000"
-                                                        Ticks="{x:Static vm:DpiStageViewModel.Ticks}"
-                                                        IsSnapToTickEnabled="True" SmallChange="100" LargeChange="1000"
-                                                        VerticalAlignment="Center"
-                                                        Value="{Binding Dpi, Mode=TwoWay}"
-                                                        AutomationProperties.Name="{Binding Name}" />
-                                                <!-- Commits on Enter or when focus leaves; the view model
-                                                     snaps and clamps the number. -->
-                                                <TextBox Grid.Column="3" Classes="dpiInput"
-                                                         Text="{Binding DpiInput, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                                                         AutomationProperties.Name="{Binding InputName}">
-                                                    <TextBox.InnerRightContent>
-                                                        <TextBlock Classes="inputPrefix" Text="{loc:Tr Dpi_Unit}" />
-                                                    </TextBox.InnerRightContent>
-                                                </TextBox>
-                                            </Grid>
-                                        </Border>
+                                        <StackPanel Spacing="{DynamicResource Space.Field}" VerticalAlignment="Bottom"
+                                                    ToolTip.Tip="{Binding Name}">
+                                            <TextBlock Classes="dpiBarValue" Text="{Binding Dpi}" />
+                                            <Border Classes="dpiBar"
+                                                    Opacity="{Binding Number, Converter={StaticResource DpiStageOpacityConverter}}">
+                                                <Border.Height>
+                                                    <MultiBinding Converter="{StaticResource DpiBarHeightConverter}"
+                                                                  ConverterParameter="{StaticResource Size.DpiBar.Tallest}">
+                                                        <Binding Path="Dpi" />
+                                                        <Binding Path="$parent[ItemsControl].((vm:PerformancePageViewModel)DataContext).HighestStageDpi" />
+                                                    </MultiBinding>
+                                                </Border.Height>
+                                            </Border>
+                                        </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-
-                            <StackPanel Spacing="{DynamicResource Space.Inline}">
-                                <TextBlock Classes="label" Text="{loc:Tr Dpi_Overview}" />
-                                <ItemsControl ItemsSource="{Binding EnabledDpiStages}"
-                                              Height="{DynamicResource Size.DpiChart}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <UniformGrid Rows="1" ColumnSpacing="{DynamicResource Space.Inline}" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:DpiStageViewModel">
-                                            <StackPanel Spacing="{DynamicResource Space.Field}" VerticalAlignment="Bottom"
-                                                        ToolTip.Tip="{Binding Name}">
-                                                <TextBlock Classes="dpiBarValue" Text="{Binding Dpi}" />
-                                                <Border Classes="dpiBar"
-                                                        Opacity="{Binding Number, Converter={StaticResource DpiStageOpacityConverter}}">
-                                                    <Border.Height>
-                                                        <MultiBinding Converter="{StaticResource DpiBarHeightConverter}"
-                                                                      ConverterParameter="{StaticResource Size.DpiBar.Tallest}">
-                                                            <Binding Path="Dpi" />
-                                                            <Binding Path="$parent[ItemsControl].((vm:PerformancePageViewModel)DataContext).HighestStageDpi" />
-                                                        </MultiBinding>
-                                                    </Border.Height>
-                                                </Border>
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
                         </StackPanel>
-                        <Border Classes="notice" IsVisible="{Binding IsPerformanceUnavailable}">
-                            <TextBlock Classes="note" Text="{Binding PerformanceUnavailableText}" />
-                        </Border>
                     </StackPanel>
-                </Border>
-
-                <!-- ==================== Polling rate: radio-style cards -->
-                <Border Name="PollingCard" Classes="card" VerticalAlignment="Top">
-                    <StackPanel Spacing="{DynamicResource Space.Toolbar}">
-                        <TextBlock Classes="h2" Text="{loc:Tr Polling_Heading}" />
-                        <TextBlock Classes="note" Text="{loc:Tr Polling_Intro}" />
-                        <ListBox Classes="rates" Theme="{StaticResource RateList}"
-                                 ItemsSource="{Binding PollingRates}"
-                                 SelectedItem="{Binding SelectedPollingRate, Mode=TwoWay}"
-                                 IsEnabled="{Binding CanEditPerformance}"
-                                 AutomationProperties.Name="{loc:Tr Polling_Heading}">
-                            <ListBox.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Spacing="{DynamicResource Space.Rates}" />
-                                </ItemsPanelTemplate>
-                            </ListBox.ItemsPanel>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:PollingRateOption">
-                                    <StackPanel Spacing="{DynamicResource Space.Tight}">
-                                        <TextBlock Classes="rateName" Text="{Binding Name}" />
-                                        <TextBlock Classes="rateDescription" Text="{Binding Description}" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </StackPanel>
-                </Border>
+                </ScrollViewer>
             </Grid>
-        </StackPanel>
-        </ScrollViewer>
-    </Panel>
+        </Border>
+        <Border Grid.Row="1" Classes="deck" ToolTip.Tip="{loc:Tr Polling_Intro}">
+            <Viewbox StretchDirection="DownOnly">
+                <StackPanel Orientation="Horizontal" Spacing="20">
+                    <TextBlock Classes="label" VerticalAlignment="Center" Text="{loc:Tr Polling_Heading}" />
+                    <ListBox Classes="choices rates" Theme="{StaticResource NavList}" SelectionMode="Single"
+                             ItemsSource="{Binding PollingRates}" SelectedItem="{Binding SelectedPollingRate, Mode=TwoWay}"
+                             IsEnabled="{Binding CanEditPerformance}" AutomationProperties.Name="{loc:Tr Polling_Heading}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PollingRateOption">
+                                <TextBlock Width="82" TextAlignment="Center" Text="{Binding Name}" ToolTip.Tip="{Binding Description}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Viewbox>
+        </Border>
+    </Grid>
 </UserControl>

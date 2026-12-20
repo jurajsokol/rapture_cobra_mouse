@@ -11,6 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <AvaloniaResource Include="Assets/CobraBody.png" />
     <ProjectReference Include="../Rapture.Core/Rapture.Core.csproj" />
     <ProjectReference Include="../Rapture.Hid/Rapture.Hid.csproj" />
     <ProjectReference Include="../Rapture.Ui/Rapture.Ui.csproj" />

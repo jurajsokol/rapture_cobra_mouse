@@ -4,77 +4,14 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Nightblade.ViewModels"
         xmlns:ui="using:Rapture.Ui.Controls"
-        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="860"
+        mc:Ignorable="d" d:DesignWidth="1240" d:DesignHeight="820"
         x:Class="Nightblade.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Width="1280" Height="860" MinWidth="760" MinHeight="600"
+        Width="1240" Height="820" MinWidth="760" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         Title="Nightblade">
 
-    <Window.Styles>
-        <!-- Responsive layout. Wide placement is set here (not locally) so the queries can override it. -->
-        <!-- Wide: sidebar column on the left, the selected page beside it. -->
-        <Style Selector="Border#Sidebar">
-            <Setter Property="Grid.RowSpan" Value="2" />
-        </Style>
-        <Style Selector="Grid#PageHost">
-            <Setter Property="Grid.Column" Value="1" />
-            <Setter Property="Grid.RowSpan" Value="2" />
-        </Style>
-        <Style Selector="ListBox.nav">
-            <Setter Property="ItemsPanel">
-                <ItemsPanelTemplate>
-                    <StackPanel Spacing="{DynamicResource Space.Nav}" />
-                </ItemsPanelTemplate>
-            </Setter>
-        </Style>
-
-        <!-- Narrow windows (900 px): the sidebar becomes a row of page tabs above the page. -->
-        <ContainerQuery Name="Shell" Query="max-width:900">
-            <Style Selector="Border#Sidebar">
-                <Setter Property="Grid.Column" Value="1" />
-                <Setter Property="Grid.RowSpan" Value="1" />
-                <Setter Property="Width" Value="NaN" />
-                <Setter Property="Padding" Value="{DynamicResource Space.Sidebar.Compact}" />
-            </Style>
-            <Style Selector="Grid#PageHost">
-                <Setter Property="Grid.Row" Value="1" />
-                <Setter Property="Grid.RowSpan" Value="1" />
-            </Style>
-            <Style Selector="ListBox.nav">
-                <Setter Property="ItemsPanel">
-                    <ItemsPanelTemplate>
-                        <UniformGrid Rows="1" ColumnSpacing="{DynamicResource Space.Nav}" />
-                    </ItemsPanelTemplate>
-                </Setter>
-            </Style>
-            <Style Selector="TextBlock.navSummary">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-            <!-- Page tabs: compact, and the current page marker becomes a short accent underline (Office tabs). -->
-            <Style Selector="ListBox.nav ListBoxItem">
-                <Setter Property="MinHeight" Value="{DynamicResource Size.NavItemMinHeight.Compact}" />
-            </Style>
-            <Style Selector="ListBox.nav ListBoxItem /template/ Border#PART_NavIndicator">
-                <Setter Property="Width" Value="{DynamicResource Size.NavIndicator.Length}" />
-                <Setter Property="Height" Value="{DynamicResource Size.NavIndicator.Thickness}" />
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="VerticalAlignment" Value="Bottom" />
-            </Style>
-        </ContainerQuery>
-        <!-- Every list here and in the hosted pages is short and unscrolled; selecting an item must not scroll the page. -->
-        <Style Selector="ListBox">
-            <Setter Property="AutoScrollToSelectedItem" Value="False" />
-        </Style>
-    </Window.Styles>
-
     <DockPanel>
-        <!-- ============================================================ Top bar -->
-        <!-- Shared title bar (Rapture.Ui), Office-like: one 40 px line on the window backdrop with the small logo,
-             the brand and the device status chip left-weighted, and the theme toggle at the end. The toggle is a
-             borderless 32 px toolbar button (TitleBarIconButton) that shares the caption buttons' hover fill; the
-             shared soft divider, centred on the toggle, separates it from the native-size caption buttons in the
-             top-right corner. -->
         <ui:AppTitleBar DockPanel.Dock="Top" BrandText="Nightblade" LogoData="{StaticResource Icon.Logo}">
             <ui:AppTitleBar.StartContent>
                 <!-- ElementRole User: the chip takes pointer input, so its tooltip (the full status) can open. -->
@@ -101,11 +38,10 @@
             </ui:AppTitleBar.EndContent>
         </ui:AppTitleBar>
 
-        <!-- ============================================================ Body: sidebar + selected page -->
+        <!-- ============================================================ Body: tabs + selected page -->
         <Panel Container.Name="Shell" Container.Sizing="Width">
-            <Grid MaxWidth="{DynamicResource Size.Shell.Max}" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
-                <!-- ======================================== Sidebar -->
-                <Border Name="Sidebar" Classes="sidebar">
+            <Grid MaxWidth="{DynamicResource Size.Shell.Max}" RowDefinitions="Auto,*">
+                <Grid Margin="{DynamicResource Space.NavBar}">
                     <ListBox Classes="nav" Theme="{StaticResource NavList}"
                              SelectedIndex="{Binding SelectedPageIndex, Mode=TwoWay}"
                              AutomationProperties.Name="Sections">
@@ -113,28 +49,22 @@
                                      AutomationProperties.HelpText="{Binding LightingPage.SelectedEffect.Name}">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
                                 <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.Lighting}" />
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Classes="navTitle" Text="Lighting" />
-                                    <TextBlock Classes="navSummary" Text="{Binding LightingPage.SelectedEffect.Name}" />
-                                </StackPanel>
+                                <TextBlock Grid.Column="1" Classes="navTitle" Text="Lighting" VerticalAlignment="Center" />
                             </Grid>
                         </ListBoxItem>
                         <ListBoxItem AutomationProperties.Name="Key mapping"
                                      AutomationProperties.HelpText="Not available yet">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.NavItem.Gap}">
                                 <Path Classes="icon navIcon" Data="{StaticResource Icon.Page.KeyMapping}" />
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Classes="navTitle" Text="Key mapping" />
-                                    <TextBlock Classes="navSummary" Text="Not available yet" />
-                                </StackPanel>
+                                <TextBlock Grid.Column="1" Classes="navTitle" Text="Key mapping" VerticalAlignment="Center" />
                             </Grid>
                         </ListBoxItem>
                     </ListBox>
-                </Border>
+                </Grid>
 
                 <!-- The pages are separate views (Views folder) created by dependency injection; MainWindow.axaml.cs
                      puts them in these hosts. Only the selected page is visible. -->
-                <Grid Name="PageHost">
+                <Grid Name="PageHost" Grid.Row="1">
                     <ContentControl Name="LightingPageHost" IsVisible="{Binding IsLightingPage}" />
                     <ContentControl Name="KeyMappingPageHost" IsVisible="{Binding IsKeyMappingPage}" />
                 </Grid>

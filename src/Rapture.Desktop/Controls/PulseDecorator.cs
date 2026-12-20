@@ -8,6 +8,15 @@ namespace Rapture.Desktop.Controls;
 // Used for illustrative pulses. Recorded effects are rendered by LightingPreview.
 public sealed class PulseDecorator : Decorator
 {
+    public static readonly StyledProperty<bool> IsPausedProperty =
+        AvaloniaProperty.Register<PulseDecorator, bool>(nameof(IsPaused));
+
+    public bool IsPaused
+    {
+        get => GetValue(IsPausedProperty);
+        set => SetValue(IsPausedProperty, value);
+    }
+
     public static readonly StyledProperty<bool> IsPulsingProperty =
         AvaloniaProperty.Register<PulseDecorator, bool>(nameof(IsPulsing));
 
@@ -17,7 +26,8 @@ public sealed class PulseDecorator : Decorator
     public static readonly StyledProperty<double> MinimumOpacityProperty =
         AvaloniaProperty.Register<PulseDecorator, double>(nameof(MinimumOpacity), 0.25);
 
-    private TimeSpan? startTime;
+    private TimeSpan? previousFrame;
+    private TimeSpan elapsed;
     private bool isFrameRequested;
 
     public bool IsPulsing
@@ -47,17 +57,24 @@ public sealed class PulseDecorator : Decorator
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        startTime = null;
+        previousFrame = null;
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == IsPausedProperty)
+        {
+            previousFrame = null;
+            RequestFrame();
+        }
+
         if (change.Property == IsPulsingProperty)
         {
             if (IsPulsing)
             {
-                startTime = null;
+                previousFrame = null;
+                elapsed = TimeSpan.Zero;
                 RequestFrame();
             }
             else
@@ -69,7 +86,7 @@ public sealed class PulseDecorator : Decorator
 
     private void RequestFrame()
     {
-        if (isFrameRequested || !IsPulsing)
+        if (isFrameRequested || IsPaused || !IsPulsing)
         {
             return;
         }
@@ -93,9 +110,15 @@ public sealed class PulseDecorator : Decorator
             return;
         }
 
-        startTime ??= time;
+        if (IsPaused)
+        {
+            return;
+        }
+
+        elapsed += time - (previousFrame ?? time);
+        previousFrame = time;
         double periodSeconds = Math.Max(PulseDuration.TotalSeconds, 0.1);
-        double phase = (time - startTime.Value).TotalSeconds % periodSeconds / periodSeconds;
+        double phase = elapsed.TotalSeconds % periodSeconds / periodSeconds;
         double wave = 0.5 - 0.5 * Math.Cos(2 * Math.PI * phase);
         double minimum = Math.Clamp(MinimumOpacity, 0, 1);
         Opacity = minimum + (1 - minimum) * wave;

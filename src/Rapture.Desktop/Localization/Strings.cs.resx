@@ -678,4 +678,54 @@
   <data name="ButtonAction_Disabled" xml:space="preserve">
     <value>Zakázáno</value>
   </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Nastavení</value>
+  </data>
+  <data name="Preview_Pause" xml:space="preserve">
+    <value>Pozastavit náhled</value>
+  </data>
+  <data name="Preview_Resume" xml:space="preserve">
+    <value>Pokračovat v náhledu</value>
+  </data>
+  <data name="Nav_Buttons" xml:space="preserve">
+    <value>Tlačítka</value>
+  </data>
+  <data name="Effect_Label" xml:space="preserve">
+    <value>Efekt</value>
+  </data>
+  <data name="EffectHint_Off" xml:space="preserve">
+    <value>Vypne osvětlení</value>
+  </data>
+  <data name="EffectHint_Static" xml:space="preserve">
+    <value>Svítí jednou barvou</value>
+  </data>
+  <data name="EffectHint_Breathing" xml:space="preserve">
+    <value>Plynule zesiluje a zeslabuje jednu barvu</value>
+  </data>
+  <data name="EffectHint_Neon" xml:space="preserve">
+    <value>Prochází barevným spektrem</value>
+  </data>
+  <data name="EffectHint_CycleBreathing" xml:space="preserve">
+    <value>Pulzuje v různých barvách</value>
+  </data>
+  <data name="EffectHint_StaticDpi" xml:space="preserve">
+    <value>Použije barvy stupňů DPI</value>
+  </data>
+  <data name="EffectHint_BreathingDpi" xml:space="preserve">
+    <value>Pulzuje v barvách stupňů DPI</value>
+  </data>
+  <data name="EffectHint_Wave" xml:space="preserve">
+    <value>Posouvá barvy po pásku</value>
+  </data>
+  <data name="EffectHint_MarqueeMixedColor" xml:space="preserve">
+    <value>Střídá barvy v obou směrech</value>
+  </data>
+  <data name="Recent_Colors" xml:space="preserve">
+    <value>Nedávné barvy</value>
+  </data>
+  <data name="Profile_Label" xml:space="preserve"><value>Profil</value></data>
+  <data name="Apply_Changes" xml:space="preserve"><value>Použít změny</value></data>
+  <data name="Sensitivity" xml:space="preserve"><value>Citlivost</value></data>
+  <data name="Assignments" xml:space="preserve"><value>Přiřazení tlačítek</value></data>
+  <data name="Assigned_Action" xml:space="preserve"><value>Přiřazená akce</value></data>
 </root>

@@ -7,7 +7,7 @@ using Rapture.Ui.Services;
 
 namespace Nightblade.ViewModels;
 
-// The window shell: title bar (theme toggle, device status), sidebar navigation and the two pages.
+// The window shell: title bar (theme toggle, device status), tab navigation and the two pages.
 public partial class MainWindowViewModel : ObservableObject, IDisposable
 {
     private readonly INavigationService navigation;
@@ -77,14 +77,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     // ---------------------------------------------------------------- Pages
 
-    // The sidebar page shown in the main area. Switching pages only changes the UI; it sends nothing.
+    // The tab page shown in the main area. Switching pages only changes the UI; it sends nothing.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedPageIndex))]
     [NotifyPropertyChangedFor(nameof(IsLightingPage))]
     [NotifyPropertyChangedFor(nameof(IsKeyMappingPage))]
     private AppPage selectedPage;
 
-    // The sidebar list's selected index. Indexes that are not pages are ignored.
+    // The tab list's selected index. Indexes that are not pages are ignored.
     public int SelectedPageIndex
     {
         get => (int)SelectedPage;

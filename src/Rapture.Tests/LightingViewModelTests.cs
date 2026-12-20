@@ -10,6 +10,43 @@ public class LightingViewModelTests
     private static readonly CobraDeviceInfo supportedDevice = new("test-fa60", 0xfa60, 0x1101, 134);
 
     [Test]
+    public void RecentColorsKeepFiveDistinctCustomValuesAndIgnoreInvalidInput()
+    {
+        using MainWindowViewModel window = MainWindowViewModelFactory.Create(new StubCobraDeviceService());
+        LightingPageViewModel page = window.LightingPage;
+        foreach (string hex in new[] { "#112233", "#002233", "#112244", "#445566", "#000000", "#aabbcc", "#445566", "#FFB400", "#" })
+        {
+            page.HexInput = hex;
+            page.CommitColor();
+        }
+        Assert.That(page.RecentColors.Select(color => color.Hex),
+            Is.EqualTo(new[] { "#445566", "#AABBCC", "#000000", "#112244", "#002233" }));
+        Assert.That(page.IsHexInputInvalid, Is.True);
+    }
+
+    [Test]
+    public void PauseAndPowerPreserveTheEffectWithoutWriting()
+    {
+        StubCobraDeviceService service = new()
+        {
+            ApplyLighting = (_, _, _) => throw new InvalidOperationException("Unexpected device write")
+        };
+        using MainWindowViewModel window = MainWindowViewModelFactory.Create(service);
+        window.Session.SelectedDevice = supportedDevice;
+        LightingPageViewModel page = window.LightingPage;
+        page.IsPreviewPaused = true;
+        Assert.That(page.IsLightingDirty, Is.False);
+        page.SelectedLightingMode = page.LightingModes.Single(option => option.Mode == CobraLightingMode.Wave);
+        Assert.That(page.ShowsDirection, Is.True);
+        page.ToggleLightingCommand.Execute(null);
+        Assert.That(page.IsPreviewOff, Is.True);
+        Assert.That(page.ShowsDirection, Is.False);
+        page.ToggleLightingCommand.Execute(null);
+        Assert.That(page.SelectedLightingMode?.Mode, Is.EqualTo(CobraLightingMode.Wave));
+        Assert.That(page.IsPreviewPaused, Is.True);
+    }
+
+    [Test]
     public async Task EachVisibleModeSendsItsSettingsOnlyOnApply()
     {
         List<CobraLightingSettings> sent = [];
@@ -96,6 +133,32 @@ public class LightingViewModelTests
         Assert.That(viewModel.LightingPage.Brightness, Is.EqualTo(2));
         Assert.That(viewModel.LightingPage.CanAdjustSpeed, Is.False);
         Assert.That(viewModel.LightingPage.Speed, Is.EqualTo(5));
+    }
+
+    [Test]
+    public void BodyGlowAndStripWidthFollowBrightnessExceptForOffAndWave()
+    {
+        using MainWindowViewModel window = MainWindowViewModelFactory.Create(new StubCobraDeviceService());
+        LightingPageViewModel lighting = window.LightingPage;
+        foreach (LightingModeOption option in lighting.LightingModes)
+        {
+            lighting.SelectedLightingMode = option;
+            lighting.Brightness = CobraLightingSettings.MinimumBrightness;
+            double lowGlow = lighting.PreviewGlow;
+            double lowWidth = lighting.PreviewStripWidth;
+            lighting.Brightness = CobraLightingSettings.MaximumBrightness;
+            if (option.Mode is CobraLightingMode.Off or CobraLightingMode.Wave)
+            {
+                Assert.That(lighting.PreviewGlow, Is.EqualTo(lowGlow));
+                Assert.That(lighting.PreviewStripWidth, Is.EqualTo(lowWidth));
+                Assert.That(lowGlow, Is.EqualTo(option.Mode == CobraLightingMode.Off ? 0 : 1));
+            }
+            else
+            {
+                Assert.That(lighting.PreviewGlow, Is.GreaterThan(lowGlow), option.Name);
+                Assert.That(lighting.PreviewStripWidth, Is.GreaterThan(lowWidth), option.Name);
+            }
+        }
     }
 
     [TestCase(CobraLightingMode.Neon, true)]

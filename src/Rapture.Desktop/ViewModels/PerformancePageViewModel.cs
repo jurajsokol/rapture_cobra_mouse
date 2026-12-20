@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using Rapture.Core;
 using Rapture.Desktop.Localization;
 using Rapture.Desktop.Services;
+using Rapture.Ui.ViewModels;
 
 namespace Rapture.Desktop.ViewModels;
 
@@ -171,11 +172,19 @@ public partial class PerformancePageViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsPerformanceUnavailable))]
     [NotifyPropertyChangedFor(nameof(PerformancePageSummary))]
     [NotifyCanExecuteChangedFor(nameof(SendAllPerformanceCommand))]
+    [NotifyPropertyChangedFor(nameof(StartingStage))]
     private IReadOnlyList<DpiStageViewModel> dpiStages = [];
+
+    // The device reports the profile but not the active DPI stage.
+    public DpiStageViewModel? StartingStage => DpiStages.ElementAtOrDefault(CobraDpiProtocol.DefaultStartingStage - 1);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PerformancePageSummary))]
+    [NotifyPropertyChangedFor(nameof(LastEnabledStageNumber))]
     private IReadOnlyList<DpiStageViewModel> enabledDpiStages = [];
+
+    // Optional slots can be skipped, so the last stage number can exceed the count.
+    public int LastEnabledStageNumber => EnabledDpiStages.LastOrDefault()?.Number ?? 0;
 
     // The highest DPI among the stages; the stage overview scales its bars to it.
     [ObservableProperty]
@@ -231,7 +240,6 @@ public partial class PerformancePageViewModel : ObservableObject, IDisposable
 
     partial void OnDpiStagesChanged(IReadOnlyList<DpiStageViewModel> value)
     {
-        SelectedDpiStage = value.FirstOrDefault();
         UpdateEnabledDpiStages();
     }
 
@@ -283,8 +291,13 @@ public partial class PerformancePageViewModel : ObservableObject, IDisposable
         ChangeStateUpdated?.Invoke(this, EventArgs.Empty);
     }
 
-    private void UpdateEnabledDpiStages() =>
+    private void UpdateEnabledDpiStages()
+    {
+        DpiStageViewModel? current = SelectedDpiStage;
         EnabledDpiStages = DpiStages.Where(stage => stage.IsStageEnabled).ToArray();
+        SelectedDpiStage = current is { IsStageEnabled: true } && EnabledDpiStages.Contains(current)
+            ? current : EnabledDpiStages.FirstOrDefault();
+    }
 
     // ---------------------------------------------------------------- Change tracking
 

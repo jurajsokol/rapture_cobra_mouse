@@ -2,6 +2,16 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Mouse-only light theme tokens. The shared ones are in avares://Rapture.Ui/Themes/Colors.Light.axaml. -->
     <Color x:Key="Color.Dpi.Selected">#EEF7E4</Color>
+    <SolidColorBrush x:Key="Brush.Preview.Surface" Color="#FFFFFF" />
+    <x:Boolean x:Key="Preview.UseLightSurface">True</x:Boolean>
+    <!-- Exclude the dark backdrop baked into CobraBody.png. Follow the rear LED arc. -->
+    <StreamGeometry x:Key="Geometry.Preview.ImageClip">
+        M219 85 Q260 52 313 29 L315 37 H362 L364 29 Q418 52 458 85
+        Q469 100 463 137 L453 251 Q450 290 465 355 Q475 405 455 459
+        C430 504 388 530 339 530 C291 530 248 504 224 459
+        Q200 409 215 344 L220 327 Q211 290 214 262 Q207 216 212 190
+        L210 126 Q207 103 219 85 Z
+    </StreamGeometry>
     <!-- Mockup glow: the lighting color at about 25% alpha (hex 40) in the light theme. -->
     <x:Double x:Key="Opacity.Preview.Glow">0.25</x:Double>
 </ResourceDictionary>

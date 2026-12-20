@@ -1,10 +1,14 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 using SvgControl = Avalonia.Svg.Skia.Svg;
 
 namespace Nightblade.Controls;
@@ -23,6 +27,8 @@ public partial class KeyboardPreview : UserControl
         AvaloniaProperty.Register<KeyboardPreview, int>(nameof(Brightness), 16);
     public static readonly StyledProperty<bool> IsSpectrumProperty =
         AvaloniaProperty.Register<KeyboardPreview, bool>(nameof(IsSpectrum));
+    public static readonly StyledProperty<bool> IsSingleOnProperty =
+        AvaloniaProperty.Register<KeyboardPreview, bool>(nameof(IsSingleOn));
     public static readonly StyledProperty<int> SpeedProperty =
         AvaloniaProperty.Register<KeyboardPreview, int>(nameof(Speed), 12);
     // Key selection mode (key mapping page). Painting, when enabled, takes precedence over selection.
@@ -35,6 +41,8 @@ public partial class KeyboardPreview : UserControl
 
     private readonly List<Button> keyButtons = new();
     private readonly List<Border> keyHitAreas = new();
+    private readonly Dictionary<string, long> highlightedKeys = new();
+    private readonly DispatcherTimer highlightTimer = new() { Interval = TimeSpan.FromMilliseconds(30) };
 
     public ICommand? PaintKeyCommand
     {
@@ -72,6 +80,12 @@ public partial class KeyboardPreview : UserControl
         set => SetValue(IsSpectrumProperty, value);
     }
 
+    public bool IsSingleOn
+    {
+        get => GetValue(IsSingleOnProperty);
+        set => SetValue(IsSingleOnProperty, value);
+    }
+
     public int Speed
     {
         get => GetValue(SpeedProperty);
@@ -101,6 +115,7 @@ public partial class KeyboardPreview : UserControl
     public KeyboardPreview()
     {
         InitializeComponent();
+        highlightTimer.Tick += ExpireHighlights;
 
         KeyboardLayout layout = KeyboardLayout.Default;
         KeyOverlay.Width = layout.ViewBox[2];
@@ -123,6 +138,7 @@ public partial class KeyboardPreview : UserControl
                 Child = paint,
                 Tag = key
             };
+            hitArea.PointerPressed += OnPreviewKeyPressed;
             keyButtons.Add(paint);
             keyHitAreas.Add(hitArea);
             AutomationProperties.SetAutomationId(hitArea, key.Id);
@@ -136,6 +152,13 @@ public partial class KeyboardPreview : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == IsSingleOnProperty)
+        {
+            Focusable = IsSingleOn;
+            KeyOverlay.Classes.Set("single-on", IsSingleOn);
+            ClearHighlights();
+        }
+
         if (change.Property == PaintKeyCommandProperty || change.Property == IsPaintingEnabledProperty ||
             change.Property == SelectKeyCommandProperty || change.Property == IsKeySelectionEnabledProperty)
         {
@@ -151,7 +174,8 @@ public partial class KeyboardPreview : UserControl
         }
 
         if (change.Property == PreviewColorProperty || change.Property == KeyColorsProperty ||
-            change.Property == IsPaintingEnabledProperty || change.Property == IsSpectrumProperty)
+            change.Property == IsPaintingEnabledProperty || change.Property == IsSpectrumProperty ||
+            change.Property == IsSingleOnProperty)
         {
             UpdateArtwork();
         }
@@ -161,6 +185,90 @@ public partial class KeyboardPreview : UserControl
             // depend on it; SpectrumPreview recolours its layers itself.
             UpdateArtwork();
         }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ClearHighlights();
+        if (IsSingleOn)
+        {
+            UpdateArtwork();
+        }
+
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (IsSingleOn && IsFocused && !e.Handled && e.PhysicalKey != PhysicalKey.Tab)
+        {
+            string keyId = KeyboardPreviewKeyIds.FromPhysicalKey(e.PhysicalKey);
+            foreach (KeyboardKey key in KeyboardLayout.Default.Keys)
+            {
+                if (key.Id == keyId)
+                {
+                    HighlightKey(keyId);
+                    e.Handled = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    private void OnPreviewKeyPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (IsSingleOn && sender is Border { Tag: KeyboardKey key } hitArea &&
+            (e.Pointer.Type == PointerType.Touch || e.GetCurrentPoint(hitArea).Properties.IsLeftButtonPressed))
+        {
+            Focus(NavigationMethod.Pointer);
+            HighlightKey(key.Id);
+        }
+    }
+
+    private void HighlightKey(string keyId)
+    {
+        bool alreadyHighlighted = highlightedKeys.ContainsKey(keyId);
+        highlightedKeys[keyId] = Stopwatch.GetTimestamp();
+        if (!alreadyHighlighted)
+        {
+            UpdateArtwork();
+        }
+
+        highlightTimer.Start();
+    }
+
+    private void ExpireHighlights(object? sender, EventArgs e)
+    {
+        // Approximate the two recorded endpoints and interpolate between them.
+        double speedFraction = (Math.Clamp(Speed, 1, 16) - 1) / 15.0;
+        double durationSeconds = 3.2 + (0.6 - 3.2) * speedFraction;
+        long now = Stopwatch.GetTimestamp();
+        bool artworkChanged = false;
+        foreach (KeyValuePair<string, long> highlight in highlightedKeys)
+        {
+            if (Stopwatch.GetElapsedTime(highlight.Value, now).TotalSeconds >= durationSeconds)
+            {
+                highlightedKeys.Remove(highlight.Key);
+                artworkChanged = true;
+            }
+        }
+
+        if (highlightedKeys.Count == 0)
+        {
+            highlightTimer.Stop();
+        }
+
+        if (artworkChanged)
+        {
+            UpdateArtwork();
+        }
+    }
+
+    private void ClearHighlights()
+    {
+        highlightTimer.Stop();
+        highlightedKeys.Clear();
     }
 
     private void UpdateKeyButtons()
@@ -192,7 +300,7 @@ public partial class KeyboardPreview : UserControl
 
     private void UpdateArtwork()
     {
-        if (!IsPaintingEnabled && !IsSpectrum && PreviewColor is null)
+        if (!IsPaintingEnabled && !IsSpectrum && !IsSingleOn && PreviewColor is null)
         {
             SvgControl.SetCurrentCss(KeyboardArt, string.Empty);
             return;
@@ -204,6 +312,14 @@ public partial class KeyboardPreview : UserControl
             // The spectrum overlay (SpectrumPreview) draws the lit legends. Unlit grey legends underneath would show
             // as a grey fringe around the coloured ones, most visibly at low brightness.
             AppendLightingCss(css, "#keys", Colors.Black, "none");
+        }
+        else if (IsSingleOn)
+        {
+            AppendLightingCss(css, "#keys", Colors.Red);
+            foreach (string keyId in highlightedKeys.Keys)
+            {
+                AppendLightingCss(css, $"#key-{keyId}", Color.FromRgb(0, 128, 255));
+            }
         }
         else
         {

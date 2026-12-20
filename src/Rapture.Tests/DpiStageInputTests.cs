@@ -9,6 +9,35 @@ public class DpiStageInputTests
 {
     private static DpiStageViewModel CreateStage(int dpi = 800) => new(1, dpi, new LocalizationService());
 
+    [TestCase(100, 100, 200)]
+    [TestCase(5000, 4900, 5200)]
+    [TestCase(5200, 5000, 5400)]
+    [TestCase(10000, 9800, 10000)]
+    public void DialButtonsFollowSupportedSteps(int start, int previous, int next)
+    {
+        DpiStageViewModel stage = CreateStage(start);
+        stage.DecreaseCommand.Execute(null);
+        Assert.That(stage.Dpi, Is.EqualTo(previous));
+        stage.Reset();
+        stage.IncreaseCommand.Execute(null);
+        Assert.That(stage.Dpi, Is.EqualTo(next));
+    }
+
+    [Test]
+    public void DisablingSelectedStageReturnsToAnEnabledStage()
+    {
+        using MainWindowViewModel window = MainWindowViewModelFactory.Create(new StubCobraDeviceService());
+        window.Session.SelectedDevice = new CobraDeviceInfo("test-fa60", 0xfa60, 0x1101, 134);
+        PerformancePageViewModel page = window.PerformancePage;
+        DpiStageViewModel optional = page.DpiStages[^1];
+        optional.IsStageEnabled = true;
+        page.SelectedDpiStage = optional;
+        page.DpiStages[^2].IsStageEnabled = true;
+        Assert.That(page.SelectedDpiStage, Is.SameAs(optional));
+        optional.IsStageEnabled = false;
+        Assert.That(page.SelectedDpiStage, Is.SameAs(page.EnabledDpiStages[0]));
+    }
+
     [TestCase(100, 100)]
     [TestCase(10000, 10000)]
     [TestCase(1549, 1500)]

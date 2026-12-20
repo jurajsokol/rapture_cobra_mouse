@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Rapture.Core;
 using Rapture.Desktop.Localization;
+using Rapture.Ui.ViewModels;
 
 namespace Rapture.Desktop.ViewModels;
 
@@ -131,6 +132,18 @@ public sealed partial class DpiStageViewModel : ObservableObject
     private void CommitDpiInput(string? text)
     {
         DpiInput = text ?? "";
+    }
+
+    [RelayCommand]
+    private void Increase() => Dpi = NextDpi(Dpi, 1);
+
+    [RelayCommand]
+    private void Decrease() => Dpi = NextDpi(Dpi, -1);
+
+    internal static int NextDpi(int current, int direction)
+    {
+        int index = Ticks.IndexOf(Snap(current));
+        return (int)Ticks[Math.Clamp(index + direction, 0, Ticks.Count - 1)];
     }
 
     public void MarkApplied(int value, RgbColor color, bool enabled)

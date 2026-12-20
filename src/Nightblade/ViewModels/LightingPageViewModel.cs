@@ -28,7 +28,10 @@ public partial class LightingPageViewModel : ObservableObject
     private string status = "Connect the GK600 over USB to apply lighting.";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPreviewOff))]
     private LightingEffectEditor selectedEffect;
+
+    private LightingEffectEditor lastActiveEffect;
 
     [ObservableProperty]
     private Color paintColor = Colors.CornflowerBlue;
@@ -45,7 +48,8 @@ public partial class LightingPageViewModel : ObservableObject
     public LightingPageViewModel(INightbladeDeviceService deviceService)
     {
         this.deviceService = deviceService;
-        selectedEffect = Effects[1];
+        lastActiveEffect = Effects[1];
+        selectedEffect = lastActiveEffect;
     }
 
     public bool HasDeviceInfo => DeviceInfo is not null;
@@ -74,6 +78,22 @@ public partial class LightingPageViewModel : ObservableObject
         new(NightbladeLightingMode.Shuttle, "Shuttle"),
         new(NightbladeLightingMode.Custom, "Per-key", supportsColor: false, supportsSpeed: false, multicolor: false)
     ];
+
+    public bool IsPreviewOff => SelectedEffect.Mode == NightbladeLightingMode.Off;
+
+    partial void OnSelectedEffectChanged(LightingEffectEditor value)
+    {
+        if (value.Mode != NightbladeLightingMode.Off)
+        {
+            lastActiveEffect = value;
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleLighting()
+    {
+        SelectedEffect = IsPreviewOff ? lastActiveEffect : Effects[0];
+    }
 
     private bool CanCommunicate() => !IsBusy;
 

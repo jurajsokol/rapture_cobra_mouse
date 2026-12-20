@@ -3,6 +3,14 @@
     <!-- Mouse-only dark theme tokens. The shared ones are in avares://Rapture.Ui/Themes/Colors.Dark.axaml. -->
     <!-- Accent-tinted surface, still distinct from the lighter dark grey backdrop and panels. -->
     <Color x:Key="Color.Dpi.Selected">#3A2614</Color>
+    <SolidColorBrush x:Key="Brush.Preview.Surface" Color="#0E1017" />
+    <x:Boolean x:Key="Preview.UseLightSurface">False</x:Boolean>
+    <RectangleGeometry x:Key="Geometry.Preview.ImageClip" Rect="0,0,677,580" />
     <!-- Mockup glow: the lighting color at about 33% alpha (hex 55) in the dark theme. -->
     <x:Double x:Key="Opacity.Preview.Glow">0.33</x:Double>
+    <Color x:Key="Color.Background">#0B0C12</Color>
+    <Color x:Key="Color.Header.Background">#0B0C12</Color>
+    <Color x:Key="Color.Panel">#14161F</Color>
+    <Color x:Key="Color.Control">#22242C</Color>
+    <Color x:Key="Color.Success">#39FFAC</Color>
 </ResourceDictionary>

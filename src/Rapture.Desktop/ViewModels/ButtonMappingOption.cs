@@ -12,6 +12,8 @@ public sealed partial class ButtonMappingOption : ObservableObject
         SelectedAction = defaultAction;
     }
 
+    public int Number => (int)Region + 1;
+
     public ButtonRegion Region { get; }
 
     [ObservableProperty]

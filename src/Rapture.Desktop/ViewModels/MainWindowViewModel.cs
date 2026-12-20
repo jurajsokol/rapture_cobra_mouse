@@ -191,6 +191,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         SaveSettings(appSettings with { Page = value });
     }
 
+    [RelayCommand]
+    private void ShowPage(AppPage page) => SelectedPage = page;
+
     private void OnNavigationRequested(object? sender, AppPage page)
     {
         SelectedPage = page;

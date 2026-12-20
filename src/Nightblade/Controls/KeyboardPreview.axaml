@@ -13,7 +13,7 @@
             <Setter Property="CornerRadius" Value="4.5" />
         </Style>
         <!-- Hover and selection use the shared accent brushes (Rapture.Ui), so they follow the app theme. -->
-        <Style Selector="Border.keyboard-key:pointerover">
+        <Style Selector="Canvas:not(.single-on) > Border.keyboard-key:pointerover">
             <Setter Property="Background" Value="{DynamicResource Brush.Accent.Subtle}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
         </Style>
