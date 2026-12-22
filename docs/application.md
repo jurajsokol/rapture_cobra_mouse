@@ -228,7 +228,8 @@ Linux uses HidSharp's hidraw backend. The active desktop user needs permission
 to access the mouse's hidraw nodes. A rule for the two known IDs is provided at
 `packaging/linux/70-rapture-cobra.rules`.
 
-On a systemd desktop using uaccess, install it from the project directory:
+If your account lacks access on Ubuntu or another systemd desktop using uaccess,
+install the rule from the project directory.
 
 ```sh
 sudo install -m 644 packaging/linux/70-rapture-cobra.rules /etc/udev/rules.d/70-rapture-cobra.rules
@@ -237,8 +238,7 @@ sudo udevadm control --reload-rules
 
 Reconnect the mouse/receiver afterwards. The app does not install rules or
 request administrator privileges automatically. Other session/device managers
-may require a distribution-specific permission setup. Linux device access,
-lighting, and the rule itself have not yet been tested on Linux hardware.
+may require a distribution-specific permission setup.
 
 ## Source layout
 
@@ -290,6 +290,7 @@ classes and manual notification setters were removed.
 ## Validation completed
 
 - The full solution builds on Windows with .NET 11.
+- The desktop app has been tested successfully with the mouse on Ubuntu Linux.
 - Automated tests cover the captured lighting and battery payloads,
   report sequencing, invalid battery data, timeout/cancellation/disconnect cleanup,
   matching monitor collections to the correct mouse, selection changes, listener
@@ -314,8 +315,8 @@ dotnet build src/Rapture.slnx
 dotnet test src/Rapture.slnx
 ```
 
-UI runtime, live battery monitoring, independent physical color changes, Linux behavior, and
-app-exit/reconnect persistence remain manual tests.
+Manual checks still include live battery monitoring, physical color changes,
+and whether settings persist after closing the app or reconnecting the mouse.
 Do not treat passing encoder tests as hardware validation.
 
 For a manual profile check, close the vendor app, set distinct Static colors for

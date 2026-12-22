@@ -25,7 +25,9 @@ The hardware target is the **Rapture Cobra Stealth, black** (Alza order code `RP
 | `1d57:fa60` | Lighting, DPI, polling rate, profile switching, button mapping, and battery monitoring |
 | `1d57:fa61` | Device discovery and battery monitoring |
 
-For full configuration, select the FA60 entry. Windows hardware checks have focused on this connection. Linux device access, profiles 2–5, and settings persistence after reconnecting still need hardware validation. See the [hardware notes](docs/hardware.md) and [application guide](docs/application.md).
+The desktop app has been tested successfully on **Ubuntu Linux**. Windows hardware checks have focused on FA60. Select that entry for full configuration.
+
+Profiles 2–5 and settings persistence after reconnecting still need hardware validation. See the [hardware notes](docs/hardware.md) and [application guide](docs/application.md).
 
 ## Run from source
 

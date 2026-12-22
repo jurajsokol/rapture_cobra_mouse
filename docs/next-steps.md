@@ -52,7 +52,7 @@ view-bound properties use CommunityToolkit.Mvvm generators. All C# types are in 
 Read-only Windows discovery finds the captured FA60 configuration collection.
 See [application usage](application.md) for run commands and current limits.
 
-UI behavior and independent lighting updates still need hardware validation.
+The desktop app has been tested successfully on Ubuntu Linux.
 
 ## Next validation milestone
 
@@ -60,12 +60,13 @@ Battery monitoring is implemented in the desktop app and CLI, with 54 total
 automated tests passing. The original capture already contains 100% battery
 events; the vendor handler establishes 10% steps and awake/asleep reporting.
 See [battery monitoring](battery.md) for evidence and the manual test checklist.
-Live monitoring, FA61 and Linux still need hardware validation by the user.
+Live battery monitoring and the FA61 connection still need separate hardware checks.
 
-Test Apply color in the desktop app on FA60 and verify the physical result.
+On FA60, select a Static color in **Lighting**, click **Apply changes**, and
+verify the color on the mouse.
 The implementation preserves the ID `0x0c` report before ID `0x05` and the
 vendor delays, with offline tests against both captured colors. Check app-exit
-and reconnect persistence, then Linux and the FA61 route separately. Protocol
+and reconnect persistence. Protocol
 encoding is separate from HID transport and UI.
 
 The chosen starter stack is C#/.NET 11, Avalonia 12.2.1, and HidSharp 2.6.4.
