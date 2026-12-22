@@ -7,6 +7,7 @@
         TitleBar.axaml comes last: its compact title bar control styles must override the general ones.
     -->
     <StyleInclude Source="avares://Rapture.Ui/Styles/Typography.axaml" />
+    <StyleInclude Source="avares://Rapture.Ui/Styles/WindowFrame.axaml" />
     <StyleInclude Source="avares://Rapture.Ui/Styles/Buttons.axaml" />
     <StyleInclude Source="avares://Rapture.Ui/Styles/CaptionButtons.axaml" />
     <StyleInclude Source="avares://Rapture.Ui/Styles/SegmentedControl.axaml" />

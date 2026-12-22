@@ -1,0 +1,29 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <ControlTheme x:Key="RoundedWindowDecorations" TargetType="WindowDrawnDecorations"
+                      BasedOn="{StaticResource {x:Type WindowDrawnDecorations}}">
+            <Style Selector="^:has-border /template/ Border#PART_WindowBorder">
+                <Setter Property="Background" Value="{DynamicResource Brush.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+            </Style>
+            <Style Selector="^:not(:maximized):not(:fullscreen) /template/ Border#PART_WindowBorder">
+                <Setter Property="CornerRadius" Value="12" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="Window.roundedFrame">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="TransparencyLevelHint" Value="Transparent" />
+        <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource Brush.Background}" />
+        <Setter Property="WindowDecorationsTheme" Value="{StaticResource RoundedWindowDecorations}" />
+    </Style>
+    <Style Selector="Window.roundedFrame /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Brush.Background}" />
+    </Style>
+    <Style Selector="Window.roundedFrame[WindowState=Normal] /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="CornerRadius" Value="11" />
+    </Style>
+</Styles>

@@ -13,7 +13,6 @@ namespace Nightblade
             KeyMappingPageView keyMappingPageView)
         {
             InitializeComponent();
-            // On Windows the shared title bar (AppTitleBar) draws the caption and its buttons.
             WindowChrome.UseCustomTitleBar(this);
             this.viewModel = viewModel;
             DataContext = viewModel;
