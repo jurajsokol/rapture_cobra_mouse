@@ -1,18 +1,20 @@
 # Rapture Cobra Stealth
 
-An independent, open-source desktop app for the **Rapture Cobra Stealth** mouse.
-Customize RGB lighting, tune DPI and polling rate, remap buttons, and switch between five onboard profiles.
+An independent, open-source desktop app for configuring the **Rapture Cobra Stealth** mouse on Windows and Linux.
 
-![Rapture Cobra Stealth app showing the Lighting page with a live mouse preview and amber RGB controls](docs/cobra-lighting-preview.png)
+![Lighting tab showing a cyan Breathing effect on the mouse, the color wheel, speed and brightness sliders, and Profile 1 selected](docs/cobra-lighting-preview.png)
+
+*The screenshot uses simulated connection and battery data.*
 
 ## Features
 
-| Feature | What you can do |
+| Tab | What you can do |
 | --- | --- |
-| **RGB lighting** | Preview nine lighting modes and adjust color, brightness, speed, and direction where supported. |
-| **Performance** | Configure up to eight DPI stages, set their wheel colors, and choose a polling rate from 125 to 1000 Hz. |
-| **Profiles and buttons** | Switch between five onboard profiles and remap seven buttons per profile. |
-| **Battery and interface** | Monitor the mouse battery and choose light or dark mode in English, Czech, or Slovak. |
+| **Performance** | Enable up to eight DPI stages, set each stage from 100 to 10,000 DPI, pick its scroll wheel color, and choose a polling rate from 125 to 1000 Hz. |
+| **Lighting** | Preview eight RGB effects or turn lighting off. Use the color wheel, presets, or a hex code for Static and Breathing. Adjust brightness, speed, and direction where supported. |
+| **Buttons** | Select one of seven buttons on the mouse diagram and assign an action for the selected profile. |
+
+The top bar shows connection status and battery level. Open **Settings** to choose a light or dark theme and switch between English, Czech, and Slovak.
 
 ## Compatibility
 
@@ -23,7 +25,7 @@ The hardware target is the **Rapture Cobra Stealth, black** (Alza order code `RP
 | `1d57:fa60` | Lighting, DPI, polling rate, profile switching, button mapping, and battery monitoring |
 | `1d57:fa61` | Device discovery and battery monitoring |
 
-Windows hardware checks have focused on the FA60 connection. Linux device access, profiles 2–5, and settings persistence after reconnecting still need hardware validation. See the [hardware notes](docs/hardware.md) and [application guide](docs/application.md).
+For full configuration, select the FA60 entry. Windows hardware checks have focused on this connection. Linux device access, profiles 2–5, and settings persistence after reconnecting still need hardware validation. See the [hardware notes](docs/hardware.md) and [application guide](docs/application.md).
 
 ## Run from source
 
@@ -35,9 +37,22 @@ cd rapture_cobra_mouse
 dotnet run --project src/Rapture.Desktop
 ```
 
-Connect the mouse, select it in the top bar, and choose the profile you want to edit. Click **Apply** to send your pending edits to that profile. The editors start with sample or factory values and remember the changes you apply during the session.
+On Linux, follow the [hidraw permissions setup](docs/application.md#linux-permissions) and reconnect the mouse or receiver.
 
-On Linux, follow the [hidraw permissions setup](docs/application.md#linux-permissions) so the app can access the mouse. For command-line discovery, battery readings, and lighting commands, see the [CLI guide](docs/application.md#cli).
+## Edit a profile
+
+1. Select the mouse in the top bar. Under the mouse preview, choose the profile number **1–5** you want to edit.
+2. Open **Performance**, **Lighting**, or **Buttons** and make your changes. A dot beside the tab marks pending edits.
+3. Click **Apply changes** to write the current tab’s settings to that profile. **Reset** discards pending edits on the current tab.
+
+The editors start with sample or factory values and remember what you apply during the session. They don’t read back the mouse’s saved settings.
+
+To **switch the active profile** on the mouse, click **Profile ›** beside the numbered buttons, select a profile, and confirm the switch. Clicking a number alone only selects which profile to edit.
+
+## Other tools
+
+- The [GNOME Shell extension](src/Rapture.GnomeExtension/README.md) shows the mouse battery in the top bar on GNOME Shell 46–50. Move the mouse to trigger a reading.
+- The [command-line tool](docs/application.md#cli) supports device discovery, battery readings, and lighting commands.
 
 ## Nightblade keyboard
 
