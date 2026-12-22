@@ -1,0 +1,23 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Rapture Cobra Stealth (Mouse)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "Build Rapture Desktop",
+            "program": "${workspaceFolder}/src/Rapture.Desktop/bin/Debug/net11.0/Rapture.Desktop.dll",
+            "cwd": "${workspaceFolder}/src/Rapture.Desktop",
+            "console": "internalConsole"
+        },
+        {
+            "name": "Nightblade GK600 (Keyboard)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "Build Nightblade",
+            "program": "${workspaceFolder}/src/Nightblade/bin/Debug/net11.0/Nightblade.dll",
+            "cwd": "${workspaceFolder}/src/Nightblade",
+            "console": "internalConsole"
+        }
+    ]
+}
