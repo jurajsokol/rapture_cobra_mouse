@@ -90,6 +90,16 @@ for this keyboard.
 | `04 E0` | Send and check for acknowledgement, with up to three attempts. | Routine at `0x10003060`. Purpose is unresolved. |
 | `04 F0`, `04 F1` | Send a short command in a zero-filled 64-byte payload. The lighting writer can call `04 F0` after an upload. The utility brackets its LED sync delay with `04 F1` followed by `04 F0`. | Executable dispatcher at `0x00405AB0`; writer routines at `0x10003650` and `0x100035E0` send without reading a reply. |
 
+The Gaming Mode page builder at `0x10006000` writes a profile value at
+offset 0, clamping unsigned values above 9 to 10. The app uses `0A` for
+the default unbound profile hotkey (inferred from `BindHotKeyIndex = -1`).
+Offset 1 enables Gaming Mode. Offsets 2–4 block Alt+Tab, Alt+F4, and the
+Windows key respectively (`01` blocks, `00` allows). Turning the mode off
+clears offsets 1–4 while the editor retains the selections for this session.
+Offsets 5–61 are zero and the page ends in `AA 55`. The app requests the
+checksum after this page and sends no lighting activation command. The
+exchange has been tested with simulated replies only.
+
 The 18-page lighting builder lays out 32 × 16-byte effect records at
 `0x000`, 144 × 4-byte per-key entries at `0x200`, and a 16-byte active
 effect record at `0x440`. These offsets are within the concatenated upload

@@ -7,7 +7,7 @@ using Rapture.Ui.Services;
 
 namespace Nightblade.ViewModels;
 
-// The window shell: title bar (theme toggle, device status), tab navigation and the two pages.
+// The window shell: title bar (theme toggle, device status), tab navigation and the pages.
 public partial class MainWindowViewModel : ObservableObject, IDisposable
 {
     private readonly INavigationService navigation;
@@ -82,6 +82,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(SelectedPageIndex))]
     [NotifyPropertyChangedFor(nameof(IsLightingPage))]
     [NotifyPropertyChangedFor(nameof(IsKeyMappingPage))]
+    [NotifyPropertyChangedFor(nameof(IsGamingModePage))]
     private AppPage selectedPage;
 
     // Indexes that are not pages are ignored.
@@ -98,6 +99,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     public bool IsLightingPage => SelectedPage == AppPage.Lighting;
+
+    public bool IsGamingModePage => SelectedPage == AppPage.GamingMode;
 
     public bool IsKeyMappingPage => SelectedPage == AppPage.KeyMapping;
 

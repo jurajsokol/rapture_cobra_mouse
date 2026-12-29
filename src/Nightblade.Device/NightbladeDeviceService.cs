@@ -12,6 +12,14 @@ public sealed class NightbladeDeviceService : INightbladeDeviceService
             await NightbladeInfoProtocol.ReadAsync(connection, cancellationToken).ConfigureAwait(false),
             missingDeviceResult: null, cancellationToken);
 
+    public Task<bool> ApplyGamingModeAsync(NightbladeGamingModeSettings settings,
+        CancellationToken cancellationToken = default) =>
+        WithDeviceAsync(async connection =>
+        {
+            await NightbladeGamingModeProtocol.WriteAsync(connection, settings, cancellationToken).ConfigureAwait(false);
+            return true;
+        }, missingDeviceResult: false, cancellationToken);
+
     public Task<bool> ApplyLightingAsync(NightbladeLightingSettings settings, CancellationToken cancellationToken = default)
     {
         byte[] payload = NightbladeLightingProtocol.Encode(settings);

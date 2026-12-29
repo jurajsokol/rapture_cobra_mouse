@@ -25,8 +25,10 @@ public static class ServiceCollectionExtensions
         // Pages.
         services.AddSingleton<LightingPageViewModel>();
         services.AddSingleton<KeyMappingPageViewModel>();
+        services.AddSingleton<GamingModePageViewModel>();
         services.AddSingleton<LightingPageView>();
         services.AddSingleton<KeyMappingPageView>();
+        services.AddSingleton<GamingModePageView>();
 
         // Window.
         services.AddSingleton<MainWindowViewModel>();

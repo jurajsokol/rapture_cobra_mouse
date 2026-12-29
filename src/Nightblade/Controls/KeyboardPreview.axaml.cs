@@ -15,6 +15,15 @@ namespace Nightblade.Controls;
 
 public partial class KeyboardPreview : UserControl
 {
+    public static readonly StyledProperty<IReadOnlyList<string>?> BlockedShortcutKeysProperty =
+        AvaloniaProperty.Register<KeyboardPreview, IReadOnlyList<string>?>(nameof(BlockedShortcutKeys));
+
+    public IReadOnlyList<string>? BlockedShortcutKeys
+    {
+        get => GetValue(BlockedShortcutKeysProperty);
+        set => SetValue(BlockedShortcutKeysProperty, value);
+    }
+
     public static readonly StyledProperty<ICommand?> PaintKeyCommandProperty =
         AvaloniaProperty.Register<KeyboardPreview, ICommand?>(nameof(PaintKeyCommand));
     public static readonly StyledProperty<bool> IsPaintingEnabledProperty =
@@ -173,7 +182,7 @@ public partial class KeyboardPreview : UserControl
             }
         }
 
-        if (change.Property == PreviewColorProperty || change.Property == KeyColorsProperty ||
+        if (change.Property == BlockedShortcutKeysProperty || change.Property == PreviewColorProperty || change.Property == KeyColorsProperty ||
             change.Property == IsPaintingEnabledProperty || change.Property == IsSpectrumProperty ||
             change.Property == IsSingleOnProperty)
         {
@@ -300,7 +309,7 @@ public partial class KeyboardPreview : UserControl
 
     private void UpdateArtwork()
     {
-        if (!IsPaintingEnabled && !IsSpectrum && !IsSingleOn && PreviewColor is null)
+        if (!IsPaintingEnabled && !IsSpectrum && !IsSingleOn && PreviewColor is null && BlockedShortcutKeys is null)
         {
             SvgControl.SetCurrentCss(KeyboardArt, string.Empty);
             return;
@@ -324,6 +333,14 @@ public partial class KeyboardPreview : UserControl
         else
         {
             AppendLightingCss(css, "#keys", IsPaintingEnabled ? Colors.Black : PreviewColor.GetValueOrDefault());
+        }
+
+        if (BlockedShortcutKeys is { } shortcuts)
+        {
+            foreach (string keyId in shortcuts)
+            {
+                AppendLightingCss(css, $"#key-{keyId}", Color.FromRgb(255, 96, 64));
+            }
         }
 
         if (IsPaintingEnabled && KeyColors is { Count: > 0 } colors)

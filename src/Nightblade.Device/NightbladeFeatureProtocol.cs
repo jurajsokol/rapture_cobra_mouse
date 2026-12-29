@@ -76,6 +76,48 @@ internal static class NightbladeFeatureProtocol
         return checksum;
     }
 
+    private const int CommandDelayMs = 15;
+
+    public static async Task UploadAsync(INightbladeFeatureConnection connection, byte command, byte[] payload,
+        CancellationToken cancellationToken, int pageDelayMs = CommandDelayMs)
+    {
+        if (payload.Length == 0 || payload.Length % PayloadLength != 0)
+        {
+            throw new ArgumentException("Expected complete GK600 pages.", nameof(payload));
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        connection.SetFeature(CreateRequest(command, checked((ushort)(payload.Length / PayloadLength))));
+
+        // Complete the transaction once the keyboard has started preparing its flash.
+        byte[] reply = await ReadReplyAsync(connection, command, CommandDelayMs, CancellationToken.None,
+            firstDelayMs: 35 * ((payload.Length + 511) / 512))
+            .ConfigureAwait(false);
+        if (!IsReply(reply, command, Acknowledged))
+        {
+            throw new IOException($"The GK600 did not acknowledge upload command 0x{command:X2}.");
+        }
+
+        using WindowsHighResolutionTimer? pageTimer = WindowsHighResolutionTimer.TryCreate();
+        byte[] report = new byte[ReportLength];
+        for (int offset = 0; offset < payload.Length; offset += PayloadLength)
+        {
+            int delayMs = offset == 0 ? CommandDelayMs : pageDelayMs;
+            if (pageTimer is null || !pageTimer.TryWait(delayMs))
+            {
+                await Task.Delay(CommandDelayMs).ConfigureAwait(false);
+            }
+
+            payload.AsSpan(offset, PayloadLength).CopyTo(report.AsSpan(1));
+            connection.SetFeature(report);
+        }
+
+        // Keep the utility's flash settling time before reading the transfer checksum.
+        await Task.Delay(2 * CommandDelayMs).ConfigureAwait(false);
+        await VerifyChecksumAsync(connection, SumBytes(payload), CommandDelayMs, CancellationToken.None)
+            .ConfigureAwait(false);
+    }
+
     public static uint SumBytes(ReadOnlySpan<byte> bytes)
     {
         uint sum = 0;

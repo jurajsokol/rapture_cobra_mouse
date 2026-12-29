@@ -10,7 +10,7 @@ namespace Nightblade
         private readonly MainWindowViewModel viewModel;
 
         public MainWindow(MainWindowViewModel viewModel, LightingPageView lightingPageView,
-            KeyMappingPageView keyMappingPageView)
+            KeyMappingPageView keyMappingPageView, GamingModePageView gamingModePageView)
         {
             InitializeComponent();
             WindowChrome.UseCustomTitleBar(this);
@@ -19,6 +19,7 @@ namespace Nightblade
             // Each page view brings its own view model; the window only decides which page is visible.
             LightingPageHost.Content = lightingPageView;
             KeyMappingPageHost.Content = keyMappingPageView;
+            GamingModePageHost.Content = gamingModePageView;
             Closed += (_, _) => this.viewModel.Dispose();
         }
     }

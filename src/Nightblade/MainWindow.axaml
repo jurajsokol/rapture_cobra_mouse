@@ -82,9 +82,14 @@
                             Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:AppPage.KeyMapping}">
                         <TextBlock Text="Key mapping" />
                     </Button>
+                    <Button Classes="tab" Classes.active="{Binding IsGamingModePage}"
+                            Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:AppPage.GamingMode}">
+                        <TextBlock Text="Gaming mode" />
+                    </Button>
                 </WrapPanel>
                 <Grid Grid.Row="1" Name="PageHost">
                     <ContentControl Name="LightingPageHost" IsVisible="{Binding IsLightingPage}" />
+                    <ContentControl Name="GamingModePageHost" IsVisible="{Binding IsGamingModePage}" />
                     <ContentControl Name="KeyMappingPageHost" IsVisible="{Binding IsKeyMappingPage}" />
                 </Grid>
             </Grid>

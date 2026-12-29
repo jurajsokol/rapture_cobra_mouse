@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Nightblade.ViewModels"
+             xmlns:controls="using:Nightblade.Controls"
+             x:Class="Nightblade.Views.GamingModePageView"
+             x:DataType="vm:GamingModePageViewModel">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="{DynamicResource Space.Gap}" IsEnabled="{Binding !ApplyCommand.IsRunning}">
+                <Border Classes="previewSurface keyboardPreview">
+                    <Grid>
+                        <Border Classes="previewDots" />
+                        <controls:KeyboardPreview BlockedShortcutKeys="{Binding BlockedShortcutKeys}"
+                                                  AutomationProperties.Name="Keys in blocked shortcuts" />
+                    </Grid>
+                </Border>
+                <Border Classes="deck">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource Space.Gap}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="h2" Text="Gaming mode" />
+                            <ToggleSwitch IsChecked="{Binding Enabled, Mode=TwoWay}" OnContent="On" OffContent="Off"
+                                          AutomationProperties.Name="Gaming mode" />
+                            <TextBlock Classes="note" TextWrapping="Wrap"
+                                       Text="Choose which shortcuts to block while playing. Turn gaming mode off and apply to restore normal key behavior." />
+                            <TextBlock Classes="note warning" TextWrapping="Wrap"
+                                       Text="Applying may clear a custom profile hotkey." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6" IsEnabled="{Binding Enabled}">
+                            <TextBlock Classes="h2" Text="Block shortcuts" />
+                            <CheckBox Content="Alt + Tab" IsChecked="{Binding DisableAltTab, Mode=TwoWay}" />
+                            <CheckBox Content="Alt + F4" IsChecked="{Binding DisableAltF4, Mode=TwoWay}" />
+                            <CheckBox Content="Windows key" IsChecked="{Binding DisableWindowsKey, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Row="1" Classes="editorActions" ColumnDefinitions="*,Auto,Auto">
+            <TextBlock Classes="note" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Status}" />
+            <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Content="Reset"
+                    IsEnabled="{Binding !ApplyCommand.IsRunning}" Command="{Binding ResetCommand}" />
+            <Button Grid.Column="2" Theme="{StaticResource PrimaryButton}" Content="Apply gaming mode"
+                    Command="{Binding ApplyCommand}" />
+        </Grid>
+    </Grid>
+</UserControl>

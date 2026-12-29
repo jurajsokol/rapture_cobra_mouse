@@ -34,8 +34,8 @@ public class NightbladeDependencyInjectionTests
         Type[] expected =
         [
             typeof(MainWindow), typeof(MainWindowViewModel), typeof(INavigationService), typeof(IThemeService),
-            typeof(INightbladeSettingsStore), typeof(LightingPageViewModel), typeof(KeyMappingPageViewModel),
-            typeof(LightingPageView), typeof(KeyMappingPageView)
+            typeof(INightbladeSettingsStore), typeof(LightingPageViewModel), typeof(KeyMappingPageViewModel), typeof(GamingModePageViewModel),
+            typeof(LightingPageView), typeof(KeyMappingPageView), typeof(GamingModePageView)
         ];
         foreach (Type type in expected)
         {
