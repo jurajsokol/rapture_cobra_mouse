@@ -12,6 +12,7 @@ internal static class Program
             Console.WriteLine("Rapture Cobra tools");
             Console.WriteLine("  list                       Inspect configuration interfaces (read-only)");
             Console.WriteLine("  battery [device-path]      Read battery level (up to 10 seconds, read-only)");
+            Console.WriteLine("  switch-profile N [device-path]  Switch one FA60 device to profile 1–5");
             Console.WriteLine("  preview HEX                Print profile 1 / Breathing reports (offline)");
             Console.WriteLine("  apply HEX [device-path]    Send the lighting sequence to one FA60 device");
             return 0;
@@ -68,6 +69,27 @@ internal static class Program
                 }
 
                 throw new IOException("The battery monitor stopped before receiving a battery level.");
+            }
+
+            if (args[0] == "switch-profile" && args.Length is 2 or 3)
+            {
+                if (!int.TryParse(args[1], out int profile) ||
+                    profile is < CobraLightingSettings.MinimumProfile or > CobraLightingSettings.MaximumProfile)
+                {
+                    throw new ArgumentException("Supply a profile number from 1 to 5.");
+                }
+
+                HidCobraDeviceService service = new HidCobraDeviceService();
+                CobraDiscovery result = await service.DiscoverAsync();
+                CobraDeviceInfo[] candidates = result.Devices.Where(d => d.SupportsProfileSwitch &&
+                    (args.Length == 2 || string.Equals(d.DevicePath, args[2], StringComparison.Ordinal))).ToArray();
+                if (candidates.Length != 1)
+                {
+                    throw new InvalidOperationException("Select exactly one supported device. Use list to inspect device paths.");
+                }
+
+                await service.SwitchProfileAsync(candidates[0], profile);
+                return 0;
             }
 
             if (args.Length < 2 || !RgbColor.TryParse(args[1], out RgbColor color))

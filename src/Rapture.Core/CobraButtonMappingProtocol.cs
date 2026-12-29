@@ -20,7 +20,8 @@ public static class CobraButtonMappingProtocol
     public static bool IsLeftClick(ButtonRegion button, ButtonAction action) =>
         GetOperation(ButtonSlot(button), action) == leftClick;
 
-    public static byte[] CreateReport(int profile, IReadOnlyDictionary<ButtonRegion, ButtonAction> mappings)
+    public static byte[] CreateReport(int profile, IReadOnlyDictionary<ButtonRegion, ButtonAction> mappings,
+        IReadOnlyDictionary<ButtonRegion, CobraMacroBinding>? macros = null)
     {
         CobraLightingSettings.ValidateProfile(profile);
         ArgumentNullException.ThrowIfNull(mappings);
@@ -38,6 +39,10 @@ public static class CobraButtonMappingProtocol
             report[AssignmentOffset(slot)] = FactoryOperations[slot];
         }
 
+        if ((macros?.Count ?? 0) != mappings.Values.Count(action => action == ButtonAction.Macro))
+        {
+            throw new ArgumentException("Supply one macro per macro assignment.", nameof(macros));
+        }
         bool hasLeftClick = false;
         foreach (ButtonRegion button in editableButtons)
         {
@@ -48,6 +53,14 @@ public static class CobraButtonMappingProtocol
             int slot = ButtonSlot(button);
             byte operation = GetOperation(slot, action);
             report[AssignmentOffset(slot)] = operation;
+            if (action == ButtonAction.Macro)
+            {
+                if (macros?.ContainsKey(button) != true)
+                {
+                    throw new ArgumentException("Missing macro assignment.", nameof(macros));
+                }
+                report[AssignmentOffset(slot) + 2] = CobraMacroProtocol.AssignmentId(profile, button);
+            }
             hasLeftClick |= operation == leftClick;
         }
         if (!hasLeftClick)
@@ -81,6 +94,7 @@ public static class CobraButtonMappingProtocol
         ButtonAction.Forward => 0x06,
         ButtonAction.DpiUp => 0x0e,
         ButtonAction.DpiDown => 0x0f,
+        ButtonAction.Macro => 0x12,
         ButtonAction.Disabled => 0x01,
         _ => throw new ArgumentOutOfRangeException(nameof(action))
     };

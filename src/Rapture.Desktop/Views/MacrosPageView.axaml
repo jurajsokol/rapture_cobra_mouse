@@ -1,0 +1,140 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rapture.Desktop.Localization"
+             xmlns:vm="using:Rapture.Desktop.ViewModels"
+             xmlns:core="using:Rapture.Core"
+             x:Class="Rapture.Desktop.Views.MacrosPageView"
+             x:DataType="vm:MacrosPageViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Theme" Value="{StaticResource SecondaryButton}" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+    </UserControl.Styles>
+    <Grid ColumnDefinitions="0.8*,2*" ColumnSpacing="16">
+        <Border Classes="deck">
+            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10" IsEnabled="{Binding !IsEditing}">
+                <TextBlock Classes="h2" Text="{loc:Tr Macro_Title}" />
+                <WrapPanel Grid.Row="1">
+                    <Button Command="{Binding NewCommand}" Content="{loc:Tr Macro_New}" />
+                    <Button Click="ImportFile" Content="{loc:Tr Macro_Import}" />
+                </WrapPanel>
+                <ListBox Grid.Row="2" Theme="{StaticResource NavList}" ItemsSource="{Binding Items}"
+                         SelectedItem="{Binding Selected, Mode=TwoWay}" AutomationProperties.Name="{loc:Tr Macro_Title}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="core:CobraMacro">
+                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <WrapPanel Grid.Row="3" IsEnabled="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Button Command="{Binding EditCommand}" Content="{loc:Tr Macro_Edit}" />
+                    <Button Click="ExportFile" Content="{loc:Tr Macro_Export}" />
+                    <Button Name="DeleteButton" Content="{loc:Tr Macro_Delete}">
+                        <Button.Flyout>
+                            <Flyout>
+                                <Button Command="{Binding DeleteCommand}" Click="CloseDelete" Content="{loc:Tr Macro_Confirm}" />
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </WrapPanel>
+            </Grid>
+        </Border>
+        <Border Grid.Column="1" Classes="deck">
+            <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" RowSpacing="10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBox Text="{Binding Name, Mode=TwoWay}" MaxLength="23" PlaceholderText="{loc:Tr Macro_Name}"
+                             IsReadOnly="{Binding !IsEditing}" IsEnabled="{Binding !IsRecording}" />
+                    <TextBlock Grid.Column="1" Classes="muted" VerticalAlignment="Center"
+                               Text="{Binding Steps.Count, StringFormat='{}{0} / 46'}" />
+                </Grid>
+                <WrapPanel Grid.Row="1" IsVisible="{Binding IsEditing}" IsEnabled="{Binding !IsRecording}">
+                    <Button Command="{Binding RecordCommand}" Content="{loc:Tr Macro_Record}" Theme="{StaticResource PrimaryButton}" />
+                    <Button Command="{Binding AddPairCommand}" Content="{loc:Tr Macro_Add}" />
+                    <ComboBox SelectedIndex="{Binding Timing, Mode=TwoWay}" Margin="0,0,6,6">
+                        <ComboBoxItem Content="{loc:Tr Macro_Recorded}" />
+                        <ComboBoxItem Content="{loc:Tr Macro_Fixed}" />
+                        <ComboBoxItem Content="{loc:Tr Macro_Minimum}" />
+                    </ComboBox>
+                    <NumericUpDown Value="{Binding FixedDelay, Mode=TwoWay}" Minimum="0" Maximum="51199"
+                                   Width="110" FormatString="0" AutomationProperties.Name="{loc:Tr Macro_Fixed}" />
+                </WrapPanel>
+                <Grid Grid.Row="2" RowDefinitions="Auto,*" IsEnabled="{Binding !IsRecording}">
+                    <Grid ColumnDefinitions="2*,*,*" Margin="14,0">
+                        <TextBlock Classes="label" Text="{loc:Tr Macro_Key}" />
+                        <TextBlock Classes="label" Grid.Column="1" Text="{loc:Tr Macro_State}" />
+                        <TextBlock Classes="label" Grid.Column="2" Text="{loc:Tr Macro_Delay}" />
+                    </Grid>
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Steps}" SelectedItem="{Binding Current, Mode=TwoWay}"
+                             AutoScrollToSelectedItem="True" AutomationProperties.Name="{loc:Tr Macro_State}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MacroStepViewModel">
+                                <Grid ColumnDefinitions="2*,*,*">
+                                    <TextBlock Text="{Binding Key.Name}" />
+                                    <TextBlock Grid.Column="1" Text="{loc:Tr Macro_Down}" IsVisible="{Binding Pressed}" />
+                                    <TextBlock Grid.Column="1" Text="{loc:Tr Macro_Up}" IsVisible="{Binding !Pressed}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Delay}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+                <StackPanel Grid.Row="3" Spacing="6" IsVisible="{Binding IsEditing}" IsEnabled="{Binding !IsRecording}">
+                    <Grid ColumnDefinitions="2*,*,*" ColumnSpacing="6" IsVisible="{Binding Current, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <ComboBox ItemsSource="{x:Static vm:MacroKey.Keys}" SelectedItem="{Binding Current.Key, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:Tr Macro_Key}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:MacroKey"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <CheckBox Grid.Column="1" Content="{loc:Tr Macro_Down}" IsChecked="{Binding Current.Pressed, Mode=TwoWay}" />
+                        <NumericUpDown Grid.Column="2" Value="{Binding Current.Delay, Mode=TwoWay}" Minimum="0" Maximum="51199"
+                                       FormatString="0" AutomationProperties.Name="{loc:Tr Macro_Delay}" />
+                    </Grid>
+                    <WrapPanel>
+                        <Button Content="↑" Command="{Binding MoveCommand}" ToolTip.Tip="{loc:Tr Macro_MoveUp}">
+                            <Button.CommandParameter><x:Int32>-1</x:Int32></Button.CommandParameter>
+                        </Button>
+                        <Button Content="↓" Command="{Binding MoveCommand}" ToolTip.Tip="{loc:Tr Macro_MoveDown}">
+                            <Button.CommandParameter><x:Int32>1</x:Int32></Button.CommandParameter>
+                        </Button>
+                        <Button Command="{Binding RemoveCommand}" Content="{loc:Tr Macro_Delete}" />
+                        <Button Command="{Binding ClearCommand}" Content="{loc:Tr Macro_Clear}" />
+                    </WrapPanel>
+                </StackPanel>
+                <TextBlock Grid.Row="4" Classes="note error" TextWrapping="Wrap" Text="{Binding Error}" />
+                <WrapPanel Grid.Row="5" HorizontalAlignment="Right" IsVisible="{Binding IsEditing}" IsEnabled="{Binding !IsRecording}">
+                    <Button Command="{Binding CancelCommand}" Content="{loc:Tr Unsaved_Cancel}" />
+                    <Button Command="{Binding SaveCommand}" Content="{loc:Tr Macro_Save}" Theme="{StaticResource PrimaryButton}" />
+                </WrapPanel>
+                <StackPanel Grid.Row="5" Spacing="6" IsVisible="{Binding !IsEditing}">
+                    <TextBlock Classes="note" TextWrapping="Wrap" Text="{loc:Tr Macro_Hint}" />
+                    <TextBlock Classes="note" TextWrapping="Wrap" Text="{Binding Mapping.MappingUnavailableText}"
+                               IsVisible="{Binding Mapping.IsMappingUnavailable}" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsEnabled="{Binding Mapping.CanEditMapping}">
+                        <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Mapping.TargetProfile}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Mapping.MacroTargets}" HorizontalAlignment="Stretch"
+                                  SelectedItem="{Binding Target, Mode=TwoWay}" PlaceholderText="{loc:Tr Macro_Target}"
+                                  AutomationProperties.Name="{loc:Tr Macro_Target}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ButtonMappingOption">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Grid.Column="2" Content="{loc:Tr Macro_Assign}" Command="{Binding AssignCommand}"
+                                Theme="{StaticResource PrimaryButton}" Margin="0" />
+                    </Grid>
+                </StackPanel>
+                <Border Grid.Row="2" Classes="deck" IsVisible="{Binding IsRecording}">
+                    <Grid RowDefinitions="*,Auto">
+                        <Border Name="CaptureArea" Focusable="True" Background="Transparent" LostFocus="EndCapture">
+                            <TextBlock Text="{loc:Tr Macro_Listening}" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                        </Border>
+                        <Button Grid.Row="1" Command="{Binding StopRecordingCommand}" Content="{loc:Tr Macro_Stop}" HorizontalAlignment="Center" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

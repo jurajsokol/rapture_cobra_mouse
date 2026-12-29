@@ -18,6 +18,7 @@ public class DependencyInjectionTests
         (typeof(LightingPageView), typeof(LightingPageViewModel)),
         (typeof(PerformancePageView), typeof(PerformancePageViewModel)),
         (typeof(ProfilesPageView), typeof(ProfilesPageViewModel)),
+        (typeof(MacrosPageView), typeof(MacrosPageViewModel)),
         (typeof(ButtonMappingPageView), typeof(ButtonMappingPageViewModel))
     ];
 
@@ -88,7 +89,7 @@ public class DependencyInjectionTests
         Assert.That(window.GetParameters().Select(parameter => parameter.ParameterType), Is.EqualTo(new[]
         {
             typeof(MainWindowViewModel), typeof(IThemeService), typeof(LightingPageView), typeof(PerformancePageView),
-            typeof(ProfilesPageView), typeof(ButtonMappingPageView)
+            typeof(ProfilesPageView), typeof(ButtonMappingPageView), typeof(MacrosPageView)
         }));
     }
 

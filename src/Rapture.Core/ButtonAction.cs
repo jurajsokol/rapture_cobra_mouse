@@ -10,5 +10,6 @@ public enum ButtonAction
     Forward,
     DpiUp,
     DpiDown,
-    Disabled
+    Disabled,
+    Macro
 }

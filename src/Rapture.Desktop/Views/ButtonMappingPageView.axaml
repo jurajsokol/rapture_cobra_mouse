@@ -13,7 +13,7 @@
         </Style>
 
     </UserControl.Styles>
-    <Grid RowDefinitions="*,96" RowSpacing="16">
+    <Grid RowDefinitions="*,Auto" RowSpacing="16">
         <Border Classes="deck">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="12">
@@ -61,6 +61,21 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
+                <Grid ColumnDefinitions="*,100" ColumnSpacing="8" IsVisible="{Binding SelectedButton.IsMacro}"
+                      IsEnabled="{Binding CanEditMapping}">
+                    <ComboBox HorizontalAlignment="Stretch" SelectedIndex="{Binding SelectedButton.RepeatMode, Mode=TwoWay}">
+                        <ComboBoxItem Content="{loc:Tr Macro_Count}" />
+                        <ComboBoxItem Content="{loc:Tr Macro_Until}" />
+                        <ComboBoxItem Content="{loc:Tr Macro_Hold}" />
+                    </ComboBox>
+                    <NumericUpDown Grid.Column="1" Minimum="1" Maximum="255" FormatString="0"
+                                   Value="{Binding SelectedButton.RepeatCount, Mode=TwoWay}"
+                                   IsVisible="{Binding SelectedButton.UsesCount}" AutomationProperties.Name="{loc:Tr Macro_Count}" />
+                </Grid>
+                <CheckBox IsVisible="{Binding HasPendingMacroUpload}" IsEnabled="{Binding CanEditMapping}"
+                          IsChecked="{Binding OverwriteConfirmed, Mode=TwoWay}" HorizontalContentAlignment="Stretch">
+                    <TextBlock Classes="note" TextWrapping="Wrap" Text="{loc:Tr Macro_Notice}" />
+                </CheckBox>
             </StackPanel>
         </Border>
     </Grid>

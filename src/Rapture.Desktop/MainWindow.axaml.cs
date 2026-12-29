@@ -17,7 +17,7 @@ namespace Rapture.Desktop
 
         public MainWindow(MainWindowViewModel viewModel, IThemeService themeService, LightingPageView lightingPageView,
             PerformancePageView performancePageView, ProfilesPageView profilesPageView,
-            ButtonMappingPageView buttonMappingPageView)
+            ButtonMappingPageView buttonMappingPageView, MacrosPageView macrosPageView)
         {
             InitializeComponent();
             WindowChrome.UseCustomTitleBar(this);
@@ -28,7 +28,16 @@ namespace Rapture.Desktop
             LightingPageHost.Content = lightingPageView;
             PerformancePageHost.Content = performancePageView;
             ProfilesPageHost.Content = profilesPageView;
+            MacrosPageHost.Content = macrosPageView;
             ButtonMappingPageHost.Content = buttonMappingPageView;
+            Deactivated += (_, _) => macrosPageView.StopRecording();
+            MacrosPageHost.PropertyChanged += (_, change) =>
+            {
+                if (change.Property == IsVisibleProperty && !MacrosPageHost.IsVisible)
+                {
+                    macrosPageView.StopRecording();
+                }
+            };
             ApplyTheme();
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
             // Tunnel so Escape reaches the handler before a focused control can mark it handled.

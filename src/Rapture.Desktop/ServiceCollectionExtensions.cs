@@ -31,6 +31,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<LightingPageViewModel>();
         services.AddSingleton<PerformancePageViewModel>();
         services.AddSingleton<ProfilesPageViewModel>();
+        services.AddSingleton<MacroLibrary>();
+        services.AddSingleton<MacrosPageViewModel>();
+        services.AddSingleton<MacrosPageView>();
         services.AddSingleton<ButtonMappingPageViewModel>();
         services.AddSingleton<LightingPageView>();
         services.AddSingleton<PerformancePageView>();

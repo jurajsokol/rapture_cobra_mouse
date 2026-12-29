@@ -258,7 +258,7 @@ hardware verification.
 ### Button assignments
 
 The builder at `0x00411eb0` sends `08 4d <profile>`, followed by 24
-three-byte assignments and two zero bytes. For the supported actions, the
+three-byte assignments and two zero bytes. For supported non-macro actions, the
 first byte of each assignment is the operation and the other two bytes are
 zero. The action lookup table starts at `0x004160d0`. The factory assignments
 come from the table at `0x00416b20`, decoded through that lookup table.
@@ -282,10 +282,39 @@ button check are still needed. There is no confirmed profile mapping readback.
 
 ### Macros
 
-The macro builder loops through five profiles and 24 button/action records per
-profile, constructs macro payloads, and sends 129-byte feature reports. This
-provides evidence of uploading macro data to the device; it does not by itself
-prove execution or persistence without the vendor app.
+The vendor builder at `0x00412070` scans 24 assignments per profile across
+five profiles and numbers macro definitions consecutively from 1. This gives
+an upper bound of 120 IDs for the builder. Firmware capacity is unknown.
+The button builder translates internal action `11` to `12 00 <id>`.
+
+| Offset | 129-byte macro feature report |
+| --- | --- |
+| 0–2 | `09 81 <id>` |
+| 3 | Repeat mode index, 0 for count, 1 for interrupt, 2 for hold |
+| 4–6 | Vendor repeats a single assignment field here. The app uses zeros. |
+| 7 | Repeat count, 1–255 |
+| 8–27 | Single-byte name. The app sends up to 19 ASCII bytes and a terminator. |
+| 28 | Number of event pairs, including delay extensions |
+| 29–128 | Up to 50 timing/code pairs, zero-padded |
+
+Each timing byte holds the preceding delay in 2 ms units rounded down,
+with bit 7 set for release. The first event has zero delay. The final
+event's trailing file delay has no representation. For a delay above 254 ms,
+the builder emits an extra pair `<delay / 200> 03` and uses the remainder
+for the next event. The app rejects more than ten extensions, delays above
+51,199 ms between events, and payloads exceeding 50 pairs.
+
+The vendor sends preparation, definitions, then all five button tables,
+waiting 400 ms after each successful report. The app sends only the selected
+profile's definitions and button table, reserving seven IDs per profile in
+`ButtonRegion` order (1–35). This avoids renumbering other app assignments.
+Sparse IDs and coexistence with earlier vendor mappings are unverified.
+An existing reference on another profile could point to a rewritten ID.
+Offline tests cover report bytes and sequencing. A user confirmed that the
+[Save to mouse workflow](application.md#save-a-macro-to-the-mouse) works on
+the Cobra. The report did not specify the button, profile, or repeat mode.
+Playback with the app closed and persistence after reconnecting or power
+cycling remain unverified.
 
 ## Resume here
 

@@ -20,5 +20,21 @@ public sealed partial class ButtonMappingOption : ObservableObject
     private string name;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMacro))]
     public partial ButtonActionOption SelectedAction { get; internal set; }
+
+    public bool IsMacro => SelectedAction.Macro is not null;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UsesCount))]
+    private int repeatMode;
+
+    [ObservableProperty]
+    private int repeatCount = 1;
+
+    public bool UsesCount => RepeatMode == 0;
+
+    public CobraMacroBinding? Binding => SelectedAction.Macro is { } macro
+        ? new(macro, RepeatMode, UsesCount ? RepeatCount : 1)
+        : null;
 }

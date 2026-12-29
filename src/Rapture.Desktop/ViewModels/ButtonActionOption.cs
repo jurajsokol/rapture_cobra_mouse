@@ -11,6 +11,8 @@ public sealed partial class ButtonActionOption : ObservableObject
         this.name = name;
     }
 
+    public CobraMacro? Macro { get; init; }
+
     public ButtonAction Action { get; }
 
     [ObservableProperty]

@@ -119,6 +119,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ApplyAllLabel));
         OnPropertyChanged(nameof(UnsavedChangesText));
         OnPropertyChanged(nameof(ApplyPageLabel));
+        OnPropertyChanged(nameof(ApplyButtonText));
         OnPropertyChanged(nameof(LeavePrompt));
         OnPropertyChanged(nameof(SavedToastText));
         OnPropertyChanged(nameof(ConnectionText));
@@ -164,6 +165,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsProfilesPage))]
     [NotifyPropertyChangedFor(nameof(IsButtonMappingPage))]
     [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
+    [NotifyPropertyChangedFor(nameof(IsMacrosPage))]
+    [NotifyPropertyChangedFor(nameof(IsDeviceEditor))]
     private AppPage selectedPage;
 
     // The sidebar list's selected index. Indexes that are not pages are ignored.
@@ -179,6 +182,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
+    public bool IsMacrosPage => SelectedPage == AppPage.Macros;
+    public bool IsDeviceEditor => !IsMacrosPage && !IsProfilesPage;
     public bool IsLightingPage => SelectedPage == AppPage.Lighting;
     public bool IsPerformancePage => SelectedPage == AppPage.Performance;
     public bool IsProfilesPage => SelectedPage == AppPage.Profiles;
@@ -328,8 +333,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _ => "Unsaved_Performance"
     }];
     public string ApplyPageLabel => localizer.Format("Unsaved_Apply", session.SelectedProfile?.Name ?? "");
+    public string ApplyButtonText => localizer[IsButtonMappingPage && ButtonMappingPage.HasPendingMacroUpload
+        ? "Macro_Send" : "Apply_Changes"];
     public string LeavePrompt => localizer.Format("Unsaved_Prompt", session.SelectedProfile?.Name ?? "");
-    public string SavedToastText => localizer.Format("Unsaved_Saved", SavedProfileName);
+    public string SavedToastText => localizer.Format(MacroSent ? "Macro_Toast" : "Unsaved_Saved", SavedProfileName);
 
     private void OnPageChangeStateUpdated(object? sender, EventArgs e)
     {
@@ -351,7 +358,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private void OnButtonMappingPagePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ButtonMappingPageViewModel.HasPendingChanges))
+        if (e.PropertyName is nameof(ButtonMappingPageViewModel.HasPendingChanges)
+            or nameof(ButtonMappingPageViewModel.HasPendingMacroUpload)
+            or nameof(ButtonMappingPageViewModel.OverwriteConfirmed))
         {
             OnPageChangeStateUpdated(sender, e);
         }
@@ -360,6 +369,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private void RefreshUnsavedState()
     {
         OnPropertyChanged(nameof(IsCurrentPageDirty));
+        OnPropertyChanged(nameof(ApplyButtonText));
         OnPropertyChanged(nameof(HasUnsavedChanges));
         OnPropertyChanged(nameof(UnsavedChangesText));
         if (IsCurrentPageDirty)
@@ -430,7 +440,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
-    private bool CanApplyAll() => !session.IsBusy && PendingChangeCount > 0;
+    private bool CanApplyAll() => !session.IsBusy && PendingChangeCount > 0 &&
+        (!ButtonMappingPage.HasPendingMacroUpload || ButtonMappingPage.CanApply());
 
     // Primary Apply: sends dirty lighting, performance settings and button mappings in that order. Stops at the
     // first failure and reports which part failed.
@@ -542,6 +553,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private string savedProfileName = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SavedToastText))]
+    private bool macroSent;
+
+    [ObservableProperty]
     private bool isSavedToastVisible;
 
     [ObservableProperty]
@@ -563,6 +578,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
         string profileName = session.SelectedProfile?.Name ?? "";
+        bool sendingMacro = IsButtonMappingPage && ButtonMappingPage.HasPendingMacroUpload;
         if (IsLightingPage)
         {
             await LightingPage.ApplyCommand.ExecuteAsync(null);
@@ -577,6 +593,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         if (!session.HasError && !IsCurrentPageDirty)
         {
+            MacroSent = sendingMacro;
             _ = ShowSavedToastAsync(profileName);
         }
     }

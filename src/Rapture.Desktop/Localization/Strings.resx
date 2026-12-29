@@ -719,4 +719,112 @@
   <data name="Sensitivity" xml:space="preserve"><value>Sensitivity</value></data>
   <data name="Assignments" xml:space="preserve"><value>Button assignments</value></data>
   <data name="Assigned_Action" xml:space="preserve"><value>Assigned action</value></data>
+  <data name="Macro_Title" xml:space="preserve">
+    <value>Macros</value>
+  </data>
+  <data name="Macro_Action" xml:space="preserve">
+    <value>Macro · {0}</value>
+  </data>
+  <data name="Macro_Snapshot" xml:space="preserve">
+    <value>Assigned copy · {0}</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>Repeat count</value>
+  </data>
+  <data name="Macro_Hold" xml:space="preserve">
+    <value>While held</value>
+  </data>
+  <data name="Macro_Until" xml:space="preserve">
+    <value>Until interrupted</value>
+  </data>
+  <data name="Macro_Notice" xml:space="preserve">
+    <value>I agree to replace all 24 assignments and reset 17 hidden slots to defaults. This may overwrite macros in other profiles.</value>
+  </data>
+  <data name="Macro_New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Macro_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Macro_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Macro_Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Macro_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Macro_Confirm" xml:space="preserve">
+    <value>Delete from library</value>
+  </data>
+  <data name="Macro_Name" xml:space="preserve">
+    <value>Macro name</value>
+  </data>
+  <data name="Macro_Record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="Macro_Add" xml:space="preserve">
+    <value>Add key pair</value>
+  </data>
+  <data name="Macro_Recorded" xml:space="preserve">
+    <value>Recorded timing</value>
+  </data>
+  <data name="Macro_Fixed" xml:space="preserve">
+    <value>Fixed (ms)</value>
+  </data>
+  <data name="Macro_Minimum" xml:space="preserve">
+    <value>Minimum (2 ms)</value>
+  </data>
+  <data name="Macro_Key" xml:space="preserve">
+    <value>Key or button</value>
+  </data>
+  <data name="Macro_State" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Macro_Delay" xml:space="preserve">
+    <value>Delay after (ms)</value>
+  </data>
+  <data name="Macro_Down" xml:space="preserve">
+    <value>Press</value>
+  </data>
+  <data name="Macro_Up" xml:space="preserve">
+    <value>Release</value>
+  </data>
+  <data name="Macro_MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Macro_MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Macro_Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Macro_Save" xml:space="preserve">
+    <value>Save to library</value>
+  </data>
+  <data name="Macro_Hint" xml:space="preserve">
+    <value>Select a saved macro and a button. Review the assignment in Button mapping before saving to the mouse.</value>
+  </data>
+  <data name="Macro_Listening" xml:space="preserve">
+    <value>Recording · Press keys or click here. Recording ends when focus leaves this area.</value>
+  </data>
+  <data name="Macro_Stop" xml:space="preserve">
+    <value>Stop recording</value>
+  </data>
+  <data name="Macro_Target" xml:space="preserve">
+    <value>Choose a button</value>
+  </data>
+  <data name="Macro_Assign" xml:space="preserve">
+    <value>Assign</value>
+  </data>
+  <data name="Macro_Send" xml:space="preserve">
+    <value>Save to mouse</value>
+  </data>
+  <data name="Macro_Sent" xml:space="preserve">
+    <value>Macros and assignments sent to Profile {0}. Onboard storage is unverified.</value>
+  </data>
+  <data name="Macro_Toast" xml:space="preserve">
+    <value>Macros sent to {0}</value>
+  </data>
 </root>

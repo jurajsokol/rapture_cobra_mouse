@@ -18,5 +18,6 @@ public interface ICobraDeviceService
         CancellationToken cancellationToken = default, IReadOnlyList<RgbColor>? stageColors = null,
         byte enabledStageMask = CobraDpiProtocol.DefaultEnabledStageMask);
     Task ApplyButtonMappingsAsync(CobraDeviceInfo device, int profile, IReadOnlyDictionary<ButtonRegion, ButtonAction> mappings,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        IReadOnlyDictionary<ButtonRegion, CobraMacroBinding>? macros = null);
 }

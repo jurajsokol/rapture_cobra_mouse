@@ -1,6 +1,6 @@
 {
   "uuid": "rapture-cobra-battery@rapture-cobra",
   "name": "Rapture Cobra Battery",
-  "description": "Show the Rapture Cobra Stealth mouse battery percentage in the top bar.",
-  "shell-version": ["46", "47", "48", "49", "50"]
+  "description": "Show the Rapture Cobra Stealth battery, DPI stage, and active profile in the GNOME top bar and switch profiles from the popup.",
+  "shell-version": ["46", "47", "48", "49", "50", "51"]
 }

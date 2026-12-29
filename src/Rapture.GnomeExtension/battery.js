@@ -3,7 +3,7 @@ import GioUnix from 'gi://GioUnix';
 import GLib from 'gi://GLib';
 
 const priority = GLib.PRIORITY_DEFAULT;
-const cobraUsbId = /^HID_ID=0003:00001D57:0000FA6[01]$/m;
+const cobraUsbId = /^HID_ID=0003:00001D57:0000(FA6[01])$/m;
 // Usage page 0x0a, usage 0, application collection, report ID 3.
 const monitorCollection = [0x05, 0x0a, 0x09, 0x00, 0xa1, 0x01, 0x85, 0x03];
 
@@ -34,7 +34,28 @@ export function decodeBatteryPercentage(report) {
     return level >= 1 && level <= 10 ? level * 10 : null;
 }
 
-async function openBatteryDevice(cancellable) {
+export function decodeMouseStatus(report) {
+    const percentage = decodeBatteryPercentage(report);
+    if (percentage !== null) {
+        return {percentage};
+    }
+
+    if (report.length !== 5 || report[0] !== 0x03 || report[1] !== 0 || report[4] !== 0) {
+        return null;
+    }
+
+    const value = report[3];
+    if (report[2] === 0x80 && value >= 1 && value <= 5) {
+        return {profile: value};
+    }
+    // The device reports the stage index. The vendor UI looks up its DPI locally.
+    if (report[2] === 0x10 && value >= 1 && value <= 8) {
+        return {dpiStage: value};
+    }
+    return null;
+}
+
+async function openMouseDevice(cancellable) {
     const hidraw = Gio.File.new_for_path('/sys/class/hidraw');
     let entries;
     try {
@@ -52,10 +73,15 @@ async function openBatteryDevice(cancellable) {
                     continue;
 
                 try {
-                    const device = hidraw.get_child(name).get_child('device');
+                    const entryFile = hidraw.get_child(name);
+                    const link = await gioAsync(entryFile, 'query_info', 'standard::symlink-target',
+                        Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, priority, cancellable);
+                    const path = GLib.canonicalize_filename(link.get_symlink_target(), hidraw.get_path());
+                    const device = Gio.File.new_for_path(path).get_child('device');
                     const [, uevent] = await gioAsync(device.get_child('uevent'),
                         'load_contents', cancellable);
-                    if (!cobraUsbId.test(new TextDecoder().decode(uevent)))
+                    const match = cobraUsbId.exec(new TextDecoder().decode(uevent));
+                    if (!match)
                         continue;
 
                     const [, descriptor] = await gioAsync(device.get_child('report_descriptor'),
@@ -65,7 +91,8 @@ async function openBatteryDevice(cancellable) {
                         monitorCollection.every((value, index) => descriptor[offset + index] === value));
                     if (hasMonitor) {
                         const node = Gio.File.new_for_path(`/dev/${name}`);
-                        return await gioAsync(node, 'read', priority, cancellable);
+                        const stream = await gioAsync(node, 'read', priority, cancellable);
+                        return {stream, path, supportsProfileSwitch: match[1] === 'FA60'};
                     }
                 } catch (error) {
                     if (!error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.NOT_FOUND) &&
@@ -82,24 +109,31 @@ async function openBatteryDevice(cancellable) {
     return null;
 }
 
-export async function watchBattery(cancellable, onPercentage) {
-    const device = await openBatteryDevice(cancellable);
-    if (!device)
+export async function watchMouse(cancellable, onConnect, onStatus) {
+    const device = await openMouseDevice(cancellable);
+    if (!device) {
         return;
+    }
 
+    const {stream, path, supportsProfileSwitch} = device;
     try {
+        if (cancellable.is_cancelled()) {
+            return;
+        }
+        onConnect({path, supportsProfileSwitch});
         // The file stream owns the fd. Use a pollable stream for cancellable reads.
-        const reports = new GioUnix.InputStream({fd: device.get_fd(), close_fd: false});
+        const reports = new GioUnix.InputStream({fd: stream.get_fd(), close_fd: false});
         while (!cancellable.is_cancelled()) {
             const bytes = await gioAsync(reports, 'read_bytes', 64, priority, cancellable);
             if (bytes.get_size() === 0)
                 break;
 
-            const percentage = decodeBatteryPercentage(bytes.get_data());
-            if (percentage !== null && !cancellable.is_cancelled())
-                onPercentage(percentage);
+            const status = decodeMouseStatus(bytes.get_data());
+            if (status && !cancellable.is_cancelled()) {
+                onStatus(status);
+            }
         }
     } finally {
-        device.close(null);
+        stream.close(null);
     }
 }

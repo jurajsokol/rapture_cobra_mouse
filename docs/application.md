@@ -1,6 +1,6 @@
 # Cobra Stealth desktop application
 
-Updated: 2026-12-03. Stack: .NET 11, Avalonia 12.2.1, HidSharp 2.6.4,
+Stack: .NET 11, Avalonia 12.2.1, HidSharp 2.6.4,
 CommunityToolkit.Mvvm 8.4.2.
 
 ## Run the desktop application
@@ -48,11 +48,10 @@ does not read or confirm the mouse's active profile.
 
 ### Pages
 
-The left sidebar has **Lighting** (live preview and lighting controls),
-**Performance** (DPI stages and polling rate), **Profiles**, and **Button mapping**.
-The sidebar marks pages with unapplied changes. Below a window width of about
-900 px the sidebar becomes a row of page tabs above the page and the summaries
-are hidden. The last page shown is saved as `Page` in `settings.json`.
+The tabs are **Performance** (DPI stages and polling rate), **Lighting**,
+**Buttons**, and **Macros**. A dot marks tabs with unapplied changes.
+Open **Profiles** using **Profile ›** beside the numbered profile selector.
+The last page shown is saved as `Page` in `settings.json`.
 Switching pages only changes the UI and sends nothing.
 
 **Profiles** lists all five profiles. The active badge reflects a profile
@@ -61,25 +60,47 @@ The app shows an unknown state when it has neither. Select a different
 profile to reveal **Apply**, which sends the profile switch on FA60. The
 profile picker on the settings pages still selects which profile to edit.
 
-**Button mapping** lets you select one of the seven mouse buttons from the
-diagram or list and choose an action. On FA60, **Apply** writes the complete
+**Buttons** lets you select one of the seven mouse buttons from the
+diagram or list and choose an action. On FA60, **Apply changes** writes the complete
 button table to the selected profile. The editor uses factory defaults until
 the app successfully writes that mouse and profile in the current session.
 Use **Reset** to return to the last applied assignments or the defaults.
 Assign **Left click** to another button before reassigning the only button
 that performs it.
 
+### Save a macro to the mouse
+
+1. Select the **FA60** connection. In **Buttons**, choose the destination
+   profile (1–5). This selects the write target without switching the mouse’s
+   active profile.
+2. Open **Macros** and choose **New**. Enter a name, click **Record**, press
+   the keys or click inside the recording area, then click **Stop recording**.
+   Alternatively, use **Import** to open a `.macro` file.
+3. Review the steps and delays. Click **Save to library** to save on the
+   computer only. You can also **Export** a saved macro to a `.macro` file.
+4. Select the saved macro, choose a button next to the profile name, and click
+   **Assign**. The app opens **Buttons** for review without sending data.
+5. Choose **Repeat count** and set it to **1** for one execution per click,
+   or choose **While held** or **Until interrupted**. Check all assignments.
+6. If you accept the overwrite risk, check the acknowledgement and click
+   **Save to mouse**. Changes to assignments or repeat settings clear the
+   acknowledgement.
+
+Each assignment keeps a copy of the macro. After editing a library entry,
+assign the updated version to the button and save to the mouse again.
+
+The FA60 upload sends all assigned macro definitions followed by the complete
+24-slot button table. The 17 hidden slots receive factory defaults. Shared IDs
+can overwrite macros used by other profiles. A failed transfer can leave
+partial changes. A successful transfer does not verify playback or persistence
+after power loss. There is no verified onboard rollback.
+
 ### Apply and Reset
 
-The toolbar's **Apply N changes to Profile N** button sends pending lighting,
-performance and button mapping edits regardless of which page is visible.
-Lighting, DPI stages, polling rate and the button table count once each. The button
-reads **No changes** when nothing is pending, and is disabled when nothing is
-pending or while busy.
-
-The toolbar sends lighting first, then performance, then button mappings. It
-stops on the first failure and keeps the remaining edits pending. Use the
-floating **Apply to Profile N** button to send only the visible page's edits.
+The bottom bar’s **Apply changes** button sends the current tab’s pending
+settings to the selected profile. On **Buttons**, the label changes to
+**Save to mouse** when the pending mapping includes a macro. Review and
+acknowledge the overwrite warning before sending it.
 
 **Reset** restores only the current page's settings for the selected profile
 to their last applied values and sends nothing. Before the first Apply the
@@ -333,5 +354,8 @@ Confirm the first color update, compare an optional replay capture with the
 vendor sequence, and check persistence. Then validate FA61 traffic and collect
 controlled captures for the newly implemented modes, Static brightness, and
 animated speed endpoints.
-Verify button assignments on FA60 with a disposable profile. Macro uploads
-still need protocol work.
+A user confirmed that **Save to mouse** works on the Cobra. The
+[macro protocol notes](protocol.md#macros) describe the offline checks.
+For further validation, use a mouse with disposable settings because profiles
+can share macro IDs. Check playback with the app closed, then repeat after
+reconnecting and after a full power cycle without sending the macro again.

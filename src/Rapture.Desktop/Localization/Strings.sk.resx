@@ -728,4 +728,112 @@
   <data name="Sensitivity" xml:space="preserve"><value>Citlivosť</value></data>
   <data name="Assignments" xml:space="preserve"><value>Priradenia tlačidiel</value></data>
   <data name="Assigned_Action" xml:space="preserve"><value>Priradená akcia</value></data>
+  <data name="Macro_Title" xml:space="preserve">
+    <value>Makrá</value>
+  </data>
+  <data name="Macro_Action" xml:space="preserve">
+    <value>Makro · {0}</value>
+  </data>
+  <data name="Macro_Snapshot" xml:space="preserve">
+    <value>Priradená kópia · {0}</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>Počet opakovaní</value>
+  </data>
+  <data name="Macro_Hold" xml:space="preserve">
+    <value>Počas držania</value>
+  </data>
+  <data name="Macro_Until" xml:space="preserve">
+    <value>Do prerušenia</value>
+  </data>
+  <data name="Macro_Notice" xml:space="preserve">
+    <value>Súhlasím s prepísaním všetkých 24 priradení. Pri 17 skrytých sa obnovia predvolené hodnoty. Môžu sa prepísať makrá v iných profiloch.</value>
+  </data>
+  <data name="Macro_New" xml:space="preserve">
+    <value>Nové</value>
+  </data>
+  <data name="Macro_Edit" xml:space="preserve">
+    <value>Upraviť</value>
+  </data>
+  <data name="Macro_Import" xml:space="preserve">
+    <value>Importovať</value>
+  </data>
+  <data name="Macro_Export" xml:space="preserve">
+    <value>Exportovať</value>
+  </data>
+  <data name="Macro_Delete" xml:space="preserve">
+    <value>Odstrániť</value>
+  </data>
+  <data name="Macro_Confirm" xml:space="preserve">
+    <value>Odstrániť z knižnice</value>
+  </data>
+  <data name="Macro_Name" xml:space="preserve">
+    <value>Názov makra</value>
+  </data>
+  <data name="Macro_Record" xml:space="preserve">
+    <value>Nahrávať</value>
+  </data>
+  <data name="Macro_Add" xml:space="preserve">
+    <value>Pridať stlačenie a uvoľnenie</value>
+  </data>
+  <data name="Macro_Recorded" xml:space="preserve">
+    <value>Nahrané oneskorenia</value>
+  </data>
+  <data name="Macro_Fixed" xml:space="preserve">
+    <value>Pevné (ms)</value>
+  </data>
+  <data name="Macro_Minimum" xml:space="preserve">
+    <value>Minimum (2 ms)</value>
+  </data>
+  <data name="Macro_Key" xml:space="preserve">
+    <value>Kláves alebo tlačidlo</value>
+  </data>
+  <data name="Macro_State" xml:space="preserve">
+    <value>Akcia</value>
+  </data>
+  <data name="Macro_Delay" xml:space="preserve">
+    <value>Oneskorenie (ms)</value>
+  </data>
+  <data name="Macro_Down" xml:space="preserve">
+    <value>Stlačenie</value>
+  </data>
+  <data name="Macro_Up" xml:space="preserve">
+    <value>Uvoľnenie</value>
+  </data>
+  <data name="Macro_MoveUp" xml:space="preserve">
+    <value>Posunúť nahor</value>
+  </data>
+  <data name="Macro_MoveDown" xml:space="preserve">
+    <value>Posunúť nadol</value>
+  </data>
+  <data name="Macro_Clear" xml:space="preserve">
+    <value>Vymazať všetko</value>
+  </data>
+  <data name="Macro_Save" xml:space="preserve">
+    <value>Uložiť do knižnice</value>
+  </data>
+  <data name="Macro_Hint" xml:space="preserve">
+    <value>Vyberte uložené makro a tlačidlo. Pred uložením do myši skontrolujte priradenie tlačidiel.</value>
+  </data>
+  <data name="Macro_Listening" xml:space="preserve">
+    <value>Nahrávanie · Stlačte klávesy alebo kliknite sem. Pri strate zamerania sa nahrávanie ukončí.</value>
+  </data>
+  <data name="Macro_Stop" xml:space="preserve">
+    <value>Zastaviť nahrávanie</value>
+  </data>
+  <data name="Macro_Target" xml:space="preserve">
+    <value>Vyberte tlačidlo</value>
+  </data>
+  <data name="Macro_Assign" xml:space="preserve">
+    <value>Priradiť</value>
+  </data>
+  <data name="Macro_Send" xml:space="preserve">
+    <value>Uložiť do myši</value>
+  </data>
+  <data name="Macro_Sent" xml:space="preserve">
+    <value>Makrá a priradenia odoslané do profilu {0}. Uloženie v pamäti myši nebolo overené.</value>
+  </data>
+  <data name="Macro_Toast" xml:space="preserve">
+    <value>Makrá odoslané · {0}</value>
+  </data>
 </root>

@@ -157,6 +157,8 @@
                         <Ellipse Classes="unsavedDot" IsVisible="{Binding ButtonMappingPage.HasPendingChanges}" />
                     </StackPanel>
                 </Button>
+                <Button Classes="tab" Classes.active="{Binding IsMacrosPage}" Content="{loc:Tr Macro_Title}"
+                        Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:AppPage.Macros}" />
                 <Button Classes="tab" Classes.active="{Binding IsProfilesPage}" IsVisible="{Binding IsProfilesPage}"
                         Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:AppPage.Profiles}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -165,7 +167,7 @@
                     </StackPanel>
                 </Button>
             </WrapPanel>
-            <Panel Grid.Row="1" Container.Name="Editor" Container.Sizing="Height" IsVisible="{Binding !IsProfilesPage}">
+            <Panel Grid.Row="1" Container.Name="Editor" Container.Sizing="Height" IsVisible="{Binding IsDeviceEditor}">
                 <ScrollViewer Name="EditorScroll" HorizontalScrollBarVisibility="Disabled">
                     <Grid Name="EditorCards" MinHeight="570" ColumnDefinitions="1*,1.06*" ColumnSpacing="16">
                         <Grid RowDefinitions="*,96" RowSpacing="16">
@@ -201,15 +203,16 @@
                     </Grid>
                 </ScrollViewer>
             </Panel>
+            <ContentControl Grid.Row="1" Name="MacrosPageHost" IsVisible="{Binding IsMacrosPage}" />
             <ContentControl Grid.Row="1" Name="ProfilesPageHost" IsVisible="{Binding IsProfilesPage}" />
-            <Grid Grid.Row="2" Classes="editorActions" IsVisible="{Binding !IsProfilesPage}" ColumnDefinitions="*,Auto,Auto">
+            <Grid Grid.Row="2" Classes="editorActions" IsVisible="{Binding IsDeviceEditor}" ColumnDefinitions="*,Auto,Auto">
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Classes="note" Text="{loc:Tr Unsaved_SelectionHint}" IsVisible="{Binding Session.NeedsSelection}" />
                     <TextBlock Classes="note" Text="{Binding UnsavedChangesText}" IsVisible="{Binding IsCurrentPageDirty}" />
                     <TextBlock Classes="note error" Text="{Binding Session.Status}" IsVisible="{Binding Session.HasError}" />
                 </StackPanel>
                 <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Content="{loc:Tr Reset_Content}" Command="{Binding ResetCommand}" />
-                <Button Grid.Column="2" Theme="{StaticResource PrimaryButton}" Content="{loc:Tr Apply_Changes}"
+                <Button Grid.Column="2" Theme="{StaticResource PrimaryButton}" Content="{Binding ApplyButtonText}"
                         ToolTip.Tip="{Binding ApplyPageLabel}" Command="{Binding ApplyPageCommand}" />
             </Grid>
         </Grid>

@@ -11,7 +11,8 @@ internal sealed class DeviceCallLog
 
     public List<(int Profile, IReadOnlyList<int>? DpiStages, int? RateHz)> Performance { get; } = [];
 
-    public List<(CobraDeviceInfo Device, int Profile, IReadOnlyDictionary<ButtonRegion, ButtonAction> Mapping)> ButtonMappings
+    public List<(CobraDeviceInfo Device, int Profile, IReadOnlyDictionary<ButtonRegion, ButtonAction> Mapping,
+        IReadOnlyDictionary<ButtonRegion, CobraMacroBinding> Macros)> ButtonMappings
         { get; } = [];
 
     public Exception? LightingFailure { get; set; }
@@ -34,10 +35,11 @@ internal sealed class DeviceCallLog
             Performance.Add((profile, dpiStages?.ToArray(), rateHz));
             return PerformanceFailure is null ? Task.CompletedTask : Task.FromException(PerformanceFailure);
         },
-        ApplyButtonMappings = (device, profile, mappings, _) =>
+        ApplyButtonMappings = (device, profile, mappings, macros, _) =>
         {
             Calls.Add("mapping");
-            ButtonMappings.Add((device, profile, new Dictionary<ButtonRegion, ButtonAction>(mappings)));
+            ButtonMappings.Add((device, profile, new Dictionary<ButtonRegion, ButtonAction>(mappings),
+                macros?.ToDictionary() ?? new Dictionary<ButtonRegion, CobraMacroBinding>()));
             return ButtonMappingFailure is null ? Task.CompletedTask : Task.FromException(ButtonMappingFailure);
         }
     };
